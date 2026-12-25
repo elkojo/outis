@@ -1,3 +1,5 @@
+import { createHash } from 'node:crypto';
+import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { defineConfig, type Plugin } from 'vite';
 
@@ -37,10 +39,30 @@ function contentSecurityPolicy(): Plugin {
   };
 }
 
+/** Writes the script for offline use, with the list of all files of this build and their hashes. */
+function offline(): Plugin {
+  return {
+    name: 'outis-offline',
+    apply: 'build',
+    closeBundle() {
+      const dist = here('./dist/');
+      const files = readdirSync(dist, { recursive: true, withFileTypes: true })
+        .filter((f) => f.isFile() && f.name !== 'sw.js')
+        .map((f) => `${f.parentPath}/${f.name}`.replace(/\/+/g, '/'))
+        .sort()
+        .map((path) => {
+          const content = readFileSync(path);
+          return [path.slice(dist.length), createHash('sha256').update(content).digest('hex'), content.length];
+        });
+      writeFileSync(`${dist}sw.js`, readFileSync(here('./src/offline/sw.js'), 'utf8').replace('/* files */ []', () => JSON.stringify(files)));
+    },
+  };
+}
+
 export default defineConfig({
   base: site.pathname,
   define: { __SITE_URL__: JSON.stringify(site.href) },
-  plugins: [contentSecurityPolicy()],
+  plugins: [contentSecurityPolicy(), offline()],
   resolve: {
     alias: [
       // The detection package can also run on ONNX Runtime (14 MB). We use its built-in engine, so keep the other one out.

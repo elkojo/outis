@@ -11,4 +11,7 @@ for (const type of ['dragover', 'dragleave', 'drop'] as const) {
   });
 }
 
-start((root, texts, language) => root.append(restoreScreen(state, texts, language)));
+start((root, texts, language) => {
+  document.title = `${texts.ui.toRestore} | Outis`;
+  root.append(restoreScreen(state, texts, language));
+});

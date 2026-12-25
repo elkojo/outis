@@ -136,7 +136,7 @@ test('suggestions can be hidden or left, and a typed word is hidden', async ({ p
   await item('Ostravě').getByRole('button', { name: 'Může zůstat' }).click();
   await expect(items).toHaveCount(0);
   await expect(page.locator('#suggestions')).toContainText('proto si dokument jednou přečtěte');
-  await page.locator('#word').fill('účetní');
+  await page.locator('#word').pressSequentially('účetní');
   await page.keyboard.press('Enter');
   await expect(place(page, 'účetní')).toHaveClass(/tag/);
   await expect(page.locator('#word')).toHaveValue('');

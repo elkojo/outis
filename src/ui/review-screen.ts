@@ -395,7 +395,10 @@ export function reviewScreen(state: OpenDocument, { ui, key }: Texts, close: () 
   }
 
   // The word field stays the same element, so that typing survives a redraw.
-  const word: HTMLInputElement = h('input', { id: 'word', className: 'field', autocomplete: 'off', onkeydown: (e) => e.key === 'Enter' && hideWord() });
+  const word: HTMLInputElement = h('input', { id: 'word', className: 'field', autocomplete: 'off', onkeydown: (e) => {
+    // No short form here: a handler that returns false swallows the key.
+    if (e.key === 'Enter') hideWord();
+  } });
   const wordStatus = h('p', { className: 'soft', role: 'status' });
   const hideWord = () => {
     const value = word.value.trim();

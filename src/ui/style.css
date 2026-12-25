@@ -181,6 +181,16 @@ dialog .actions { margin-top: 1rem; }
   .panel > .stuck { position: sticky; bottom: 0; margin-inline: -0.25rem; padding-inline: 0.25rem; background: var(--mist); border-top: 2px solid var(--ink); }
 }
 
+/* Help */
+.help { max-width: 44rem; margin: 0 auto; display: grid; gap: 2.25rem; padding-top: clamp(0.5rem, 4vh, 3rem); }
+.help h1 { font: 800 clamp(1.9rem, 3.4vw, 2.9rem)/1.05 var(--headline); }
+.help h2 { font-size: 1.35rem; line-height: 1.25; }
+.help section { display: grid; gap: 0.75rem; scroll-margin-top: 1rem; }
+.help nav ul { display: grid; gap: 0.3rem; }
+.help .points { display: grid; gap: 0.5rem; padding-left: 1.2rem; list-style: disc; }
+.help #steps .points { list-style: decimal; }
+.help .actions { gap: 0.75rem 2rem; }
+
 /* Restore: hand in two things, get one back */
 .restore-start { max-width: 48rem; margin: 0 auto; display: grid; gap: 1rem; padding-top: clamp(0.5rem, 4vh, 3rem); }
 .restore-start h1 { font: 800 clamp(1.9rem, 3.4vw, 2.9rem)/1.05 var(--headline); font-stretch: 100%; }

@@ -15,7 +15,8 @@
     "build": "npm run assets && npm run typecheck && vite build",
     "serve": "node scripts/serve.mjs",
     "test": "vitest run",
-    "test:browser": "playwright test",
+    "test:browser": "playwright test --project=chrome",
+    "test:browsers": "playwright test",
     "check": "npm run build && npm run test && npm run test:browser"
   },
   "dependencies": {

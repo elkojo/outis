@@ -6,5 +6,11 @@ export default defineConfig({
   workers: 1,
   reporter: 'list',
   timeout: 30_000,
-  use: { channel: 'chrome', baseURL: 'http://localhost:4173/outis/' },
+  use: { baseURL: 'http://localhost:4173/outis/' },
+  // "npm run test:browser" uses Chrome alone, "npm run test:browsers" all three.
+  projects: [
+    { name: 'chrome', use: { channel: 'chrome' } },
+    { name: 'firefox', use: { browserName: 'firefox' } },
+    { name: 'webkit', use: { browserName: 'webkit' } },
+  ],
 });

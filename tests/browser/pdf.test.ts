@@ -49,6 +49,8 @@ const sheet = (page: Page, number: number) => page.locator('.sheet').nth(number 
 const drawOver = async (page: Page, target: Locator, area: typeof SIGNATURE) => {
   await target.scrollIntoViewIfNeeded();
   await expect(target.locator('xpath=..').getByRole('button', { name: 'Začernit místo' })).toBeEnabled({ timeout: 10_000 });
+  // Browsers scroll to different spots, and the mouse only works where the page is in view.
+  await target.evaluate((sheet, share) => scrollBy(0, sheet.getBoundingClientRect().top + share * sheet.clientHeight - innerHeight / 2), (842 - (area.y0 + area.y1) / 2) / 842);
   const box = (await target.boundingBox())!;
   const at = (x: number, y: number) => [box.x + (x / 595) * box.width, box.y + ((842 - y) / 842) * box.height] as const;
   await page.mouse.move(...at(area.x0 - 5, area.y1 + 5));

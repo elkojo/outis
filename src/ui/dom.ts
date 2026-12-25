@@ -39,6 +39,23 @@ export const textBlob = (content: string, type: string) => new Blob([content], {
 
 export const LANGUAGE_NAMES: Record<Language, string> = { en: 'English', cs: 'Čeština', sk: 'Slovenčina' };
 
+/** The only thing kept between visits. Browsers may forbid storage, then the language of the browser counts again. */
+const CHOICE = 'outis-language';
+function chosen(): string | null {
+  try {
+    return localStorage.getItem(CHOICE);
+  } catch {
+    return null;
+  }
+}
+function remember(language: Language) {
+  try {
+    localStorage.setItem(CHOICE, language);
+  } catch {
+    // Not kept, nothing else is lost.
+  }
+}
+
 /** Draws the page in the language of the browser, with a switch. */
 export function start(draw: (app: HTMLElement, texts: Texts, language: Language) => void) {
   const app = document.querySelector<HTMLElement>('#app')!;
@@ -47,6 +64,7 @@ export function start(draw: (app: HTMLElement, texts: Texts, language: Language)
   const show = (language: Language) => {
     document.documentElement.lang = language;
     const select = h('select', { id: 'language', ariaLabel: TEXTS[language].ui.language, onchange: () => {
+      remember(select.value as Language);
       show(select.value as Language);
       document.querySelector<HTMLElement>('#language')!.focus();
     } }, ...LANGUAGES.map((l) => h('option', { value: l, selected: l === language }, LANGUAGE_NAMES[l])));
@@ -54,6 +72,6 @@ export function start(draw: (app: HTMLElement, texts: Texts, language: Language)
     app.replaceChildren();
     draw(app, TEXTS[language], language);
   };
-  const preferred = navigator.languages.map((l) => l.slice(0, 2)).find((l): l is Language => (LANGUAGES as readonly string[]).includes(l));
+  const preferred = [chosen() ?? '', ...navigator.languages].map((l) => l.slice(0, 2)).find((l): l is Language => (LANGUAGES as readonly string[]).includes(l));
   show(preferred ?? 'en');
 }

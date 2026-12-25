@@ -281,6 +281,101 @@
     "missingHint": "Není to chyba, pokud AI psala jen o části dokumentu.",
     "nothingToCheck": "Všechny značky se vrátily beze změny.",
     "gotAnswer": "Až AI odpoví",
-    "gotAnswerHint": "Nechte tuto stránku do té doby otevřenou. Pamatuje si přesné tvary slov, samotný soubor s klíčem zná jen základní tvar."
+    "gotAnswerHint": "Nechte tuto stránku do té doby otevřenou. Pamatuje si přesné tvary slov, samotný soubor s klíčem zná jen základní tvar.",
+    "toHelp": "Jak to funguje, co může přehlédnout a práce offline"
+  },
+  "help": {
+    "title": "Jak Outis funguje",
+    "toStart": "Skrýt jména v dokumentu",
+    "toRestore": "Vrátit skutečná jména",
+    "offline": {
+      "off": "V tomto prohlížeči není uloženo.",
+      "save": "Uložit pro práci offline (asi 50 MB)",
+      "saving": "Ukládám: {percent} %",
+      "saved": "Uloženo. Outis se teď v tomto prohlížeči otevře i bez připojení.",
+      "remove": "Odstranit z tohoto prohlížeče",
+      "failed": "Uložení se nepovedlo: {reason}. Zkontrolujte připojení a volné místo a zkuste to znovu.",
+      "unsupported": "Tento prohlížeč nástroj uložit neumí, například v anonymním okně."
+    },
+    "sections": [
+      {
+        "id": "steps",
+        "title": "Ve třech krocích",
+        "text": [
+          "Outis nahradí jména a čísla v dokumentu číslovanými značkami, například [PERSON_4829]."
+        ],
+        "list": [
+          "Přidejte dokument a zkontrolujte, co se skrylo. Pak uložte dokument a klíč.",
+          "AI dejte jen anonymizovaný dokument. Nikdy ne klíč.",
+          "Přidejte odpověď od AI a svůj klíč. Skutečná jména se vrátí na svá místa."
+        ],
+        "after": []
+      },
+      {
+        "id": "limits",
+        "title": "Co může přehlédnout",
+        "text": [
+          "Žádný nástroj nenajde všechno. Než dokument předáte dál, jednou si ho sami přečtěte."
+        ],
+        "list": [
+          "Rukopis, razítka, slabý tisk a obrázky uvnitř dokumentů",
+          "Popisy, které ukazují na jednoho člověka, třeba „jediný zubař v obci“",
+          "Vzácná jména a jména, která jsou zároveň běžnými slovy",
+          "Jiné jazyky než čeština, slovenština a angličtina: v nich najde méně"
+        ],
+        "after": [
+          "V PDF a ve skenu můžete podpisy, razítka a obličeje na stránce začernit. V dokumentu Word zůstanou obrázky beze změny, před předáním je proto zkontrolujte."
+        ]
+      },
+      {
+        "id": "key",
+        "title": "Klíč",
+        "text": [
+          "Klíč je čitelný soubor se všemi skrytými hodnotami. Kdo má klíč i dokument, přečte si všechno."
+        ],
+        "list": [
+          "Mějte ho jen ve svém zařízení, nikdy ne vedle anonymizovaného dokumentu ve sdílené složce.",
+          "Když ho ztratíte, jména už nikdo nevrátí. Kopii nemáme.",
+          "Až ho nebudete potřebovat, smažte ho."
+        ],
+        "after": [
+          "Dokud klíč existuje, je dokument z právního hlediska pseudonymizovaný, ne anonymní (čl. 4 bod 5 GDPR). Pravidla pro osobní údaje pro něj platí dál."
+        ]
+      },
+      {
+        "id": "offline",
+        "title": "Práce bez připojení",
+        "text": [
+          "Celý nástroj si můžete uložit do tohoto prohlížeče. Pak funguje i bez internetu a po připojení se sám aktualizuje. Vaše dokumenty se nikdy neukládají."
+        ],
+        "list": [],
+        "after": []
+      },
+      {
+        "id": "verify",
+        "title": "Ověřte si, že se nic neodesílá",
+        "text": [
+          "Nemusíte nám věřit. Ověřit si to můžete dvěma způsoby:"
+        ],
+        "list": [
+          "Uložte si nástroj pro práci offline, vypněte Wi-Fi i mobilní data a zpracujte dokument. Všechno funguje, protože není potřeba nic odesílat.",
+          "Stiskněte v prohlížeči F12, otevřete kartu Síť a zpracujte dokument. Uvidíte jen načítání souborů tohoto webu, nic se nenahrává."
+        ],
+        "after": [
+          "Pomáhá i samotný prohlížeč: tato stránka mu zakazuje spojit se s jakoukoli jinou adresou."
+        ]
+      },
+      {
+        "id": "privacy",
+        "title": "Co vidí ostatní",
+        "text": [
+          "Není tu žádný účet, počítadlo návštěv ani cookies. Prohlížeč si pamatuje jen zvolený jazyk, a pokud jste si nástroj uložili, i ten."
+        ],
+        "list": [],
+        "after": [
+          "Web běží na serverech GitHubu. Jako každý poskytovatel vidí GitHub IP adresy návštěvníků, ale vaše dokumenty ne."
+        ]
+      }
+    ]
   }
 }

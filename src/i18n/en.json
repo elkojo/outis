@@ -280,6 +280,101 @@
     "missingHint": "Not an error if the AI only wrote about a part of the document.",
     "nothingToCheck": "All tags came back unchanged.",
     "gotAnswer": "When the AI answers",
-    "gotAnswerHint": "Keep this page open until then. It remembers the exact word forms, the key file alone knows only the basic form."
+    "gotAnswerHint": "Keep this page open until then. It remembers the exact word forms, the key file alone knows only the basic form.",
+    "toHelp": "How it works, what it can miss, and using it offline"
+  },
+  "help": {
+    "title": "How Outis works",
+    "toStart": "Hide names in a document",
+    "toRestore": "Put the real names back",
+    "offline": {
+      "off": "Not saved in this browser.",
+      "save": "Save for offline use (about 50 MB)",
+      "saving": "Saving: {percent} %",
+      "saved": "Saved. Outis now opens without a connection in this browser.",
+      "remove": "Remove it from this browser",
+      "failed": "Saving did not work: {reason}. Check the connection and the free space, then try again.",
+      "unsupported": "This browser cannot save the tool, for example in a private window."
+    },
+    "sections": [
+      {
+        "id": "steps",
+        "title": "In three steps",
+        "text": [
+          "Outis replaces names and numbers in a document with numbered tags such as [PERSON_4829]."
+        ],
+        "list": [
+          "Add a document and check what is hidden. Then save the document and the key.",
+          "Give only the anonymized document to the AI. Never the key.",
+          "Add the AI's answer and your key. The real names go back in."
+        ],
+        "after": []
+      },
+      {
+        "id": "limits",
+        "title": "What it can miss",
+        "text": [
+          "No tool finds everything. Read the document once yourself before you share it."
+        ],
+        "list": [
+          "Handwriting, stamps, faint print and pictures inside documents",
+          "Descriptions that point to one person, such as \"the only dentist in the village\"",
+          "Rare names, and names that are also ordinary words",
+          "Languages other than Czech, Slovak and English: there it finds less"
+        ],
+        "after": [
+          "In a PDF or a scan you can black out signatures, stamps and faces on the page. A Word file keeps its pictures as they are, so check them before you share it."
+        ]
+      },
+      {
+        "id": "key",
+        "title": "The key",
+        "text": [
+          "The key is a readable file with all the hidden values. Whoever has the key and the document can read everything."
+        ],
+        "list": [
+          "Keep it only on your own device, never next to the anonymized document in a shared folder.",
+          "If you lose it, nobody can put the names back. We have no copy.",
+          "Delete it once you no longer need it."
+        ],
+        "after": [
+          "As long as the key exists, the document is legally pseudonymized, not anonymous (GDPR Art. 4(5)). The rules on personal data still apply to it."
+        ]
+      },
+      {
+        "id": "offline",
+        "title": "Working without a connection",
+        "text": [
+          "You can save the whole tool in this browser. It then works without the internet, and updates itself when you are connected. Your documents are never saved."
+        ],
+        "list": [],
+        "after": []
+      },
+      {
+        "id": "verify",
+        "title": "Check for yourself that nothing is sent",
+        "text": [
+          "You do not have to believe us. Two ways to check:"
+        ],
+        "list": [
+          "Save the tool for offline use, turn off Wi-Fi and mobile data, and work with a document. Everything works, because nothing needs to be sent.",
+          "Press F12 in the browser, open the Network tab and work with a document. You see only files of this site being loaded, nothing being uploaded."
+        ],
+        "after": [
+          "The browser itself also helps: this page forbids it to contact any other address."
+        ]
+      },
+      {
+        "id": "privacy",
+        "title": "What others can see",
+        "text": [
+          "There is no account, no visitor counter and no cookie. The browser only keeps the language you chose, and the tool itself if you saved it."
+        ],
+        "list": [],
+        "after": [
+          "The site is hosted by GitHub. Like any host, GitHub sees the IP address of visitors, but not your documents."
+        ]
+      }
+    ]
   }
 }

@@ -61,7 +61,7 @@ test('the app starts its worker from a blob, so the policy applies to it', async
 test.describe('the network test itself', () => {
   // With the policy switched off, stray requests leave the page. The log must notice each kind.
   test.use({ bypassCSP: true });
-  test('notices stray requests', async ({ page, context, network }) => {
+  test('notices stray requests', async ({ page, context, network, browserName }) => {
     await context.route('https://leak.example/**', (route) => route.fulfill({ body: 'ok' }));
     await page.goto('help/');
     await page.evaluate(async () => {
@@ -71,6 +71,8 @@ test.describe('the network test itself', () => {
     });
     await page.evaluate(leakFromWorker);
     const strays = network.strays().join('\n');
-    for (const part of ['leak.example/page', '?name=Novak', 'POST', 'leak.example/worker']) expect(strays).toContain(part);
+    // The test tool does not see what workers ask for in WebKit. There the server is the only witness for them.
+    const worker = browserName === 'webkit' ? [] : ['leak.example/worker'];
+    for (const part of ['leak.example/page', '?name=Novak', 'POST', ...worker]) expect(strays).toContain(part);
   });
 });

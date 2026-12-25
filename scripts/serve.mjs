@@ -15,10 +15,12 @@ const types = {
 
 export async function serve({ port = 4173, base = '/outis/', root = dist, cache = 'max-age=600' } = {}) {
   const requests = [];
+  const state = { down: false, root };
   const server = createServer(async (req, res) => {
+    if (state.down) return req.socket.destroy();
     requests.push({ method: req.method, url: req.url, length: Number(req.headers['content-length'] ?? 0) });
     const path = decodeURIComponent((req.url ?? '/').split('?')[0]);
-    let file = path.startsWith(base) ? join(root, normalize(path.slice(base.length - 1))) : null;
+    let file = path.startsWith(base) ? join(state.root, normalize(path.slice(base.length - 1))) : null;
     let info = file && (await stat(file).catch(() => null));
     if (info?.isDirectory()) info = await stat((file = join(file, 'index.html'))).catch(() => null);
     if (!file || !info) return res.writeHead(404, { 'content-type': 'text/plain' }).end('404');
@@ -33,7 +35,7 @@ export async function serve({ port = 4173, base = '/outis/', root = dist, cache 
     else pipeline(createReadStream(file), res, done);
   });
   await new Promise((ok, fail) => server.once('error', fail).listen(port, 'localhost', ok));
-  return { url: `http://localhost:${port}${base}`, requests, close: () => new Promise((ok) => { server.close(ok); server.closeAllConnections(); }) };
+  return { url: `http://localhost:${port}${base}`, requests, state, close: () => new Promise((ok) => { server.close(ok); server.closeAllConnections(); }) };
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

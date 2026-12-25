@@ -75,7 +75,7 @@ test('files in the wrong place and wrong keys are explained', async ({ page }) =
   await expect(page.getByRole('alert')).toBeVisible();
 });
 
-test('a Word file and a PDF go out and come back', async ({ page, network }) => {
+test('a Word file and a PDF go out and come back', async ({ page, network, browserName }) => {
   test.setTimeout(60_000);
   const errors: string[] = [];
   page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
@@ -107,7 +107,10 @@ test('a Word file and a PDF go out and come back', async ({ page, network }) => 
   await page.locator('#restore').click();
   expect(await names((await save(page, '#download')).data)).toContain('S paní Jiřina Dvořáková bylo');
 
-  // The browser prints a PDF that stands for the answer.
+  expect(network.strays()).toEqual([]);
+  expect(errors).toEqual([]);
+  // Only Chrome can print a PDF that stands for the answer.
+  if (browserName !== 'chromium') return;
   const printer = await page.context().newPage();
   await printer.setContent('<h1>Shrnutí</h1><p>Prodává [PERSON_4829] na účet [ACCOUNT_7310].</p>');
   const pdf = await printer.pdf();
