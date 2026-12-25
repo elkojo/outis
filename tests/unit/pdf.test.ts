@@ -3,12 +3,12 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { PDFDocument, PDFString, StandardFonts } from '@cantoo/pdf-lib';
-import type { PdfAssetPaths } from '@doccloak/core/pdf';
+import type { PdfAssetPaths, VerifyFinding } from '@doccloak/core/pdf';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 import { anonymize } from '../../src/anonymize';
 import type { Cut } from '../../src/core/review';
 import { checkPdf } from '../../src/formats/pdf-check';
-import { openPdf } from '../../src/formats/pdf';
+import { openPdf, provesNothing } from '../../src/formats/pdf';
 import { LeakError, type OpenError, type Reading, type SourceDocument } from '../../src/formats/source';
 import type { DetectWithModel } from '../../src/detect/model';
 import { loadModelFromDisk } from '../fixtures';
@@ -56,6 +56,28 @@ const paragraph = (source: SourceDocument, text: string) => {
   const block = source.blocks.find((b) => source.text.slice(b.start, b.end).includes(text))!;
   return { ...block, text: source.text.slice(block.start, block.end).replace(/[\u00AD\u200B]/g, '') };
 };
+
+test('a hidden short number is not mistaken for a count in the tables of a font', async () => {
+  const { source, result } = await run(samplePdf('contract-chrome'));
+  // Fonts of the finished file say "29 beginbfchar" and "12 dict begin". That tells nothing about the parcel 29.
+  const entries = [...result.entries, ...['12', '29', '60'].map((value, i) => ({ number: 9942 + i, category: 'PARCEL' as const, value, forms: [] }))];
+  const { data } = await source.write({ ...result, entries });
+  const after = await bytesOf(data);
+  expect(whatOthersRead(after)).toContain('29 beginbfchar');
+  for (const value of ['Jiřina Dvořáková', '805305/9410']) expect(flat(whatOthersRead(after))).not.toContain(value);
+});
+
+test('only finds of short numbers outside the text are excused', () => {
+  const find = (pass: VerifyFinding['pass'], needle: string) => provesNothing({ pass, needle });
+  expect(find('stream-bytes', '29')).toBe(true);
+  expect(find('string-bytes', '817/3')).toBe(false);
+  expect(find('stream-bytes', 'Novák')).toBe(false);
+  expect(find('own-extractor', '29')).toBe(false);
+  expect(find('oracle', '29')).toBe(false);
+  expect(find('region-text', '29')).toBe(false);
+  // Not a find, but a part that could not be checked.
+  expect(find('stream-bytes', '')).toBe(false);
+});
 
 describe.each([
   ['contract-chrome', ['Jiřina Dvořáková', 'Dvořákovou', '805305/9410', 'Lipová 482/7', '679 61 Horní Lhotka', '777 000 142', 'jirina.dvorakova@example.cz', 'Alfa Stavby', '99042380', 'Šťastným', '19-2000145399/0800', 'Říhová', 'Králová']],

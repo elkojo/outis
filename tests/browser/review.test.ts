@@ -156,6 +156,13 @@ test('a hidden "ID" does not block the download because of tags such as [CUSTOME
 test('uncertain places are decided one after another', async ({ page }) => {
   await openText(page, loadFixtures('tuning').find((f) => f.name === 'cs-letter-two-novaks')!.text);
   await expect(page.locator('#uncertain-count')).toContainText('1 z');
+  // The same decision in the text itself.
+  const yellow = await page.locator('#document .uncertain').count();
+  await page.locator('#document .uncertain').first().click();
+  await expect(page.locator('#toggle')).toHaveText('Nechat viditelné');
+  await page.locator('#keep').click();
+  await expect(page.locator('#document .uncertain')).toHaveCount(yellow - 1);
+  await expect(page.locator('#keep')).toHaveCount(0);
   for (let left = 50; left && (await page.locator('#keep-hidden').isVisible()); left--) await page.locator('#keep-hidden').click();
   await expect(page.locator('#uncertain')).toHaveClass(/finished/);
   await expect(page.locator('#document .uncertain')).toHaveCount(0);

@@ -11,7 +11,9 @@ import {
   type PdfExtraction,
   type PdfPageInfo,
   type PdfPreview,
+  type VerifyFinding,
 } from '@doccloak/core/pdf';
+import { isDistinctive } from '../core/document';
 import type { Area, Cut, Outcome } from '../core/review';
 import { guessLanguage } from '../detect/language';
 import type { Language } from '../i18n';
@@ -75,16 +77,22 @@ export async function openPdf(file: File, reading: Reading, { startReaders, ...h
     // The engine takes every remaining copy for a leak, also one that the user left visible. So it first proves on a trial
     // file with all copies hidden that nothing stays behind. The real file differs only in those copies, and our check counts them.
     const someShown = values.length < all.length;
+    const engine = async (wanted: typeof all, skipVerify: boolean) => (await writeAnonymizedPdfWithReport(extraction, places, wanted, { ...host, allowUnredactable, skipVerify })).blob;
+    const proven = (wanted: typeof all) =>
+      engine(wanted, false).catch((error: unknown) => {
+        if (error instanceof PdfVerifyError && error.findings.length && error.findings.every(provesNothing)) return engine(wanted, true);
+        throw error;
+      });
     try {
-      if (someShown) await writeAnonymizedPdfWithReport(extraction, places, all, { ...host, allowUnredactable });
-      const { blob } = await writeAnonymizedPdfWithReport(extraction, places, values, { ...host, allowUnredactable, skipVerify: someShown });
+      let blob = await proven(all);
+      if (someShown) blob = await engine(values, true);
       const problems = await checkPdf(new Uint8Array(await blob.arrayBuffer()), outcome.entries, outcome.visible, assets);
       if (problems.length) throw new LeakError(problems);
       const painted = paintedPages(read, outcome);
       if (painted.length) await checkPainted(new Uint8Array(await blob.arrayBuffer()), painted, outcome, onCheck);
       return blob;
     } catch (error) {
-      if (error instanceof PdfVerifyError) throw new LeakError(error.findings.map((f) => ({ where: f.where, text: f.needle })));
+      if (error instanceof PdfVerifyError) throw new LeakError(error.findings.filter((f) => !provesNothing(f)).map((f) => ({ where: f.where, text: f.needle })));
       throw error;
     }
   };
@@ -128,6 +136,14 @@ function unreadableParts({ unredactablePages, unredactable }: PdfExtraction): Un
     return { part, kind, ...(page ? { page: Number(page) - 1 } : {}) };
   });
 }
+
+/**
+ * The engine also searches the technical parts of the file. There "29" is found in every font table that says
+ * "29 beginbfchar", so a short number alone proves nothing. The text of the pages is searched on its own, and a find there
+ * always counts.
+ */
+export const provesNothing = ({ pass, needle }: Pick<VerifyFinding, 'pass' | 'needle'>) =>
+  (pass === 'stream-bytes' || pass === 'string-bytes') && needle !== '' && !isDistinctive(needle);
 
 /** Pages of the finished file on which a value was painted over in a picture. */
 function paintedPages({ pages }: PdfExtraction, { cut, replacements }: Outcome): number[] {

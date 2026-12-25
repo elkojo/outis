@@ -198,6 +198,8 @@ export function reviewScreen(state: OpenDocument, { ui, key }: Texts, close: () 
     const content: (HTMLElement | false)[] = [
       h('b', {}, review.textOf(place)),
       h('div', { className: 'actions' },
+        // Hidden, but only just in case: the user can also say that this is right.
+        place.hidden && place.uncertain && button('keep', ui.keepHidden, act(() => review.setPlace(id, true)), { className: 'primary' }),
         button('toggle', place.hidden ? ui.leave : ui.hide, act(() => review.setPlace(id, !place.hidden))),
         siblings.length > 1 && siblings.some((p) => p.hidden) && button('leave-all', fill(ui.leaveAll, { count: siblings.length }), act(() => review.setSubject(subject.id, false))),
         siblings.length > 1 && siblings.some((p) => !p.hidden) && button('hide-all', fill(ui.hideAll, { count: siblings.length }), act(() => review.setSubject(subject.id, true)))),
