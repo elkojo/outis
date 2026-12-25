@@ -2,7 +2,7 @@
 
 **Send the document. Keep the names.** Outis replaces names and numbers in a document with numbered tags such as `[PERSON_4829]`. You give the tagged document to any AI or website, then put the real values back with your key.
 
-### Open it: https://elkojo.github.io/Outis/
+### Open it: https://elkojo.github.io/outis/
 
 Everything happens in your browser. There is no server, no account, no counter, and the document never leaves your computer.
 

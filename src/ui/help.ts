@@ -13,7 +13,7 @@ start((root, { help }) => {
       list.length > 0 && h('ul', { className: 'points' }, ...list.map((t) => h('li', {}, t))),
       ...after.map((t) => h('p', {}, t)),
       id === 'offline' && offlineControl(help.offline))),
-    h('p', { className: 'actions' }, h('a', { href: '../' }, help.toStart), h('a', { href: '../restore/' }, help.toRestore), h('a', { href: 'https://github.com/elkojo/Outis', rel: 'noreferrer' }, help.source))));
+    h('p', { className: 'actions' }, h('a', { href: '../' }, help.toStart), h('a', { href: '../restore/' }, help.toRestore), h('a', { href: 'https://github.com/elkojo/outis', rel: 'noreferrer' }, help.source))));
   // The sections were not there yet when the browser looked for the one in the address.
   if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
 });
