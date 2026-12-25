@@ -57,7 +57,7 @@ describe('key', () => {
     expect(parseKey(file)).toEqual(entries);
     expect(file.indexOf('# ')).toBeLessThan(file.indexOf('4829'));
     expect(file).toContain('https://example.github.io/outis/restore/');
-    expect(file).not.toContain('—');
+    expect(file).not.toContain('\u2014');
   });
   test('name says what it is', () => {
     expect(keyFileName(options.created)).toBe('OUTIS-KEY-DO-NOT-SHARE_2026-12-25-1650.md');
