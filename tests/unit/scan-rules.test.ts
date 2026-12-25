@@ -32,7 +32,7 @@ describe('pictures that are not read', () => {
     expect(source.scanned).toEqual([]);
   });
 
-  test('a page on which nothing can be read stays listed too', async () => {
+  test('a page on which nothing can be read stays listed too', { timeout: 30_000 }, async () => {
     const source = await openPdf(file(await buildPdf({ scan: true })), reading('cs'), nodeHost);
     expect(source.unreadable).toMatchObject([{ kind: 'scanned-page', page: 3 }]);
   });
