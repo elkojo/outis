@@ -87,6 +87,19 @@ describe('with the model, on all test texts', () => {
   }, 60_000);
   const all = () => [...runs.tuning, ...runs.heldout];
 
+  // Written after the rules, as a check on texts the rules were not made for.
+  test.each([
+    ['Zavolejte panu Novákovi na 777 000 142. Děkuji.', ['Novák', '777 000 142'], 'Zavolejte panu # na #. Děkuji.'],
+    ['Nejprve jednal Vrzal a poté Koudelová. Vrzalovi jsme poslali zápis.', ['Vrzal', 'Koudelová'], 'Nejprve jednal # a poté #. # jsme poslali zápis.'],
+    ['Přítomni: Jan Malý, Eva Malá a Ing. Jana Černá, CSc. Malý navrhl odklad, Černá ne.', ['Jan Malý', 'Eva Malá', 'Jana Černá'], 'Přítomni: #, # a Ing. #, CSc. # navrhl odklad, # ne.'],
+    ['Jméno;RČ\nNovák Jan;750619/9833', ['Jan Novák', '750619/9833'], 'Jméno;RČ\n#;#'],
+    ['Včera volal Ďurica. Ďuricovi treba odpovedať, vec je na Mestskom súde Košice.', ['Ďurica'], 'Včera volal #. # treba odpovedať, vec je na Mestskom súde Košice.'],
+  ])('%s', async (text, values, shape) => {
+    const { session, entries } = await anonymize(text, { model });
+    expect(session.anonymized.replace(/\[[A-Z_]+_\d+\]/g, '#')).toBe(shape);
+    expect(entries.map((e) => e.value).sort()).toEqual([...values].sort());
+  });
+
   test('the round trip gives back the exact original', () => {
     expect(all()).toHaveLength(16);
     for (const { fixture, result } of all()) {

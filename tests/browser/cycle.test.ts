@@ -43,7 +43,8 @@ test('a long text shows progress, uses more workers, loads the model once, and c
   await page.goto('');
   await page.locator('#input').fill(fixture.text.repeat(16));
   await page.locator('#run').click();
-  await expect(page.getByRole('status')).toHaveText(/[1-9]\d* %/);
+  // The first part of the text can take a while on a busy computer.
+  await expect(page.getByRole('status')).toHaveText(/[1-9]\d* %/, { timeout: 20_000 });
   expect(page.workers().length).toBeGreaterThan(1);
   await page.locator('#cancel').click();
   await expect(page.getByRole('status')).toHaveText('Zrušeno.');

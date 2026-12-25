@@ -1,3 +1,4 @@
+import type { Category } from '../core/categories';
 import type { Candidate } from './rules/rule';
 
 /**
@@ -23,7 +24,9 @@ function settle(text: string, group: Ranked[]): Candidate[] {
   const order = group
     .sort((a, b) => b.trust - a.trust || Number(a.uncertain) - Number(b.uncertain) || b.end - b.start - (a.end - a.start) || a.i - b.i);
   const kept: Candidate[] = [];
-  for (const { i: _, ...candidate } of order) {
+  for (const { i: _, ...raw } of order) {
+    const candidate = trim(text, raw);
+    if (!candidate) continue;
     let pieces: Candidate[] = [candidate];
     for (const strong of kept) {
       pieces = pieces.flatMap((piece) => {
@@ -52,10 +55,13 @@ function settle(text: string, group: Ranked[]): Candidate[] {
 /** Leftovers of a cut: a capitalised word or a number, not "nar." or "IČO". */
 const worthKeeping = (rest: string) => /\p{Lu}\p{Ll}{2,}|\d{2,}/u.test(rest) && !/^(?:IČO?|DIČ|PSČ|tel|nar|č)\b/iu.test(rest);
 
-function trim<T extends { start: number; end: number }>(text: string, piece: T): T | null {
+/** Categories whose values can end with a full stop: "s.r.o.", "J. N.", a password. */
+const KEEPS_STOP = new Set<Category>(['COMPANY', 'PERSON', 'SECRET', 'CUSTOM', 'AUTHORITY']);
+
+function trim(text: string, piece: Candidate): Candidate | null {
   const value = text.slice(piece.start, piece.end);
   const lead = /^[\s,;:.()<>"„“”-]*/u.exec(value)![0].length;
-  const tail = /[\s,;:<>"„“”-]*$/u.exec(value)![0].length;
+  const tail = (KEEPS_STOP.has(piece.category) ? /[\s,;:<>"„“”-]*$/u : /[\s.,;:<>"„“”-]*$/u).exec(value)![0].length;
   return lead + tail >= value.length ? null : { ...piece, start: piece.start + lead, end: piece.end - tail };
 }
 
