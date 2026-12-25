@@ -52,17 +52,23 @@ export interface Leak {
 
 /**
  * Lets through what the user left visible on purpose. Each such place excuses one find, so a further copy still counts.
+ * A surname found inside a full name that is excused is the same place, not a further copy.
  * For a file with many parts, use one filter for all of them.
  */
 export function excuseVisible(visible: string[]): (leaks: Leak[]) => Leak[] {
   const left = visible.map((v) => normalise(v).text);
-  return (leaks) =>
-    leaks.filter(({ text }) => {
-      const i = left.findIndex((v) => v.includes(text));
-      if (i < 0) return true;
-      left[i] = left[i]!.replace(text, '');
-      return false;
-    });
+  return (leaks) => {
+    const excused: Leak[] = [];
+    for (const leak of [...leaks].sort((a, b) => b.end - b.start - (a.end - a.start))) {
+      if (!excused.some((e) => e.start <= leak.start && e.end >= leak.end)) {
+        const i = left.findIndex((v) => v.includes(leak.text));
+        if (i < 0) continue;
+        left[i] = left[i]!.replace(leak.text, '');
+      }
+      excused.push(leak);
+    }
+    return leaks.filter((leak) => !excused.includes(leak));
+  };
 }
 
 /**

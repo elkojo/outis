@@ -25,8 +25,8 @@ describe('files of the site (needs a finished build)', () => {
   test('ONNX Runtime is not in the build', () => {
     const files = walk('dist');
     expect(files.filter((f) => /ort-wasm|ort\..*\.m?js/.test(f))).toEqual([]);
-    // The only WASM file is the Markdown converter, unchanged from its package.
-    const wasm = files.filter((f) => f.endsWith('.wasm'));
+    // Apart from the files in the manifest, the only WASM file is the Markdown converter, unchanged from its package.
+    const wasm = files.filter((f) => f.endsWith('.wasm') && !Object.hasOwn(manifest.files, f.replace('dist/assets/', '')));
     expect(wasm.map(sha256)).toEqual([sha256('node_modules/@firecrawl/anydoc-wasm/anydoc_wasm_bg.wasm')]);
     expect(files.filter((f) => /onnxruntime.*\.js$/.test(f)).every((f) => statSync(f).size < 2000)).toBe(true);
   });

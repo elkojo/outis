@@ -6,6 +6,7 @@ import type { Place } from '../core/review';
 import { LeakError, type Block, type PartName, type SourceDocument } from '../formats/source';
 import type { Texts } from '../i18n';
 import { button, download, fill, h, textBlob } from './dom';
+import { pageView } from './page-view';
 
 const FIRST_SUGGESTIONS = 10;
 /** Order on the screen, as on a page. In the file the header comes last. */
@@ -14,7 +15,7 @@ const ALL_CATEGORIES = Object.keys(CATEGORIES) as Category[];
 
 /** Everything about one opened document. Lives outside the page, so that switching the language loses nothing. */
 export class OpenDocument {
-  view: 'names' | 'tags' = 'names';
+  view: 'names' | 'tags' | 'pages' = 'names';
   uncertainAt = 0;
   allSuggestions = false;
   confirmed = false;
@@ -59,7 +60,13 @@ export function reviewScreen(state: OpenDocument, { ui, key }: Texts, close: () 
     const out: HTMLElement[] = [];
     let part: PartName = 'body';
     let row: { number: number; element: HTMLElement } | undefined;
+    let page = -1;
     for (const { block, element } of items) {
+      if (block.page !== undefined && block.page !== page && source.pages!.shapes.length > 1) {
+        out.push(h('h2', { className: 'part' }, fill(ui.page, { number: block.page + 1 })));
+        row = undefined;
+      }
+      page = block.page ?? page;
       if (block.part !== part) out.push(h('h2', { className: 'part' }, block.part === 'body' ? '' : ui.parts[block.part]));
       part = block.part;
       if (block.row === undefined) row = undefined;
@@ -79,7 +86,8 @@ export function reviewScreen(state: OpenDocument, { ui, key }: Texts, close: () 
   const overlaps = (a: { start: number; end: number }, b: { start: number; end: number }) => a.start < b.end && a.end > b.start;
 
   function drawDocument() {
-    const marks: { start: number; end: number; place?: Place }[] = [
+    const marks: { start: number; end: number; place?: Place; gone?: boolean }[] = [
+      ...review.cut.gone.map((g) => ({ ...g, gone: true })),
       ...review.places.map((place) => ({ start: place.start, end: place.end, place })),
       ...suggestions.flatMap((s) => s.places),
     ].sort((a, b) => a.start - b.start);
@@ -91,7 +99,7 @@ export function reviewScreen(state: OpenDocument, { ui, key }: Texts, close: () 
       for (let i = next; i < marks.length && marks[i]!.start < block.end; i++) inside.push(marks[i]!);
       const isCurrent = (m: { start: number; end: number }) => state.current !== null && overlaps(m, state.current);
       const signature = `${state.view}|${inside
-        .map((m) => `${m.start}-${m.end}${m.place ? `${m.place.hidden}${m.place.uncertain}${review.tagOf(m.place)}` : 's'}${isCurrent(m)}`)
+        .map((m) => `${m.start}-${m.end}${m.gone ? 'g' : m.place ? `${m.place.hidden}${m.place.uncertain}${review.tagOf(m.place)}` : 's'}${isCurrent(m)}`)
         .join()}`;
       if (signature === entry.drawn) continue;
       entry.drawn = signature;
@@ -105,12 +113,14 @@ export function reviewScreen(state: OpenDocument, { ui, key }: Texts, close: () 
       };
       let at = block.start;
       for (const m of inside) {
-        const [start, end] = [Math.max(m.start, block.start), Math.min(m.end, block.end)];
-        if (start < at) continue;
+        const [start, end] = [Math.max(m.start, at), Math.min(m.end, block.end)];
+        if (start >= end) continue;
         plain(at, start);
         at = end;
         const current = isCurrent(m) ? ' current' : '';
-        if (m.place) parts.push(drawPlace(m.place, start, end, current));
+        if (m.gone) {
+          if (state.view !== 'tags') parts.push(h('del', { title: ui.gone }, review.text.slice(start, end)));
+        } else if (m.place) parts.push(drawPlace(m.place, start, end, current));
         else plain(start, end, `suspect${current}`);
       }
       plain(at, block.end);
@@ -121,7 +131,8 @@ export function reviewScreen(state: OpenDocument, { ui, key }: Texts, close: () 
   function drawPlace(place: Place, start: number, end: number, current: string): HTMLElement {
     const asTag = place.hidden && state.view === 'tags';
     // A value that runs over two paragraphs is one tag, written where it starts.
-    const text = asTag ? (start === place.start ? review.tagOf(place) : '') : review.text.slice(start, end);
+    const isFirst = start === place.start || review.cut.gone.some((g) => g.start <= place.start && g.end === start);
+    const text = asTag ? (isFirst ? review.tagOf(place) : '') : review.text.slice(start, end);
     const label = key.categories[review.subject(place.entity).category];
     const look = place.hidden ? `tag${place.uncertain ? ' uncertain' : ''}` : 'shown';
     const element = h('span', { className: `place ${look}${current}`, tabIndex: 0, role: 'button', ariaPressed: String(place.hidden), title: label }, text);
@@ -133,6 +144,7 @@ export function reviewScreen(state: OpenDocument, { ui, key }: Texts, close: () 
   const smooth = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
   function goTo(range: { start: number; end: number }) {
     state.current = { start: range.start, end: range.end };
+    if (state.view === 'pages') setView('names');
     drawDocument();
     paper.querySelector('.current')?.scrollIntoView({ block: 'center', behavior: smooth });
   }
@@ -330,12 +342,15 @@ export function reviewScreen(state: OpenDocument, { ui, key }: Texts, close: () 
     );
   }
 
+  /** What the tool cannot read, apart from pages that are left out anyway. */
+  const unreadable = () => source.unreadable.filter((u) => u.page === undefined || !review.cut.pages.includes(u.page));
+
   const suggestionStep = h('section', { id: 'suggestions' });
   function drawSuggestions() {
     // Never marked as done: an empty list does not mean that nothing was missed.
     const shown = state.allSuggestions ? suggestions : suggestions.slice(0, FIRST_SUGGESTIONS);
     const rest = suggestions.length - shown.length;
-    const spots = blindSpots(review.text, source);
+    const spots = blindSpots(review.remaining, source);
     suggestionStep.replaceChildren(
       step(2, ui.step2),
       h('p', {}, suggestions.length ? ui.step2Intro : ui.step2None),
@@ -356,9 +371,12 @@ export function reviewScreen(state: OpenDocument, { ui, key }: Texts, close: () 
         state.allSuggestions = true;
         drawSuggestions();
       }, { className: 'quiet' })] : []),
-      ...source.unreadable.map((u) => h('p', { className: 'problem' }, fill(ui.unreadable, { label: `${ui.unreadableKinds[u.kind]} (${u.part.split('/').at(-1)})` }))),
+      ...unreadable().map((u) => h('p', { className: 'problem' }, fill(ui.unreadable, { label: `${ui.unreadableKinds[u.kind]} (${u.page === undefined ? u.part.split('/').at(-1) : fill(ui.page, { number: u.page + 1 })})` }))),
       h('p', {}, ui.blindTitle),
-      h('ul', { className: 'blind' }, ...spots.map((s) => h('li', {}, ui.blind[s]))),
+      h('ul', { className: 'blind' }, ...spots.map((s) => h('li', {}, ui.blind[s], s === 'pages' && button('to-pages', ui.viewPages, () => {
+        setView('pages');
+        pagesView!.element.scrollIntoView({ behavior: smooth });
+      }, { className: 'quiet' })))),
     );
   }
 
@@ -456,27 +474,28 @@ export function reviewScreen(state: OpenDocument, { ui, key }: Texts, close: () 
       state.includeUnreadable = include.checked;
       redraw();
     } });
-    const own = { docx: ui.downloadDocx, markdown: ui.downloadMd, text: ui.downloadTxt }[source.kind];
-    const needsDecision = source.unreadable.length > 0 && !state.includeUnreadable;
+    const own = { docx: ui.downloadDocx, pdf: ui.downloadPdf, markdown: ui.downloadMd, text: ui.downloadTxt }[source.kind];
+    const unread = unreadable().length > 0;
+    const needsDecision = unread && !state.includeUnreadable;
     downloadStep.classList.toggle('stuck', !state.documentSaved);
     downloadStep.replaceChildren(
       step(3, ui.step3),
       ...(uncertain + suggestions.length ? [h('p', { id: 'open-items' }, fill(ui.openItems, { uncertain, suggestions: suggestions.length }))] : []),
       h('label', { className: 'check' }, confirm, ui.confirm),
-      ...(source.unreadable.length ? [h('label', { className: 'check' }, include, ui.includeUnreadable)] : []),
+      ...(unread ? [h('label', { className: 'check' }, include, source.kind === 'pdf' ? ui.includePages : ui.includeUnreadable)] : []),
       h('div', { className: 'actions' },
         button('download-document', own, () => void save('own'), { className: 'primary', disabled: blocked || needsDecision }),
         source.kind !== 'markdown' && button('download-markdown', ui.downloadMd, () => void save('markdown'), { disabled: blocked })),
       ...(writing ? [h('p', { role: 'status' }, ui.writing)] : []),
       ...drawProblem(),
       ...(state.outdated ? [h('p', { className: 'problem' }, ui.keyOutdated)] : []),
-      ...(state.documentSaved && !state.outdated && !state.problem ? [h('p', { className: 'done', role: 'status' }, source.unreadable.length && state.includeUnreadable ? ui.savedPartly : ui.saved), drawAfter()] : []),
+      ...(state.documentSaved && !state.outdated && !state.problem ? [h('p', { className: 'done', role: 'status' }, unread ? ui.savedPartly : ui.saved), drawAfter()] : []),
     );
   }
   function drawProblem(): HTMLElement[] {
     if (!state.problem) return [];
     if ('reason' in state.problem) return [h('p', { className: 'problem', role: 'alert' }, fill(ui.failed, { reason: state.problem.reason }))];
-    return [h('div', { className: 'problem', id: 'leaks', role: 'alert' }, h('p', {}, ui.leaks), h('ul', {}, ...state.problem.places.map((p) => h('li', {}, `${p.text} (${p.where})`))))];
+    return [h('div', { className: 'problem', id: 'leaks', role: 'alert' }, h('p', {}, ui.leaks), h('ul', {}, ...state.problem.places.map((p) => h('li', {}, `${p.text} (${p.where.replace(/^(?:page )?(\d+)$/, (_, number: string) => fill(ui.page, { number }))})`))))];
   }
   function drawAfter(): HTMLElement {
     const copied = h('span', { role: 'status', className: 'done' });
@@ -498,12 +517,18 @@ export function reviewScreen(state: OpenDocument, { ui, key }: Texts, close: () 
     closeBubble();
     changed();
   });
-  const views = h('div', { className: 'views', role: 'group', ariaLabel: ui.view }, ...(['names', 'tags'] as const).map((view) =>
-    button(`view-${view}`, view === 'names' ? ui.viewNames : ui.viewTags, () => {
-      state.view = view;
-      closeBubble();
-      redraw();
-    })));
+  const pagesView = source.pages && pageView(source.pages, review, ui, signal, (cut) => {
+    review.setCut(cut);
+    changed();
+  });
+  function setView(view: OpenDocument['view']) {
+    state.view = view;
+    closeBubble();
+    redraw();
+  }
+  const labels = { names: ui.viewNames, tags: ui.viewTags, ...(pagesView && { pages: ui.viewPages }) };
+  const views = h('div', { className: 'views', role: 'group', ariaLabel: ui.view }, ...(Object.keys(labels) as OpenDocument['view'][]).map((view) =>
+    button(`view-${view}`, labels[view]!, () => setView(view))));
   const sure: HTMLDialogElement = h('dialog', {}, h('p', {}, ui.startOverSure), h('div', { className: 'actions' },
     button('start-over-yes', ui.startOver, () => {
       state.listeners.abort();
@@ -521,7 +546,10 @@ export function reviewScreen(state: OpenDocument, { ui, key }: Texts, close: () 
   function redraw() {
     const focused = document.activeElement?.id;
     suggestions = suggest(review);
+    paper.hidden = state.view === 'pages';
+    if (pagesView) pagesView.element.hidden = !paper.hidden;
     drawDocument();
+    pagesView?.draw();
     drawUncertain();
     drawSuggestions();
     drawOverview();
@@ -534,6 +562,7 @@ export function reviewScreen(state: OpenDocument, { ui, key }: Texts, close: () 
 
   const notes = [
     source.deletions > 0 && h('p', { className: 'problem' }, fill(ui.deletions, { count: source.deletions })),
+    source.dropped.length > 0 && h('p', { className: 'problem', id: 'dropped' }, fill(ui.dropped, { parts: source.dropped.map((d) => ui.droppedKinds[d]).join(', ') }), source.dropped.includes('form-fields') && ` ${ui.keepForm}`),
     analysis.tagLike.length > 0 && h('p', { className: 'problem', id: 'tag-like' }, fill(ui.tagLike, { tags: analysis.tagLike.map((t) => review.text.slice(t.start, t.end)).join(', ') })),
     analysis.language === 'other' && review.text.length > 200 && h('p', { className: 'problem', id: 'other-language' }, ui.otherLanguage),
   ].filter((n) => n !== false);
@@ -542,7 +571,7 @@ export function reviewScreen(state: OpenDocument, { ui, key }: Texts, close: () 
   return h('div', { className: 'review', id: 'output' },
     h('div', { className: 'toolbar' }, views, count, h('a', { className: 'to-panel', href: '#panel' }, ui.toChecks), undo, button('start-over', ui.startOver, () => sure.showModal())),
     ...notes,
-    paper,
+    h('div', { className: 'document' }, paper, pagesView?.element),
     h('aside', { className: 'panel', id: 'panel' }, uncertainStep, suggestionStep, wordStep, overview, downloadStep),
     sure);
 }

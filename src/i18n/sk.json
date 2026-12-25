@@ -74,7 +74,7 @@
       "."
     ],
     "promise": "Dokument neopustí tento prehliadač.",
-    "paste": "Vložte sem text alebo presuňte súbor (.docx, .txt, .md)",
+    "paste": "Vložte sem text alebo presuňte súbor (.docx, .pdf, .txt, .md)",
     "chooseFile": "Vybrať súbor",
     "find": "Nájsť, čo skryť",
     "haveAnswer": "Už máte odpoveď od AI?",
@@ -87,12 +87,15 @@
     "cancelled": "Zrušené. Váš text tu zostal.",
     "failed": "Niečo sa nepodarilo: {reason}",
     "openProblems": {
-      "unknown-type": "Tento typ súboru zatiaľ nevieme otvoriť. Použite .docx, .txt alebo .md, prípadne text vložte.",
+      "unknown-type": "Tento typ súboru zatiaľ nevieme otvoriť. Použite .docx, .pdf, .txt alebo .md, prípadne text vložte.",
       "old-word": "Otvorte súbor vo Worde, uložte ho ako .docx a skúste to znova.",
       "encrypted": "Súbor je zamknutý heslom, alebo ide o starý formát Wordu. Odstráňte heslo alebo ho uložte ako .docx.",
       "damaged": "Súbor sa nepodarilo prečítať. Otvorte ho vo Worde, znova uložte ako .docx a skúste to znova.",
       "too-large": "Súbor je príliš veľký. Rozdeľte ho na menšie časti.",
-      "empty": "V súbore nie je žiadny text."
+      "empty": "V súbore nie je žiadny text.",
+      "pdf-locked": "PDF je zamknuté heslom. Otvorte ho, uložte kópiu bez hesla a skúste to znova.",
+      "pdf-damaged": "PDF sa nepodarilo prečítať. Otvorte ho v inom programe, vytlačte do nového PDF a skúste to znova.",
+      "pdf-scan": "V tomto PDF sú len obrázky strán, žiadny text. Skeny zatiaľ čítať nevieme."
     },
     "startOver": "Začať znova",
     "startOverSure": "Začať znova a zahodiť túto kontrolu?",
@@ -141,6 +144,7 @@
     "more": "Zobraziť ďalšie ({count})",
     "blindTitle": "Toto žiadny nástroj nerozpozná. Skontrolujte prosím sami:",
     "blind": {
+      "pages": "Podpisy, pečiatky, tváre a rukopis. Začiernite ich v časti „Strany“.",
       "pictures": "Obrázky: podpisy, pečiatky, tváre, rukopis. Vo Worde zostanú tak, ako sú.",
       "descriptions": "Opisy, ktoré ukazujú na jedného človeka, napríklad „jediný zubár v obci“",
       "combinations": "Kombinácie ako obec, vek a povolanie",
@@ -211,9 +215,31 @@
       "html-chunk": "vložená webová stránka",
       "printer-settings": "nastavenia tlačiarne",
       "external-data": "odkaz na externé údaje",
-      "unknown": "neznáma časť"
+      "unknown": "neznáma časť",
+      "scanned-page": "naskenovaná strana",
+      "undecodable-text": "text v neznámom kódovaní"
     },
     "toChecks": "Kontrola a stiahnutie",
-    "savedPartly": "Uložené. V častiach, ktoré nástroj vie prečítať, žiadna skrytá hodnota nie je. Vložené časti skontrolované nie sú."
+    "savedPartly": "Uložené. V častiach, ktoré nástroj vie prečítať, žiadna skrytá hodnota nie je. Zvyšok skontrolovaný nie je.",
+    "viewPages": "Strany",
+    "page": "Strana {number}",
+    "downloadPdf": "Dokument PDF",
+    "pagesHint": "Podpis, pečiatku alebo tvár začiernite: potiahnite cez ne myšou, alebo použite tlačidlo nad stranou. Čo je pod čiernou plochou, sa zo súboru odstráni.",
+    "blackOut": "Začierniť miesto",
+    "leavePageOut": "Vynechať stranu",
+    "pageBack": "Vrátiť stranu",
+    "pageOut": "Táto strana vo výsledku nebude.",
+    "remove": "Odstrániť",
+    "area": "Začiernené miesto. Šípky ho posúvajú, Shift a šípky menia veľkosť, Delete ho odstráni.",
+    "gone": "Vo výsledku nebude",
+    "includePages": "Nechať strany, ktoré nástroj nevie prečítať. Môžu obsahovať mená, ktoré nevidí.",
+    "dropped": "Vo výsledku nebudú: {parts}.",
+    "droppedKinds": {
+      "annotations": "poznámky a odkazy",
+      "form-fields": "polia formulára",
+      "attachments": "prílohy",
+      "signatures": "elektronické podpisy"
+    },
+    "keepForm": "Ak chcete zachovať vyplnený formulár, vytlačte súbor najprv do nového PDF a otvorte ten."
   }
 }

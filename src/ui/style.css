@@ -93,9 +93,10 @@ a { color: var(--wine); text-underline-offset: 0.2em; }
 .views button[aria-pressed='true'] { background: var(--ink); border-color: var(--ink); color: #fff; }
 .to-panel { display: none; }
 
-.paper { position: relative; grid-column: 1; background: var(--paper); border: 1px solid var(--line); padding: clamp(1.25rem, 4vw, 3.5rem); line-height: 1.75; overflow-wrap: anywhere; }
+.document { grid-column: 1; min-width: 0; }
+.paper { position: relative; background: var(--paper); border: 1px solid var(--line); padding: clamp(1.25rem, 4vw, 3.5rem); line-height: 1.75; overflow-wrap: anywhere; }
 .paper .block { max-width: 46rem; min-height: 1lh; white-space: pre-wrap; }
-.paper.docx .block { white-space: pre-line; margin-bottom: 0.6em; }
+.paper:is(.docx, .pdf) .block { white-space: pre-line; margin-bottom: 0.6em; }
 .paper .part:first-child { margin-top: 0; padding-top: 0; border-top: 0; }
 .paper .part:empty { padding: 0; margin: 0 0 1.5rem; }
 .review > .problem { margin-bottom: 0.75rem; }
@@ -103,7 +104,7 @@ a { color: var(--wine); text-underline-offset: 0.2em; }
 .paper .part { margin: 2rem 0 0.5rem; padding-top: 0.75rem; border-top: 1px solid var(--line); font-size: 0.95rem; font-weight: 400; color: var(--ink-soft); }
 .paper .row { display: flex; border: 1px solid var(--line); border-bottom: 0; }
 .paper .row:has(+ :not(.row)), .paper .row:last-child { border-bottom: 1px solid var(--line); margin-bottom: 0.6em; }
-.paper.docx .cell { flex: 1 1 0; margin: 0; padding: 0.3rem 0.6rem; }
+.paper:is(.docx, .pdf) .cell { flex: 1 1 0; margin: 0; padding: 0.3rem 0.6rem; }
 .paper .cell + .cell { border-left: 1px solid var(--line); }
 .paper .attribute { padding-left: 0.9rem; border-left: 3px solid var(--line); font-size: 0.95rem; }
 .paper .attribute::before { content: attr(data-note); display: block; color: var(--ink-soft); }
@@ -111,6 +112,26 @@ a { color: var(--wine); text-underline-offset: 0.2em; }
 .place.shown { border-bottom: 2px dotted var(--ink-soft); }
 .suspect { text-decoration: underline wavy var(--amber-ink) 1.5px; text-underline-offset: 0.25em; }
 .current { outline: 3px solid var(--sea) !important; outline-offset: 2px !important; }
+
+.paper del { color: var(--ink-soft); }
+
+/* Pages of a PDF as pictures */
+.pages { display: grid; gap: 2rem; }
+.page-head { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; margin-bottom: 0.6rem; }
+.page-head h2 { margin-right: auto; font-size: 1.1rem; }
+.sheet { position: relative; background: var(--paper); border: 1px solid var(--line); cursor: crosshair; user-select: none; overflow: hidden; }
+.sheet canvas { display: block; width: 100%; height: 100%; }
+.marks, .cover, .area { position: absolute; }
+.marks { inset: 0; }
+.cover { background: rgb(90 26 58 / 0.28); border-bottom: 2px solid var(--wine); pointer-events: none; }
+.cover.uncertain { background: rgb(240 180 41 / 0.35); border-bottom: 2px dashed var(--amber-ink); }
+.area { background: rgb(0 0 0 / 0.78); cursor: move; touch-action: none; }
+.area button { position: absolute; top: 0; left: 0; min-height: 0; padding: 0.1rem 0.5rem; border: 0; border-radius: 0; font-size: 0.9rem; opacity: 0; }
+.area:is(:hover, :focus-within) button { opacity: 1; }
+.area .corner { position: absolute; right: 0; bottom: 0; width: 1.1rem; height: 1.1rem; background: linear-gradient(135deg, transparent 50%, var(--amber) 50%); cursor: nwse-resize; }
+.page.out canvas { opacity: 0.15; }
+.page.out .sheet { cursor: default; }
+@media (hover: none) { .area button { opacity: 1; } }
 
 .bubble { position: absolute; z-index: 2; width: min(21rem, calc(100% - 1rem)); display: grid; gap: 0.6rem; padding: 0.9rem; background: var(--paper); border: 1px solid var(--ink); border-radius: 0.3rem; box-shadow: 0 0.6rem 1.6rem rgb(34 26 36 / 0.22); line-height: 1.45; }
 .bubble b { overflow-wrap: anywhere; }
@@ -174,7 +195,8 @@ mark.uncertain { background: #fbe3a6; outline: 2px dashed var(--amber-ink); }
 }
 @media (max-width: 40rem) {
   .top, #app { padding-inline: 1rem; }
-  .toolbar { gap: 0.4rem 0.75rem; font-size: 0.95rem; }
+  .toolbar { gap: 0.4rem 0.5rem; font-size: 0.9rem; }
+  .toolbar button { padding-inline: 0.5rem; }
   .toolbar .count { display: none; }
   .toolbar .to-panel { order: 1; }
   .toolbar #start-over { order: 2; }

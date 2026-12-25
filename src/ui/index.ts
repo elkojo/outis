@@ -54,7 +54,7 @@ function showStart(root: HTMLElement, texts: Texts) {
   } });
   const run = button('run', ui.find, () => void work(async () => openText(text)), { className: 'primary', disabled: !text.trim() });
   const cancel = button('cancel', ui.cancel, () => {}, { hidden: true });
-  const picker: HTMLInputElement = h('input', { id: 'file', type: 'file', accept: '.docx,.txt,.md,.markdown', hidden: true, onchange: () => {
+  const picker: HTMLInputElement = h('input', { id: 'file', type: 'file', accept: '.docx,.pdf,.txt,.md,.markdown', hidden: true, onchange: () => {
     if (picker.files?.[0]) onFile(picker.files[0]);
     picker.value = '';
   } });
@@ -82,7 +82,7 @@ function showStart(root: HTMLElement, texts: Texts) {
         if (!abort.signal.aborted) status.textContent = fill(ui.working, { percent: Math.floor(100 * done) });
       };
       onProgress(0);
-      const analysis = await Promise.race([analyse(source.text, { model: (t) => detect(t, { signal: abort.signal, onProgress }) }), aborted]);
+      const analysis = await Promise.race([analyse(source.text, { hardBreaks: source.hardBreaks, model: (t) => detect(t, { signal: abort.signal, onProgress }) }), aborted]);
       opened = new OpenDocument(source, analysis);
       showReview(root, texts);
       scrollTo(0, 0);

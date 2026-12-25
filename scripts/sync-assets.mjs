@@ -17,6 +17,13 @@ const TESSDATA = 'https://github.com/tesseract-ocr/tessdata_fast/raw/4.1.0/';
 const packageFile = (path) => join(root, 'node_modules', path);
 const engine = (name) => ({ to: `ocr/engine/${name}`, copy: packageFile(`tesseract.js-core/${name}`) });
 
+const PDF_FONTS = [
+  ...['Regular', 'Bold', 'Italic', 'BoldItalic'].map((style) => `LiberationSans-${style}.ttf`),
+  ...['', 'Bold', 'Italic', 'BoldItalic'].flatMap((style) => [`FoxitFixed${style}.pfb`, `FoxitSerif${style}.pfb`]),
+  'FoxitSymbol.pfb',
+  'FoxitDingbats.pfb',
+];
+
 const files = [
   { to: 'model/tokenizer.web.json', url: `${MODEL}tokenizer.web.json` },
   { to: 'model/onnx/model_q4e.onnx', url: `${MODEL}onnx/model_q4e.onnx` },
@@ -26,6 +33,9 @@ const files = [
   engine('tesseract-core-lstm.wasm.js'),
   engine('tesseract-core-simd-lstm.wasm.js'),
   engine('tesseract-core-relaxedsimd-lstm.wasm.js'),
+  // Fonts for PDF files that bring none, also used for the tags, and decoders for pictures in scans.
+  ...PDF_FONTS.map((name) => ({ to: `pdf/fonts/${name}`, copy: packageFile(`pdfjs-dist/standard_fonts/${name}`) })),
+  ...['openjpeg', 'jbig2', 'qcms_bg'].map((name) => ({ to: `pdf/wasm/${name}.wasm`, copy: packageFile(`pdfjs-dist/wasm/${name}.wasm`) })),
 ];
 
 const sha256 = (bytes) => createHash('sha256').update(bytes).digest('hex');

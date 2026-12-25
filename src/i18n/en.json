@@ -73,7 +73,7 @@
       "."
     ],
     "promise": "The document never leaves this browser.",
-    "paste": "Paste text here, or drop a file (.docx, .txt, .md)",
+    "paste": "Paste text here, or drop a file (.docx, .pdf, .txt, .md)",
     "chooseFile": "Choose a file",
     "find": "Find what to hide",
     "haveAnswer": "Already have an answer from the AI?",
@@ -86,12 +86,15 @@
     "cancelled": "Cancelled. Your text is still here.",
     "failed": "Something went wrong: {reason}",
     "openProblems": {
-      "unknown-type": "This file type is not supported yet. Use .docx, .txt or .md, or paste the text.",
+      "unknown-type": "This file type is not supported yet. Use .docx, .pdf, .txt or .md, or paste the text.",
       "old-word": "Open the file in Word and save it as .docx, then try again.",
       "encrypted": "The file is locked with a password, or it is an old Word format. Remove the password or save it as .docx.",
       "damaged": "The file could not be read. Open it in Word, save it again as .docx and retry.",
       "too-large": "The file is too large. Split it into smaller parts.",
-      "empty": "There is no text in this file."
+      "empty": "There is no text in this file.",
+      "pdf-locked": "The PDF is locked with a password. Open it, save a copy without the password and try again.",
+      "pdf-damaged": "The PDF could not be read. Open it in another program, print it to a new PDF and try again.",
+      "pdf-scan": "This PDF contains only pictures of pages, no text. Reading scans is not supported yet."
     },
     "startOver": "Start over",
     "startOverSure": "Start over and discard this review?",
@@ -140,6 +143,7 @@
     "more": "Show {count} more",
     "blindTitle": "No tool can see these. Please check them yourself:",
     "blind": {
+      "pages": "Signatures, stamps, faces and handwriting. Black them out under “Pages”.",
       "pictures": "Pictures: signatures, stamps, faces, handwriting. They stay in the Word file as they are.",
       "descriptions": "Descriptions that point to one person, such as \"the only dentist in the village\"",
       "combinations": "Combinations such as village, age and profession",
@@ -210,9 +214,31 @@
       "html-chunk": "inserted web page",
       "printer-settings": "printer settings",
       "external-data": "link to external data",
-      "unknown": "unknown part"
+      "unknown": "unknown part",
+      "scanned-page": "scanned page",
+      "undecodable-text": "text in an unknown encoding"
     },
     "toChecks": "Check and download",
-    "savedPartly": "Saved. No hidden value found in the parts the tool can read. The embedded parts were not checked."
+    "savedPartly": "Saved. No hidden value found in the parts the tool can read. The rest was not checked.",
+    "viewPages": "Pages",
+    "page": "Page {number}",
+    "downloadPdf": "PDF document",
+    "pagesHint": "Black out a signature, stamp or face: drag across it with the mouse, or use the button above the page. What is underneath is removed from the file.",
+    "blackOut": "Black out an area",
+    "leavePageOut": "Leave this page out",
+    "pageBack": "Put this page back",
+    "pageOut": "This page will not be in the result.",
+    "remove": "Remove",
+    "area": "Blacked-out area. Arrow keys move it, Shift with arrow keys resizes it, Delete removes it.",
+    "gone": "Will not be in the result",
+    "includePages": "Keep the pages the tool cannot read. They may contain names it cannot see.",
+    "dropped": "Will not be in the result: {parts}.",
+    "droppedKinds": {
+      "annotations": "notes and links",
+      "form-fields": "form fields",
+      "attachments": "attachments",
+      "signatures": "digital signatures"
+    },
+    "keepForm": "To keep a filled-in form, print the file to a new PDF first and open that one."
   }
 }

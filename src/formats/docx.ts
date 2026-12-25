@@ -2,7 +2,7 @@ import { isUnsupportedDocumentError, readDocx, writeAnonymizedDocxWithReport, ty
 import type { Outcome } from '../core/review';
 import { checkDocx } from './docx-check';
 import { toMarkdown } from './markdown';
-import { LeakError, OpenError, type Block, type PartName, type SourceDocument } from './source';
+import { LeakError, OpenError, valuesToReplace, type Block, type PartName, type SourceDocument } from './source';
 
 const DOCX = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
 
@@ -81,10 +81,7 @@ export async function openDocx(file: File): Promise<SourceDocument> {
 
   const write = async (outcome: Outcome, options: { includeUnreadable?: boolean } = {}): Promise<Blob> => {
     if (outcome.leaks.length) throw new LeakError(outcome.leaks.map((l) => ({ where: 'text', text: l.text })));
-    const values = outcome.entries.flatMap((entry) =>
-      [entry.value, ...entry.forms].map((value) => ({ value, replacement: `[${entry.category}_${entry.number}]` })),
-    );
-    const { blob } = await writeAnonymizedDocxWithReport(await read(), outcome.replacements, values, {
+    const { blob } = await writeAnonymizedDocxWithReport(await read(), outcome.replacements, valuesToReplace(outcome), {
       acceptTrackedChanges: true,
       allowUnredactable: options.includeUnreadable ?? false,
     });
@@ -95,8 +92,10 @@ export async function openDocx(file: File): Promise<SourceDocument> {
 
   return {
     kind: 'docx',
+    hardBreaks: true,
+    dropped: [],
     ...describe(first),
-    unreadable: first.unredactable.map(({ part, kind }) => ({ part, kind: kind === 'scanned-page' || kind === 'undecodable-text' ? 'unknown' : kind })),
+    unreadable: first.unredactable.map(({ part, kind }) => ({ part, kind })),
     pictures: Object.keys(first.zip.files).filter((f) => /^word\/media\/.+\.(png|jpe?g|gif|bmp|tiff?|webp|emf|wmf|svg)$/i.test(f)).length,
     write: async (outcome, options) => ({ name: 'outis-document.docx', type: DOCX, data: await write(outcome, options) }),
     // Markdown never contains the embedded parts, so they do not stand in its way.

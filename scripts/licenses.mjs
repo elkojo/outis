@@ -31,7 +31,12 @@ const sections = [];
 for (const path of [...shipped].sort()) {
   const dir = join(root, path);
   const info = JSON.parse(await readFile(join(dir, 'package.json'), 'utf8'));
-  const texts = (await readdir(dir)).filter((f) => /^(licen[cs]e|notice|copying)/i.test(f)).sort();
+  const texts = [];
+  // The PDF reader keeps the licenses of its fonts and picture decoders next to them.
+  for (const folder of info.name === 'pdfjs-dist' ? ['', 'standard_fonts/', 'wasm/'] : ['']) {
+    const names = (await readdir(join(dir, folder))).filter((f) => /^(licen[cs]e|notice|copying)/i.test(f)).sort();
+    texts.push(...names.map((f) => folder + f));
+  }
   const link = String(info.repository?.url ?? info.repository ?? info.homepage ?? '').replace(/^git\+/, '').replace(/\.git$/, '');
   const author = info.author?.name ?? info.author ?? 'see source';
   const license = info.license ?? info.licenses?.map((l) => l.type).join(' or ') ?? 'see text';
@@ -47,6 +52,8 @@ Data files:
 
 - Detection model and tokenizer: newmean-pii-large 1.1.0, Apache-2.0, https://huggingface.co/newmean-ai/pii-large.
   Powered by [newmean.ai](https://newmean.ai). The notice of the package @newmean-ai/pii below also covers the model.
+- Fonts Liberation Sans (GPL-2.0 with font exception, source at https://github.com/liberationfonts/liberation-fonts) and Foxit (BSD-3-Clause),
+  and the picture decoders OpenJPEG, JBIG2 and qcms: unchanged files from the package pdfjs-dist below, with their license texts.
 - Text recognition data for English, Czech and Slovak: tessdata_fast 4.1.0, Apache-2.0, https://github.com/tesseract-ocr/tessdata_fast
 
 ${sections.join('\n\n')}

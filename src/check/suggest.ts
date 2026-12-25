@@ -26,7 +26,7 @@ const COUNTING = /(?:§§?|čl\.|článe?k\p{L}*|odst\.|ods\.|písm\.|bod\p{L}*|
 
 /** Rules, not the model: they look at everything that stays visible and ask whether it should. */
 export function suggest(review: Review): Suggestion[] {
-  const { text, toOriginal } = normalise(review.text);
+  const { text, toOriginal } = normalise(review.remaining);
   const language = guessLanguage(text);
 
   // Offsets of the places refer to the original, so the visible copy is built there and normalised once more by position.
@@ -155,10 +155,12 @@ function group(found: { start: number; end: number; reason: Reason; category: Ca
 }
 
 /** What no tool can see. Which of the lines fit depends on the file. */
-export type Blind = 'pictures' | 'descriptions' | 'combinations' | 'ending' | 'sensitive';
-export function blindSpots(text: string, file: { pictures: number }): Blind[] {
+export type Blind = 'pages' | 'pictures' | 'descriptions' | 'combinations' | 'ending' | 'sensitive';
+export function blindSpots(text: string, file: { pictures: number; pages?: unknown }): Blind[] {
   const spots: Blind[] = ['descriptions', 'combinations'];
-  if (file.pictures > 0) spots.unshift('pictures');
+  // In a PDF a signature can also be drawn with lines, which no count of pictures shows.
+  if (file.pages) spots.unshift('pages');
+  else if (file.pictures > 0) spots.unshift('pictures');
   if (text.length > 6000) spots.push('ending');
   if (SENSITIVE.test(text)) spots.push('sensitive');
   return spots;

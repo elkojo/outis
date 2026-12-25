@@ -53,6 +53,10 @@ export default defineConfig({
     assetsInlineLimit: 0,
     rolldownOptions: {
       input: { index: here('./index.html'), restore: here('./restore/index.html'), help: here('./help/index.html') },
+      output: {
+        // The PDF reader comes as .mjs. Servers that do not know this ending send it as plain data, and no browser runs that.
+        assetFileNames: ({ names }) => `assets/[name]-[hash]${names[0]?.endsWith('.mjs') ? '.js' : '[extname]'}`,
+      },
     },
   },
 });

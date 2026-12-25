@@ -2,6 +2,7 @@
 import JSZip from 'jszip';
 import { beforeAll, describe, expect, test } from 'vitest';
 import { anonymize } from '../../src/anonymize';
+import { excuseVisible, findLeaks } from '../../src/core/document';
 import { checkDocx } from '../../src/formats/docx-check';
 import { openDocx } from '../../src/formats/docx';
 import { cleanTags } from '../../src/formats/markdown';
@@ -100,6 +101,13 @@ test('an embedded sheet needs an extra decision', async () => {
   expect(doc.unreadable).toEqual([{ part: 'word/embeddings/sheet1.xlsx', kind: 'embedded-object' }]);
   await expect(doc.write(outcome)).rejects.toThrow();
   await expect(doc.write(outcome, { includeUnreadable: true })).resolves.toMatchObject({ name: 'outis-document.docx' });
+});
+
+test('a full name left visible also excuses the surname inside it, but no further copy', () => {
+  const entries = [{ number: 1234, category: 'PERSON' as const, value: 'Jiřina Dvořáková', forms: ['Dvořáková'] }];
+  const left = (text: string) => excuseVisible(['Jiřina Dvořáková'])(findLeaks(text, entries)).map((l) => l.text);
+  expect(left('Prodává Jiřina Dvořáková.')).toEqual([]);
+  expect(left('Prodává Jiřina Dvořáková. Podepsána Dvořáková.')).toEqual(['Dvořáková']);
 });
 
 test('a value left visible once is excused once', async () => {

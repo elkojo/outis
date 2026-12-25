@@ -23,7 +23,22 @@ export interface Subject {
   value: string;
 }
 
+/** A rectangle on a page, in points from the bottom left corner. */
+export interface Area {
+  page: number;
+  rect: { x0: number; y0: number; x1: number; y1: number };
+}
+
+/** What the user takes out of a file with pages: whole pages, and areas such as a signature. */
+export interface Cut {
+  pages: readonly number[];
+  areas: readonly Area[];
+  /** The text that goes with them, sorted. */
+  gone: readonly { start: number; end: number }[];
+}
+
 interface State {
+  cut: Cut;
   places: readonly Place[];
   subjects: ReadonlyMap<number, Subject>;
 }
@@ -31,6 +46,7 @@ interface State {
 export interface Outcome {
   session: Session;
   entries: KeyEntry[];
+  cut: Cut;
   /** Hidden places in order, as offsets and tags for a file writer. */
   replacements: { start: number; end: number; replacement: string }[];
   leaks: Leak[];
@@ -58,6 +74,7 @@ export class Review {
     const subjects = new Map(detection.entities.map((e, id) => [id, { id, number: this.nextNumber(), category: e.category, value: e.value }]));
     this.nextId = detection.entities.length;
     this.state = {
+      cut: { pages: [], areas: [], gone: [] },
       subjects,
       places: detection.occurrences.map((o) => {
         const hidden = categories.has(detection.entities[o.entity]!.category);
@@ -66,8 +83,10 @@ export class Review {
     };
   }
 
+  /** Places that are still in the document, in order. */
   get places(): readonly Place[] {
-    return this.state.places;
+    const { places, cut } = this.state;
+    return cut.gone.length ? places.filter((p) => !this.isGone(p)) : places;
   }
   subject(id: number): Subject {
     return this.state.subjects.get(id)!;
@@ -86,6 +105,23 @@ export class Review {
     return [...groups].map(([id, places]) => ({ subject: this.subject(id), places }));
   }
 
+  get cut(): Cut {
+    return this.state.cut;
+  }
+  setCut(cut: Cut): void {
+    this.history.push(this.state);
+    this.state = { ...this.state, cut };
+  }
+  /** The text without what is taken out. Blanks stand in for it, so that every position stays valid. */
+  get remaining(): string {
+    let text = this.text;
+    for (const { start, end } of this.cut.gone) text = text.slice(0, start) + this.text.slice(start, end).replace(/[^\n]/g, ' ') + text.slice(end);
+    return text;
+  }
+  private isGone(place: { start: number; end: number }): boolean {
+    return this.cut.gone.some((g) => g.start <= place.start && g.end >= place.end);
+  }
+
   get canUndo(): boolean {
     return this.history.length > 0;
   }
@@ -94,10 +130,10 @@ export class Review {
   }
   private change(places: readonly Place[], subjects = this.state.subjects): void {
     this.history.push(this.state);
-    this.state = { places: [...places].sort((a, b) => a.start - b.start), subjects };
+    this.state = { ...this.state, places: [...places].sort((a, b) => a.start - b.start), subjects };
   }
   private update(test: (place: Place) => boolean, change: Partial<Place>): void {
-    this.change(this.places.map((p) => (test(p) ? { ...p, ...change } : p)));
+    this.change(this.state.places.map((p) => (test(p) ? { ...p, ...change } : p)));
   }
 
   /** Hides or shows one place, all places of a value, or a category. */
@@ -134,7 +170,7 @@ export class Review {
     const value = this.flat(first);
     const subject = this.sameSubject(value, value, category) ?? { id: this.nextId++, number: this.nextNumber(), category, value };
     const added = places.map(({ start, end }) => ({ id: this.nextId++, start, end, entity: subject.id, hidden: false, uncertain: false }));
-    this.change([...this.places, ...added], new Map(this.state.subjects).set(subject.id, subject));
+    this.change([...this.state.places, ...added], new Map(this.state.subjects).set(subject.id, subject));
   }
 
   private hideAll(value: string, category: Category, selection?: { start: number; end: number }): number {
@@ -144,12 +180,12 @@ export class Review {
     if (!wanted.length) return 0;
 
     // The selection wins over what it touches. A copy elsewhere never cuts into something already hidden.
-    const touched = selection ? this.places.filter((p) => overlaps(p, selection)) : [];
+    const touched = selection ? this.state.places.filter((p) => overlaps(p, selection)) : [];
     if (selection) {
       selection.start = Math.min(selection.start, ...touched.map((p) => p.start));
       selection.end = Math.max(selection.end, ...touched.map((p) => p.end));
     }
-    let kept = this.places.filter((p) => !touched.includes(p));
+    let kept = this.state.places.filter((p) => !touched.includes(p));
     const subject = this.sameSubject(found.value, value, category) ?? { id: this.nextId++, number: this.nextNumber(), category, value: found.value };
     // The same words under another label, all of them found again now: they join, so that one thing has one tag.
     const same = (p: Place) => wanted.some((w) => w.start === p.start && w.end === p.end);
@@ -179,20 +215,20 @@ export class Review {
   }
   /** This place is somebody else: it gets a tag of its own. */
   split(placeId: number): void {
-    const place = this.places.find((p) => p.id === placeId)!;
+    const place = this.state.places.find((p) => p.id === placeId)!;
     const { category } = this.subject(place.entity);
     const subject = { id: this.nextId++, number: this.nextNumber(), category, value: this.findEverywhere(this.text, this.flat(place), category).value };
-    const places = this.places.map((p) => (p.id === placeId ? { ...p, entity: subject.id, hidden: true, uncertain: false } : p));
+    const places = this.state.places.map((p) => (p.id === placeId ? { ...p, entity: subject.id, hidden: true, uncertain: false } : p));
     this.change(places, new Map(this.state.subjects).set(subject.id, subject));
   }
   /** Changes the word in the tag. An AI reads it, so a town should not be called a person. */
   recategorize(id: number, category: Category): void {
-    this.change(this.places, new Map(this.state.subjects).set(id, { ...this.subject(id), category }));
+    this.change(this.state.places, new Map(this.state.subjects).set(id, { ...this.subject(id), category }));
   }
   /** Corrects the base form written to the key. */
   rename(id: number, value: string): void {
     const clean = value.replace(/\s+/g, ' ').trim();
-    if (clean) this.change(this.places, new Map(this.state.subjects).set(id, { ...this.subject(id), value: clean }));
+    if (clean) this.change(this.state.places, new Map(this.state.subjects).set(id, { ...this.subject(id), value: clean }));
   }
 
   private flat(place: { start: number; end: number }): string {
@@ -210,13 +246,14 @@ export class Review {
       forms: [...new Set(hidden.filter((p) => p.entity === id).map((p) => this.flat(p)))].filter((f) => f !== value),
     }));
     const session = render(
-      this.text,
+      this.remaining,
       hidden.map((p) => ({ start: p.start, end: p.end, entity: index.get(p.entity)!, uncertain: false })),
       used.map((s) => s.number),
       used.map((s) => ({ category: s.category, value: s.value, forms: [], valueUncertain: false })),
     );
     const visible = this.places.filter((p) => !p.hidden).map((p) => this.textOf(p));
     return {
+      cut: this.cut,
       session,
       entries,
       visible,

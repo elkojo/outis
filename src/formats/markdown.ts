@@ -1,8 +1,8 @@
 import init, { toMarkdownBytes } from '@firecrawl/anydoc-wasm';
 import wasmUrl from '@firecrawl/anydoc-wasm/anydoc_wasm_bg.wasm?url';
-import { excuseVisible, findLeaks } from '../core/document';
 import type { Outcome } from '../core/review';
-import { LeakError, type ExportedFile } from './source';
+import { markdownFile } from './markdown-file';
+import type { ExportedFile } from './source';
 
 let ready: Promise<unknown> | null = null;
 
@@ -15,7 +15,5 @@ export async function toMarkdown(anonymized: Blob, format: 'docx', outcome: Outc
   ready ??= init({ module_or_path: wasmUrl });
   await ready;
   const markdown = cleanTags(toMarkdownBytes(new Uint8Array(await anonymized.arrayBuffer()), format));
-  const leaks = excuseVisible(outcome.visible)(findLeaks(markdown, outcome.entries));
-  if (leaks.length) throw new LeakError(leaks.map((l) => ({ where: 'Markdown', text: l.text })));
-  return { name: 'outis-document.md', type: 'text/markdown', data: new Blob([markdown], { type: 'text/markdown;charset=utf-8' }) };
+  return markdownFile(markdown, outcome);
 }

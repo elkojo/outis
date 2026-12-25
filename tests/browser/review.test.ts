@@ -31,6 +31,8 @@ test('a Word file: review, download, key, and nothing leaves the browser', async
   page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
   page.on('pageerror', (e) => errors.push(e.message));
   await openWord(page, { embedded: true });
+  expect(network.requests.some((r) => /docx/.test(r.url()))).toBe(true);
+  expect(network.requests.filter((r) => /pdf/.test(r.url()))).toEqual([]);
 
   await expect(page.locator('#download-document')).toBeDisabled();
   await page.locator('#confirm').check();
@@ -47,7 +49,7 @@ test('a Word file: review, download, key, and nothing leaves the browser', async
     for (const value of VALUES) expect(content.includes(value) || content.replace(/<[^>]+>/g, '').includes(value), `${value} in ${name}`).toBe(false);
   }
 
-  await expect(page.locator('#download')).toContainText('Vložené části zkontrolované nejsou');
+  await expect(page.locator('#download')).toContainText('Zbytek zkontrolovaný není');
 
   const markdown = (await save(page, '#download-markdown')).data.toString();
   for (const value of VALUES) expect(markdown).not.toContain(value);

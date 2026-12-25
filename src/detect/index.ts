@@ -23,11 +23,13 @@ export interface DetectOptions {
   model: DetectWithModel;
   /** Words the user wants hidden everywhere. */
   custom?: string[];
+  /** A line break is always the end of a paragraph or cell, as in Word. Without it, a name may go on in the next line. */
+  hardBreaks?: boolean;
 }
 
 const RULES: Rule[] = [...common, ...czsk, companies];
 
-export async function detect(original: string, { model, custom = [] }: DetectOptions): Promise<Detection> {
+export async function detect(original: string, { model, custom = [], hardBreaks = false }: DetectOptions): Promise<Detection> {
   const { text, toOriginal } = normalise(original);
   const language = guessLanguage(text);
 
@@ -35,7 +37,7 @@ export async function detect(original: string, { model, custom = [] }: DetectOpt
     ...custom.flatMap((word) => search(text, word).map((r) => ({ ...r, category: 'CUSTOM' as const, trust: 9, uncertain: false }))),
     ...RULES.flatMap((rule) => rule(text)),
     ...(await model(text))
-      .flatMap((span) => splitPeople(text, span))
+      .flatMap((span) => (hardBreaks ? splitAtBreaks(text, span) : splitPeople(text, span)))
       .map((span) => fromModel(text, span))
       .filter((c) => !isLabel(text.slice(c.start, c.end), c.category)),
     ...names(text, language),
@@ -111,6 +113,19 @@ function fromModel(text: string, { start, end, label }: ModelSpan): Candidate {
 /** The model sometimes takes the label for the value: "LV", "OP", "IČO". */
 const isLabel = (value: string, category: Category) =>
   category !== 'PERSON' && category !== 'COMPANY' && category !== 'SECRET' && !/\d/.test(value) && value.replace(/[^\p{L}]/gu, '').length <= 3;
+
+/** The model joins a name and the street below it. Each line stands for itself, and "Lipová 482/7" is no person. */
+function splitAtBreaks(text: string, span: ModelSpan): ModelSpan[] {
+  if (!span.label.startsWith('PERSON')) return [span];
+  let start = span.start;
+  return text.slice(span.start, span.end).split('\n').flatMap((part, i) => {
+    const piece = { ...span, start, end: start + part.length };
+    start = piece.end + 1;
+    if (!part.trim()) return [];
+    if (i > 0 && /^ \d/.test(text.slice(piece.end, piece.end + 2))) return [{ ...piece, label: 'ADDRESS' }];
+    return splitPeople(text, piece);
+  });
+}
 
 /** The model joins neighbours: a greeting and the first line, or two signatures. A name over two lines stays whole. */
 function splitPeople(text: string, span: ModelSpan): ModelSpan[] {

@@ -15,7 +15,7 @@ export function openText(text: string, kind: 'text' | 'markdown' = 'text'): Sour
     return { name: `outis-document.${extension}`, type, data: new Blob([outcome.session.anonymized], { type: `${type};charset=utf-8` }) };
   };
   return {
-    kind, text, blocks, unreadable: [], pictures: 0, deletions: 0,
+    kind, text, blocks, hardBreaks: false, dropped: [], unreadable: [], pictures: 0, deletions: 0,
     write: async (outcome) => file(outcome, kind === 'markdown' ? 'md' : 'txt'),
     writeMarkdown: async (outcome) => file(outcome, 'md'),
   };

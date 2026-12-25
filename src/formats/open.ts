@@ -3,11 +3,12 @@ import { openText } from './text';
 
 const MAX_BYTES = 50 * 1024 * 1024;
 
-/** Opens a file by its name and content. The Word engine is loaded only for Word files. */
+/** Opens a file by its name and content. The Word and PDF engines are loaded only for their files. */
 export async function openFile(file: File): Promise<SourceDocument> {
   if (file.size > MAX_BYTES) throw new OpenError('too-large');
   const extension = /\.([^.]+)$/.exec(file.name.toLowerCase())?.[1];
   if (extension === 'docx') return (await import('./docx')).openDocx(file);
+  if (extension === 'pdf') return (await import('./pdf')).openPdf(file);
   if (extension === 'doc' || extension === 'rtf' || extension === 'odt') throw new OpenError('old-word');
   if (extension !== 'txt' && extension !== 'md' && extension !== 'markdown') throw new OpenError('unknown-type');
   const text = decodeText(new Uint8Array(await file.arrayBuffer()));
