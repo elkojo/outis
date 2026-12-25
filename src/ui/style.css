@@ -176,6 +176,8 @@ mark.uncertain { background: #fbe3a6; outline: 2px dashed var(--amber-ink); }
   .top, #app { padding-inline: 1rem; }
   .toolbar { gap: 0.4rem 0.75rem; font-size: 0.95rem; }
   .toolbar .count { display: none; }
+  .toolbar .to-panel { order: 1; }
+  .toolbar #start-over { order: 2; }
   button, select { min-height: 2.75rem; }
 }
 @media (prefers-reduced-motion: reduce) { .demo.turned .tag { animation: none; } }
