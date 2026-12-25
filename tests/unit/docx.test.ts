@@ -6,7 +6,7 @@ import { excuseVisible, findLeaks } from '../../src/core/document';
 import { checkDocx } from '../../src/formats/docx-check';
 import { openDocx } from '../../src/formats/docx';
 import { cleanTags } from '../../src/formats/markdown';
-import { decodeText, openFile } from '../../src/formats/open';
+import { decodeText, openFiles } from '../../src/formats/open';
 import { LeakError, OpenError, type SourceDocument } from '../../src/formats/source';
 import { buildDocx, HIDDEN_IN_DOCX, HIDDEN_IN_PROPERTIES } from '../docx-file';
 import { loadModelFromDisk } from '../fixtures';
@@ -132,7 +132,7 @@ test('a value left visible once is excused once', async () => {
 });
 
 test('files that cannot be opened say why', async () => {
-  const problem = (file: File) => openFile(file).then(() => 'opened', (e: OpenError) => e.problem);
+  const problem = (file: File) => openFiles([file], { ask: async () => null, onProgress: () => {}, signal: new AbortController().signal }).then(() => 'opened', (e: OpenError) => e.problem);
   expect(await problem(asFile('x', 'a.doc'))).toBe('old-word');
   expect(await problem(asFile('x', 'a.exe'))).toBe('unknown-type');
   expect(await problem(asFile('not a zip'))).toBe('damaged');

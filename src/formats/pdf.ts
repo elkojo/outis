@@ -6,29 +6,68 @@ import {
   readPdf,
   userRectToPixelRect,
   writeAnonymizedPdfWithReport,
+  type CanvasFactory,
   type PdfAssetPaths,
   type PdfExtraction,
+  type PdfPageInfo,
   type PdfPreview,
 } from '@doccloak/core/pdf';
 import type { Area, Cut, Outcome } from '../core/review';
+import { guessLanguage } from '../detect/language';
+import type { Language } from '../i18n';
+import type { Readers } from '../ocr/readers';
+import { repair } from '../ocr/repair';
+import { needsReading, readAgain, readScan } from '../ocr/scan';
 import { blocksToMarkdown, markdownFile } from './markdown-file';
 import { siteAssets } from './pdf-assets';
-import { checkPdf } from './pdf-check';
-import { back, layOut, measure, type Glyphs } from './pdf-layout';
-import { everyValue, LeakError, OpenError, valuesToReplace, type Box, type DrawnPage, type Pages, type SourceDocument, type Unreadable } from './source';
+import { checkPdf, checkPictures } from './pdf-check';
+import { back, isScan, layOut, measure, upright, type Glyphs } from './pdf-layout';
+import { everyValue, LeakError, OpenError, valuesToReplace, type Box, type Doubt, type DrawnPage, type Pages, type Reading, type SourceDocument, type Unreadable, type WriteOptions } from './source';
 
 const PDF = 'application/pdf';
 
-export async function openPdf(file: File, assets: PdfAssetPaths = siteAssets()): Promise<SourceDocument> {
-  const read = await readPdf(file, { assets }).catch((error: unknown) => {
+/** What the engines need from around them. In the browser all of it comes from our site. */
+export interface PdfHost {
+  assets: PdfAssetPaths;
+  canvasFactory?: CanvasFactory;
+  startReaders(language: Language, pages: number): Promise<Readers>;
+}
+const site = (): PdfHost => ({ assets: siteAssets(), startReaders: async (language, pages) => (await import('../ocr/site')).siteReaders(language, pages) });
+
+/** Measured: above 90 about one letter in a hundred is wrong, at 80 one in thirty, below 55 most of the page. */
+const HARD_TO_READ = 88;
+/** What comes out below this is no text any more. The page counts as not read. */
+const NOT_READ = 60;
+
+export async function openPdf(file: File, reading: Reading, { startReaders, ...host }: PdfHost = site()): Promise<SourceDocument> {
+  const { assets } = host;
+  let read = await readPdf(file, host).catch((error: unknown) => {
     const code = (error as { code?: string }).code;
     throw new OpenError(code === 'encrypted' ? 'pdf-locked' : code === 'too-large' ? 'too-large' : 'pdf-damaged');
   });
+  let gibberish: number[] = [];
+  let doubts: Doubt[] = needsReading(read).map((page) => ({ page, kind: 'picture-unread' }));
+  const language = doubts.length ? await reading.ask(doubts.map((d) => d.page), !read.empty) : null;
+  if (language) {
+    const readers = await startReaders(language, doubts.length);
+    try {
+      const scan = await readScan(file, read, readers, { ...host, onProgress: reading.onProgress, signal: reading.signal });
+      read = scan.read;
+      gibberish = [...scan.confidence].filter(([, sure]) => sure < NOT_READ).map(([page]) => page);
+      doubts = [...scan.confidence].filter(([, sure]) => sure >= NOT_READ && sure < HARD_TO_READ).map(([page]) => ({ page, kind: 'hard-to-read' }));
+    } finally {
+      void readers.stop();
+    }
+  }
   if (read.empty) throw new OpenError(read.pages.some((p) => p.hasImages) ? 'pdf-scan' : 'empty');
+  // A page that is a picture and nothing else is listed as unreadable, with a decision of its own.
+  doubts = doubts.filter((d) => !read.pages[d.page]!.imageOnly || read.pages[d.page]!.ocrWholePage).sort((a, b) => a.page - b.page);
   const glyphs = measure(read.plainText.length, read.runs, read.pages);
-  const { text, blocks } = layOut(read.plainText, glyphs, read.pages);
+  const scanned = read.pages.filter(isScan);
+  const { text: laidOut, blocks } = layOut(read.plainText, glyphs, read.pages);
+  const text = scanned.reduce((t, p) => t.slice(0, p.textStart) + repair(t.slice(p.textStart, p.textEnd)) + t.slice(p.textEnd), laidOut);
 
-  const write = async (outcome: Outcome, allowUnredactable: boolean): Promise<Blob> => {
+  const write = async (outcome: Outcome, { includeUnreadable: allowUnredactable = false, onCheck }: WriteOptions): Promise<Blob> => {
     if (outcome.leaks.length) throw new LeakError(outcome.leaks.map((l) => ({ where: 'text', text: l.text })));
     const { pages, areas } = outcome.cut;
     const { extraction, kept } = applyPdfEdits(read, { removedPages: [...pages], regions: [...areas] });
@@ -37,14 +76,28 @@ export async function openPdf(file: File, assets: PdfAssetPaths = siteAssets()):
     // file with all copies hidden that nothing stays behind. The real file differs only in those copies, and our check counts them.
     const someShown = values.length < all.length;
     try {
-      if (someShown) await writeAnonymizedPdfWithReport(extraction, places, all, { assets, allowUnredactable });
-      const { blob } = await writeAnonymizedPdfWithReport(extraction, places, values, { assets, allowUnredactable, skipVerify: someShown });
+      if (someShown) await writeAnonymizedPdfWithReport(extraction, places, all, { ...host, allowUnredactable });
+      const { blob } = await writeAnonymizedPdfWithReport(extraction, places, values, { ...host, allowUnredactable, skipVerify: someShown });
       const problems = await checkPdf(new Uint8Array(await blob.arrayBuffer()), outcome.entries, outcome.visible, assets);
       if (problems.length) throw new LeakError(problems);
+      const painted = paintedPages(read, outcome);
+      if (painted.length) await checkPainted(new Uint8Array(await blob.arrayBuffer()), painted, outcome, onCheck);
       return blob;
     } catch (error) {
       if (error instanceof PdfVerifyError) throw new LeakError(error.findings.map((f) => ({ where: f.where, text: f.needle })));
       throw error;
+    }
+  };
+
+  /** Text cannot tell whether the right place in a picture was painted over. So the finished pages are read once more. */
+  const checkPainted = async (bytes: Uint8Array, pages: number[], outcome: Outcome, onProgress: WriteOptions['onCheck']) => {
+    const guess = guessLanguage(text);
+    const readers = await startReaders(language ?? (guess === 'other' ? 'en' : guess), pages.length);
+    try {
+      const problems = checkPictures(await readAgain(bytes, pages, readers, { ...host, ...(onProgress && { onProgress }) }), outcome.entries, outcome.visible);
+      if (problems.length) throw new LeakError(problems);
+    } finally {
+      void readers.stop();
     }
   };
 
@@ -53,12 +106,14 @@ export async function openPdf(file: File, assets: PdfAssetPaths = siteAssets()):
     hardBreaks: true,
     text,
     blocks,
-    unreadable: unreadableParts(read),
+    unreadable: [...unreadableParts(read), ...gibberish.map((page) => ({ part: `page ${page + 1}`, kind: 'scanned-page' as const, page }))],
     pictures: read.pages.filter((p) => p.hasImages).length,
     deletions: 0,
     dropped: (['annotations', 'form-fields', 'attachments', 'signatures'] as const).filter((kind) => read.removed.some((r) => r.kind === kind)),
     pages: pagesOf(read, glyphs, assets),
-    write: async (outcome, options) => ({ name: 'outis-document.pdf', type: PDF, data: await write(outcome, options?.includeUnreadable ?? false) }),
+    scanned: scanned.map((p) => p.index),
+    doubts,
+    write: async (outcome, options = {}) => ({ name: 'outis-document.pdf', type: PDF, data: await write(outcome, options) }),
     writeMarkdown: async (outcome) => {
       if (outcome.leaks.length) throw new LeakError(outcome.leaks.map((l) => ({ where: 'text', text: l.text })));
       return markdownFile(blocksToMarkdown(blank(text, outcome.cut), blocks, outcome.replacements), outcome);
@@ -72,6 +127,12 @@ function unreadableParts({ unredactablePages, unredactable }: PdfExtraction): Un
     const page = /^page (\d+)$/.exec(part)?.[1];
     return { part, kind, ...(page ? { page: Number(page) - 1 } : {}) };
   });
+}
+
+/** Pages of the finished file on which a value was painted over in a picture. */
+function paintedPages({ pages }: PdfExtraction, { cut, replacements }: Outcome): number[] {
+  const left = pages.filter((p) => !cut.pages.includes(p.index));
+  return left.flatMap((p, index) => ((isScan(p) || p.ocrReadWords) && replacements.some((r) => r.start < p.textEnd && r.end > p.textStart) ? [index] : []));
 }
 
 const blank = (text: string, { gone }: Cut) => gone.reduce((t, g) => t.slice(0, g.start) + ' '.repeat(g.end - g.start) + t.slice(g.end), text);
@@ -100,6 +161,7 @@ function pagesOf(read: PdfExtraction, glyphs: Glyphs, assets: PdfAssetPaths): Pa
       canvas.getContext('2d')!.drawImage(picture.canvas.canvas as CanvasImageSource, 0, 0);
 
       const { widthPx, heightPx, transform } = picture;
+      const page = read.pages[index]!;
       const toBox = (rect: Area['rect']): Box => {
         const { x0, y0, x1, y1 } = userRectToPixelRect(transform, rect);
         return { left: x0 / widthPx, top: y0 / heightPx, width: (x1 - x0) / widthPx, height: (y1 - y0) / heightPx };
@@ -109,8 +171,15 @@ function pagesOf(read: PdfExtraction, glyphs: Glyphs, assets: PdfAssetPaths): Pa
         toRect: ({ left, top, width: w, height: h }) =>
           pixelRectToUserRect(transform, { x0: left * widthPx, y0: top * heightPx, x1: (left + w) * widthPx, y1: (top + h) * heightPx }),
         boxesOf: ({ start, end }) => {
-          const { textStart, textEnd, rotate } = read.pages[index]!;
-          return linesOf(glyphs, Math.max(start, textStart), Math.min(end, textEnd), rotate).map(toBox);
+          const { textStart, textEnd, rotate } = page;
+          // The reader sets the last letter of a word and the comma after it almost on the same spot.
+          const comma = isScan(page) ? /^[^\p{L}\p{N}\s]*/u.exec(read.plainText.slice(end, textEnd))![0].length : 0;
+          return linesOf(glyphs, Math.max(start, textStart), Math.min(end + comma, textEnd), rotate).map(toBox);
+        },
+        read: isScan(page) ? linesOf(glyphs, page.textStart, page.textEnd, page.rotate).map(toBox) : [],
+        wordAt: (left, top) => {
+          const { x0, y0 } = pixelRectToUserRect(transform, { x0: left * widthPx, y0: top * heightPx, x1: left * widthPx, y1: top * heightPx });
+          return wordAt(read.plainText, glyphs, page, upright(page.rotate)(x0, y0));
         },
       };
     },
@@ -127,6 +196,19 @@ function pagesOf(read: PdfExtraction, glyphs: Glyphs, assets: PdfAssetPaths): Pa
       return { pages, areas, gone };
     },
   };
+}
+
+function wordAt(text: string, g: Glyphs, { textStart, textEnd }: PdfPageInfo, [x, y]: [number, number]): { start: number; end: number } | null {
+  for (let at = textStart; at < textEnd; at++) {
+    const [low, size] = [g.y[at]!, g.size[at]!];
+    if (!(x >= g.left[at]! && x <= g.right[at]! && y >= low - 0.25 * size && y <= low + 0.85 * size) || /\s/.test(text[at]!)) continue;
+    const start = at - /\S*$/.exec(text.slice(textStart, at))![0].length;
+    const [word] = /^\S+/.exec(text.slice(start, textEnd))!;
+    // Not the comma after the name.
+    const [bare] = /[\p{L}\p{N}](?:.*[\p{L}\p{N}])?/u.exec(word) ?? [word];
+    return { start: start + word.indexOf(bare), end: start + word.indexOf(bare) + bare.length };
+  }
+  return null;
 }
 
 /** Rectangles around the characters from `start` to `end`, one for each line. */

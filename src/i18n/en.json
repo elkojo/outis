@@ -73,7 +73,7 @@
       "."
     ],
     "promise": "The document never leaves this browser.",
-    "paste": "Paste text here, or drop a file (.docx, .pdf, .txt, .md)",
+    "paste": "Paste text here, or drop a file (.docx, .pdf, .txt, .md) or photos of pages",
     "chooseFile": "Choose a file",
     "find": "Find what to hide",
     "haveAnswer": "Already have an answer from the AI?",
@@ -94,7 +94,9 @@
       "empty": "There is no text in this file.",
       "pdf-locked": "The PDF is locked with a password. Open it, save a copy without the password and try again.",
       "pdf-damaged": "The PDF could not be read. Open it in another program, print it to a new PDF and try again.",
-      "pdf-scan": "This PDF contains only pictures of pages, no text. Reading scans is not supported yet."
+      "pdf-scan": "Nothing could be read on these pages. Try a sharper scan, or a photo taken straight from above in good light.",
+      "photo": "This picture could not be opened. Save it as JPG or PNG and try again.",
+      "several-files": "Open one document at a time. Only photos of pages can be opened together."
     },
     "startOver": "Start over",
     "startOverSure": "Start over and discard this review?",
@@ -130,6 +132,7 @@
     "step2None": "No suspicious places found. The tool can still miss things, so read the document once.",
     "reasons": {
       "copy": "Hidden elsewhere, but visible here",
+      "similar": "Almost the same as a hidden value, perhaps misread",
       "partial": "Part of a hidden number",
       "keyword": "A value usually follows here",
       "name": "Looks like a name",
@@ -177,6 +180,7 @@
     "includeUnreadable": "Keep the embedded parts in the Word file. They may contain names the tool cannot see.",
     "writing": "Writing and checking the file",
     "leaks": "The file is not offered, because hidden values are still in it:",
+    "leaksOnPicture": "Look for them on the picture of the page. Click the word, or black out the place.",
     "saved": "Checked and saved. No hidden value found in the file.",
     "keyTitle": "Now save your key",
     "keyAdvice": "Without the key nobody can put the names back, not even we. Keep it only on your own device and never upload it to an AI.",
@@ -223,7 +227,7 @@
     "viewPages": "Pages",
     "page": "Page {number}",
     "downloadPdf": "PDF document",
-    "pagesHint": "Black out a signature, stamp or face: drag across it with the mouse, or use the button above the page. What is underneath is removed from the file.",
+    "pagesHint": "Click a word to hide or show it. Black out a signature, stamp or face: drag across it with the mouse, or use the button above the page. What is underneath is removed from the file.",
     "blackOut": "Black out an area",
     "leavePageOut": "Leave this page out",
     "pageBack": "Put this page back",
@@ -239,6 +243,19 @@
       "attachments": "attachments",
       "signatures": "digital signatures"
     },
-    "keepForm": "To keep a filled-in form, print the file to a new PDF first and open that one."
+    "keepForm": "To keep a filled-in form, print the file to a new PDF first and open that one.",
+    "scanQuestion": "Some text here is only a picture, from a scan or a photo (page {pages}). It has to be read before anything can be found in it.",
+    "scanLanguage": "Language of these pages",
+    "scanRead": "Read the pages",
+    "scanSkip": "Continue without reading them",
+    "scanLoad": "Reading happens in this browser too. It needs about 12 MB from this site, loaded once.",
+    "scanStart": "Preparing to read the pages",
+    "scanReading": "Reading the pages: {done} of {total}",
+    "scanned": "Read from a picture: page {pages}. The thin gray lines show what was read. Handwriting, stamps and faint print are often missed, and the tool cannot find names in what it has not read. Compare each page with its picture.",
+    "checkingPictures": "Reading the finished pages once more to check them: {done} of {total}",
+    "doubts": {
+      "hard-to-read": "Page {page} was hard to read. Words can be wrong or missing, so check it line by line.",
+      "picture-unread": "Page {page} shows text inside a picture that was not read. Names in it were not looked for."
+    }
   }
 }

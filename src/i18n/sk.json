@@ -74,7 +74,7 @@
       "."
     ],
     "promise": "Dokument neopustí tento prehliadač.",
-    "paste": "Vložte sem text alebo presuňte súbor (.docx, .pdf, .txt, .md)",
+    "paste": "Vložte sem text alebo presuňte súbor (.docx, .pdf, .txt, .md) či fotky strán",
     "chooseFile": "Vybrať súbor",
     "find": "Nájsť, čo skryť",
     "haveAnswer": "Už máte odpoveď od AI?",
@@ -95,7 +95,9 @@
       "empty": "V súbore nie je žiadny text.",
       "pdf-locked": "PDF je zamknuté heslom. Otvorte ho, uložte kópiu bez hesla a skúste to znova.",
       "pdf-damaged": "PDF sa nepodarilo prečítať. Otvorte ho v inom programe, vytlačte do nového PDF a skúste to znova.",
-      "pdf-scan": "V tomto PDF sú len obrázky strán, žiadny text. Skeny zatiaľ čítať nevieme."
+      "pdf-scan": "Na týchto stranách sa nepodarilo nič prečítať. Skúste ostrejší sken alebo fotku kolmo zhora pri dobrom svetle.",
+      "photo": "Obrázok sa nepodarilo otvoriť. Uložte ho ako JPG alebo PNG a skúste to znova.",
+      "several-files": "Otvárajte len jeden dokument. Spolu sa dajú otvoriť iba fotky strán."
     },
     "startOver": "Začať znova",
     "startOverSure": "Začať znova a zahodiť túto kontrolu?",
@@ -131,6 +133,7 @@
     "step2None": "Žiadne podozrivé miesta. Nástroj aj tak môže niečo prehliadnuť, preto si dokument raz prečítajte.",
     "reasons": {
       "copy": "Inde skryté, tu viditeľné",
+      "similar": "Takmer rovnaké ako skrytý údaj, možno zle prečítané",
       "partial": "Časť skrytého čísla",
       "keyword": "Tu zvyčajne býva údaj",
       "name": "Vyzerá ako meno",
@@ -178,6 +181,7 @@
     "includeUnreadable": "Nechať vo Worde vložené časti. Môžu obsahovať mená, ktoré nástroj nevidí.",
     "writing": "Zapisujem a kontrolujem súbor",
     "leaks": "Súbor neponúkame, lebo v ňom zostali skryté hodnoty:",
+    "leaksOnPicture": "Nájdite ich na obrázku strany. Kliknite na slovo, alebo miesto začiernite.",
     "saved": "Skontrolované a uložené. Žiadna skrytá hodnota v súbore nie je.",
     "keyTitle": "Teraz si uložte kľúč",
     "keyAdvice": "Bez kľúča mená nikto nevráti, ani my. Majte ho len vo svojom zariadení a nikdy ho nenahrávajte do AI.",
@@ -224,7 +228,7 @@
     "viewPages": "Strany",
     "page": "Strana {number}",
     "downloadPdf": "Dokument PDF",
-    "pagesHint": "Podpis, pečiatku alebo tvár začiernite: potiahnite cez ne myšou, alebo použite tlačidlo nad stranou. Čo je pod čiernou plochou, sa zo súboru odstráni.",
+    "pagesHint": "Kliknutím na slovo ho skryjete alebo zobrazíte. Podpis, pečiatku alebo tvár začiernite: potiahnite cez ne myšou, alebo použite tlačidlo nad stranou. Čo je pod čiernou plochou, sa zo súboru odstráni.",
     "blackOut": "Začierniť miesto",
     "leavePageOut": "Vynechať stranu",
     "pageBack": "Vrátiť stranu",
@@ -240,6 +244,19 @@
       "attachments": "prílohy",
       "signatures": "elektronické podpisy"
     },
-    "keepForm": "Ak chcete zachovať vyplnený formulár, vytlačte súbor najprv do nového PDF a otvorte ten."
+    "keepForm": "Ak chcete zachovať vyplnený formulár, vytlačte súbor najprv do nového PDF a otvorte ten.",
+    "scanQuestion": "Časť textu je len obrázok, sken alebo fotka (strana {pages}). Kým v ňom pôjde niečo nájsť, musí sa prečítať.",
+    "scanLanguage": "Jazyk týchto strán",
+    "scanRead": "Prečítať strany",
+    "scanSkip": "Pokračovať bez čítania",
+    "scanLoad": "Aj čítanie prebieha v tomto prehliadači. Potrebuje asi 12 MB z tohto webu, stiahnu sa raz.",
+    "scanStart": "Príprava na čítanie strán",
+    "scanReading": "Čítam strany: {done} z {total}",
+    "scanned": "Prečítané z obrázka: strana {pages}. Tenké sivé čiary ukazujú, čo sa prečítalo. Rukopis, pečiatky a slabú tlač nástroj často neprečíta, a v tom, čo neprečítal, mená nenájde. Porovnajte každú stranu s jej obrázkom.",
+    "checkingPictures": "Na kontrolu čítam hotové strany ešte raz: {done} z {total}",
+    "doubts": {
+      "hard-to-read": "Strana {page} sa čítala zle. Slová môžu byť chybné alebo chýbať, prejdite ju riadok po riadku.",
+      "picture-unread": "Na strane {page} je text vnútri obrázka, ktorý sa neprečítal. Mená sa v ňom nehľadali."
+    }
   }
 }

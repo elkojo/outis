@@ -19,6 +19,7 @@
     "check": "npm run build && npm run test && npm run test:browser"
   },
   "dependencies": {
+    "@cantoo/pdf-lib": "2.11.1",
     "@doccloak/core": "0.18.3",
     "@firecrawl/anydoc-wasm": "0.2.5",
     "@fontsource-variable/anybody": "6.0.0",
@@ -31,7 +32,7 @@
   },
   "devDependencies": {
     "@cantoo/fontkit": "2.0.12",
-    "@cantoo/pdf-lib": "2.11.1",
+    "@napi-rs/canvas": "1.2.1",
     "@playwright/test": "1.66.1",
     "@types/node": "22.20.8",
     "jsdom": "31.3.0",

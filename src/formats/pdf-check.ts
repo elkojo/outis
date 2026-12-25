@@ -48,6 +48,19 @@ export async function checkPdf(bytes: Uint8Array, entries: KeyEntry[], visible: 
   return problems;
 }
 
+/**
+ * The same search in what was read from the finished pictures. A tag there is not always spelled right: the reader makes
+ * "[PERSON 4829)" of it. Its number is known, so it is still no find.
+ */
+export function checkPictures(texts: Map<number, string>, entries: KeyEntry[], visible: string[]): { where: string; text: string }[] {
+  const numbers = new Set(entries.map((e) => String(e.number)));
+  const unexcused = excuseVisible(visible);
+  return [...texts].sort(([a], [b]) => a - b).flatMap(([page, text]) => {
+    const withoutTags = text.replace(/[A-Z]{3,}(?:[_ ][A-Z]{2,})*[_ ]?(\d{4,})/g, (tag, number: string) => (numbers.has(number) ? '\uFFFC'.repeat(tag.length) : tag));
+    return unexcused(findLeaks(withoutTags, entries)).map((leak) => ({ where: `${page + 1}`, text: leak.text }));
+  });
+}
+
 /** All strings inside a value, however deep. */
 function everyText(value: unknown): string {
   if (typeof value === 'string') return value;

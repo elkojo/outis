@@ -9,7 +9,7 @@ import { anonymize } from '../../src/anonymize';
 import type { Cut } from '../../src/core/review';
 import { checkPdf } from '../../src/formats/pdf-check';
 import { openPdf } from '../../src/formats/pdf';
-import { LeakError, type OpenError, type SourceDocument } from '../../src/formats/source';
+import { LeakError, type OpenError, type Reading, type SourceDocument } from '../../src/formats/source';
 import type { DetectWithModel } from '../../src/detect/model';
 import { loadModelFromDisk } from '../fixtures';
 import { tagFont } from '../../src/formats/pdf-assets';
@@ -20,6 +20,10 @@ const nodeAssets: PdfAssetPaths = {
   standardFontDataUrl: FONTS,
   loadFont: async (name) => new Uint8Array(readFileSync(FONTS + tagFont(name))),
 };
+
+const nodeHost = { assets: nodeAssets, startReaders: () => Promise.reject(new Error('Nothing to read here')) };
+/** Somebody who does not want pictures to be read. */
+const unread: Reading = { ask: async () => null, onProgress: () => {}, signal: new AbortController().signal };
 
 const dir = mkdtempSync(join(tmpdir(), 'outis-pdf-'));
 afterAll(() => rmSync(dir, { recursive: true }));
@@ -45,7 +49,7 @@ beforeAll(async () => {
   model = await loadModelFromDisk();
 });
 const run = async (data: Uint8Array) => {
-  const source = await openPdf(pdfFile(data), nodeAssets);
+  const source = await openPdf(pdfFile(data), unread, nodeHost);
   return { source, result: await anonymize(source.text, { model, hardBreaks: true }) };
 };
 const paragraph = (source: SourceDocument, text: string) => {
@@ -198,7 +202,7 @@ test('half a name under an area does not leave the other half readable', async (
 });
 
 test('files that cannot be opened say why', async () => {
-  const problem = (data: Uint8Array) => openPdf(pdfFile(data), nodeAssets).then(() => 'opened', (e: OpenError) => e.problem);
+  const problem = (data: Uint8Array) => openPdf(pdfFile(data), unread, nodeHost).then(() => 'opened', (e: OpenError) => e.problem);
   expect(await problem(new TextEncoder().encode('not a pdf'))).toBe('pdf-damaged');
   const blank = await PDFDocument.create();
   blank.addPage();

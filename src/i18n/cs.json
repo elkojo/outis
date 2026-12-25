@@ -74,7 +74,7 @@
       "."
     ],
     "promise": "Dokument neopustí tento prohlížeč.",
-    "paste": "Vložte sem text nebo přetáhněte soubor (.docx, .pdf, .txt, .md)",
+    "paste": "Vložte sem text nebo přetáhněte soubor (.docx, .pdf, .txt, .md) či fotky stránek",
     "chooseFile": "Vybrat soubor",
     "find": "Najít, co skrýt",
     "haveAnswer": "Už máte odpověď od AI?",
@@ -95,7 +95,9 @@
       "empty": "V souboru není žádný text.",
       "pdf-locked": "PDF je zamčené heslem. Otevřete ho, uložte kopii bez hesla a zkuste to znovu.",
       "pdf-damaged": "PDF se nepodařilo přečíst. Otevřete ho v jiném programu, vytiskněte do nového PDF a zkuste to znovu.",
-      "pdf-scan": "V tomto PDF jsou jen obrázky stránek, žádný text. Skeny zatím číst neumíme."
+      "pdf-scan": "Na těchto stránkách se nepodařilo nic přečíst. Zkuste ostřejší sken nebo fotku kolmo shora při dobrém světle.",
+      "photo": "Obrázek se nepodařilo otevřít. Uložte ho jako JPG nebo PNG a zkuste to znovu.",
+      "several-files": "Otevírejte jen jeden dokument. Společně jdou otevřít pouze fotky stránek."
     },
     "startOver": "Začít znovu",
     "startOverSure": "Začít znovu a zahodit tuto kontrolu?",
@@ -131,6 +133,7 @@
     "step2None": "Žádná podezřelá místa. Nástroj přesto může něco přehlédnout, proto si dokument jednou přečtěte.",
     "reasons": {
       "copy": "Jinde skryté, tady viditelné",
+      "similar": "Skoro stejné jako skrytý údaj, možná špatně přečtené",
       "partial": "Část skrytého čísla",
       "keyword": "Tady obvykle bývá údaj",
       "name": "Vypadá jako jméno",
@@ -178,6 +181,7 @@
     "includeUnreadable": "Nechat ve Wordu vložené části. Mohou obsahovat jména, která nástroj nevidí.",
     "writing": "Zapisuji a kontroluji soubor",
     "leaks": "Soubor nenabízíme, protože v něm zůstaly skryté hodnoty:",
+    "leaksOnPicture": "Najděte je na obrázku stránky. Klikněte na slovo, nebo místo začerněte.",
     "saved": "Zkontrolováno a uloženo. Žádná skrytá hodnota v souboru není.",
     "keyTitle": "Teď si uložte klíč",
     "keyAdvice": "Bez klíče jména nikdo nevrátí, ani my. Mějte ho jen ve svém zařízení a nikdy ho nenahrávejte do AI.",
@@ -224,7 +228,7 @@
     "viewPages": "Stránky",
     "page": "Strana {number}",
     "downloadPdf": "Dokument PDF",
-    "pagesHint": "Podpis, razítko nebo obličej začerněte: přetáhněte přes ně myší, nebo použijte tlačítko nad stránkou. Co je pod černou plochou, se ze souboru odstraní.",
+    "pagesHint": "Kliknutím na slovo ho skryjete nebo zobrazíte. Podpis, razítko nebo obličej začerněte: přetáhněte přes ně myší, nebo použijte tlačítko nad stránkou. Co je pod černou plochou, se ze souboru odstraní.",
     "blackOut": "Začernit místo",
     "leavePageOut": "Vynechat stránku",
     "pageBack": "Vrátit stránku",
@@ -240,6 +244,19 @@
       "attachments": "přílohy",
       "signatures": "elektronické podpisy"
     },
-    "keepForm": "Pokud chcete zachovat vyplněný formulář, vytiskněte soubor nejdřív do nového PDF a otevřete ten."
+    "keepForm": "Pokud chcete zachovat vyplněný formulář, vytiskněte soubor nejdřív do nového PDF a otevřete ten.",
+    "scanQuestion": "Část textu je jen obrázek, sken nebo fotka (strana {pages}). Než v něm půjde něco najít, musí se přečíst.",
+    "scanLanguage": "Jazyk těchto stránek",
+    "scanRead": "Přečíst stránky",
+    "scanSkip": "Pokračovat bez čtení",
+    "scanLoad": "I čtení probíhá v tomto prohlížeči. Potřebuje asi 12 MB z tohoto webu, stáhnou se jednou.",
+    "scanStart": "Příprava na čtení stránek",
+    "scanReading": "Čtu stránky: {done} z {total}",
+    "scanned": "Přečteno z obrázku: strana {pages}. Tenké šedé linky ukazují, co se přečetlo. Rukopis, razítka a slabý tisk nástroj často nepřečte, a v tom, co nepřečetl, jména nenajde. Porovnejte každou stránku s jejím obrázkem.",
+    "checkingPictures": "Pro kontrolu čtu hotové stránky ještě jednou: {done} z {total}",
+    "doubts": {
+      "hard-to-read": "Stránka {page} se četla špatně. Slova mohou být chybně nebo chybět, projděte ji řádek po řádku.",
+      "picture-unread": "Na stránce {page} je text uvnitř obrázku, který se nepřečetl. Jména se v něm nehledala."
+    }
   }
 }

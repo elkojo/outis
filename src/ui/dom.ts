@@ -19,12 +19,25 @@ export const button = (id: string, label: string, onclick: () => void, props: Pr
 export const fill = (text: string, values: Record<string, string | number>) =>
   text.replace(/\{(\w+)\}/g, (whole, name: string) => (name in values ? String(values[name]) : whole));
 
+/** Pages counted from 0, as a reader would say it: "1-3, 5". */
+export function pageList(pages: number[]): string {
+  const runs: [number, number][] = [];
+  for (const page of pages) {
+    const run = runs.at(-1);
+    if (run && run[1] === page - 1) run[1] = page;
+    else runs.push([page, page]);
+  }
+  return runs.map(([from, to]) => (from === to ? `${from + 1}` : `${from + 1}-${to + 1}`)).join(', ');
+}
+
 export function download({ name, data }: { name: string; data: Blob }) {
   const url = URL.createObjectURL(data);
   h('a', { href: url, download: name }).click();
   setTimeout(() => URL.revokeObjectURL(url), 10_000);
 }
 export const textBlob = (content: string, type: string) => new Blob([content], { type: `${type};charset=utf-8` });
+
+export const LANGUAGE_NAMES: Record<Language, string> = { en: 'English', cs: 'Čeština', sk: 'Slovenčina' };
 
 /** Draws the page in the language of the browser, with a switch. */
 export function start(draw: (app: HTMLElement, texts: Texts, language: Language) => void) {
@@ -33,11 +46,10 @@ export function start(draw: (app: HTMLElement, texts: Texts, language: Language)
   app.before(header);
   const show = (language: Language) => {
     document.documentElement.lang = language;
-    const names = { en: 'English', cs: 'Čeština', sk: 'Slovenčina' };
     const select = h('select', { id: 'language', ariaLabel: TEXTS[language].ui.language, onchange: () => {
       show(select.value as Language);
       document.querySelector<HTMLElement>('#language')!.focus();
-    } }, ...LANGUAGES.map((l) => h('option', { value: l, selected: l === language }, names[l])));
+    } }, ...LANGUAGES.map((l) => h('option', { value: l, selected: l === language }, LANGUAGE_NAMES[l])));
     header.replaceChildren(h('a', { className: 'wordmark', href: import.meta.env.BASE_URL }, 'Outis'), select);
     app.replaceChildren();
     draw(app, TEXTS[language], language);

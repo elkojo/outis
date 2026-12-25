@@ -1,14 +1,18 @@
-import { OpenError, type SourceDocument } from './source';
+import { isPhoto, photosToPdf } from './photo';
+import { OpenError, type Reading, type SourceDocument } from './source';
 import { openText } from './text';
 
 const MAX_BYTES = 50 * 1024 * 1024;
 
-/** Opens a file by its name and content. The Word and PDF engines are loaded only for their files. */
-export async function openFile(file: File): Promise<SourceDocument> {
-  if (file.size > MAX_BYTES) throw new OpenError('too-large');
+/** Opens a file by its name and content, or several photos as one document. The engines are loaded only for their files. */
+export async function openFiles(files: File[], reading: Reading): Promise<SourceDocument> {
+  const [file] = files;
+  if (!file || (files.length > 1 && !files.every(isPhoto))) throw new OpenError('several-files');
+  if (files.reduce((sum, f) => sum + f.size, 0) > MAX_BYTES * (isPhoto(file) ? 4 : 1)) throw new OpenError('too-large');
+  if (isPhoto(file)) return (await import('./pdf')).openPdf(await photosToPdf(files), reading);
   const extension = /\.([^.]+)$/.exec(file.name.toLowerCase())?.[1];
   if (extension === 'docx') return (await import('./docx')).openDocx(file);
-  if (extension === 'pdf') return (await import('./pdf')).openPdf(file);
+  if (extension === 'pdf') return (await import('./pdf')).openPdf(file, reading);
   if (extension === 'doc' || extension === 'rtf' || extension === 'odt') throw new OpenError('old-word');
   if (extension !== 'txt' && extension !== 'md' && extension !== 'markdown') throw new OpenError('unknown-type');
   const text = decodeText(new Uint8Array(await file.arrayBuffer()));

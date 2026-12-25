@@ -1,10 +1,10 @@
 import { analyse } from '../anonymize';
 import { loadModel, type ModelPool } from '../detect/model-client';
-import { openFile } from '../formats/open';
-import { OpenError, type SourceDocument } from '../formats/source';
+import { openFiles } from '../formats/open';
+import { OpenError, type Reading, type SourceDocument } from '../formats/source';
 import { openText } from '../formats/text';
-import type { Texts } from '../i18n';
-import { button, fill, h, start } from './dom';
+import { LANGUAGES, type Language, type Texts } from '../i18n';
+import { button, fill, h, LANGUAGE_NAMES, pageList, start } from './dom';
 import { OpenDocument, reviewScreen } from './review-screen';
 
 const app = document.querySelector<HTMLElement>('#app')!;
@@ -20,15 +20,15 @@ pool.then(() => (app.dataset.state = 'ready'), () => (app.dataset.state = 'faile
 let text = '';
 let opened: OpenDocument | null = null;
 let demoTurned = false;
-/** The file dropped or chosen, handled by the page that is on screen. */
-let onFile: (file: File) => void = () => {};
+/** The files dropped or chosen, handled by the page that is on screen. */
+let onFiles: (files: File[]) => void = () => {};
 
 for (const type of ['dragover', 'dragleave', 'drop'] as const) {
   document.addEventListener(type, (event) => {
     event.preventDefault();
     document.querySelector('.hand-in')?.classList.toggle('over', type === 'dragover');
-    const file = type === 'drop' ? event.dataTransfer?.files[0] : undefined;
-    if (file && !opened) onFile(file);
+    const files = type === 'drop' ? [...(event.dataTransfer?.files ?? [])] : [];
+    if (files.length && !opened) onFiles(files);
   });
 }
 // Without the key nobody can put the names back, so do not let the page go silently.
@@ -36,31 +36,52 @@ addEventListener('beforeunload', (event) => {
   if (opened && (!opened.keySaved || opened.outdated)) event.preventDefault();
 });
 
-start((root, texts) => (opened ? showReview(root, texts) : showStart(root, texts)));
+start((root, texts, language) => (opened ? showReview(root, texts, language) : showStart(root, texts, language)));
 
-function showReview(root: HTMLElement, texts: Texts) {
+function showReview(root: HTMLElement, texts: Texts, language: Language) {
   root.replaceChildren(reviewScreen(opened!, texts, () => {
     opened = null;
-    showStart(root, texts);
+    showStart(root, texts, language);
   }));
 }
 
-function showStart(root: HTMLElement, texts: Texts) {
+function showStart(root: HTMLElement, texts: Texts, language: Language) {
   const { ui } = texts;
   const status = h('p', { role: 'status', className: 'status' });
+  const question = h('div', { id: 'question', className: 'question', hidden: true });
   const input: HTMLTextAreaElement = h('textarea', { id: 'input', value: text, placeholder: ui.paste, ariaLabel: ui.paste, oninput: () => {
     text = input.value;
     run.disabled = !text.trim();
   } });
   const run = button('run', ui.find, () => void work(async () => openText(text)), { className: 'primary', disabled: !text.trim() });
   const cancel = button('cancel', ui.cancel, () => {}, { hidden: true });
-  const picker: HTMLInputElement = h('input', { id: 'file', type: 'file', accept: '.docx,.pdf,.txt,.md,.markdown', hidden: true, onchange: () => {
-    if (picker.files?.[0]) onFile(picker.files[0]);
+  const picker: HTMLInputElement = h('input', { id: 'file', type: 'file', accept: '.docx,.pdf,.txt,.md,.markdown,image/*', multiple: true, hidden: true, onchange: () => {
+    if (picker.files?.length) onFiles([...picker.files]);
     picker.value = '';
   } });
   const choose = button('choose', ui.chooseFile, () => picker.click());
 
-  async function work(open: () => Promise<SourceDocument>) {
+  /** Asks for the language of pages that are only pictures. The reader knows the letters of one language at a time. */
+  const ask = (pages: number[], optional: boolean) =>
+    new Promise<Language | null>((resolve) => {
+      const answer = (value: Language | null) => {
+        question.hidden = true;
+        resolve(value);
+      };
+      const select = h('select', { id: 'scan-language' }, ...LANGUAGES.map((l) => h('option', { value: l, selected: l === language }, LANGUAGE_NAMES[l])));
+      status.textContent = '';
+      question.replaceChildren(
+        h('p', {}, fill(ui.scanQuestion, { pages: pageList(pages) })),
+        h('label', {}, ui.scanLanguage, select),
+        h('div', { className: 'actions' },
+          button('read-pages', ui.scanRead, () => answer(select.value as Language), { className: 'primary' }),
+          optional && button('skip-pages', ui.scanSkip, () => answer(null))),
+        h('p', { className: 'soft' }, ui.scanLoad));
+      question.hidden = false;
+      select.focus();
+    });
+
+  async function work(open: (reading: Reading) => Promise<SourceDocument>) {
     const abort = new AbortController();
     // The workers finish the piece they are on, which can take seconds. The user does not wait for that.
     const aborted = new Promise<never>((_, reject) => abort.signal.addEventListener('abort', () => reject(abort.signal.reason)));
@@ -70,7 +91,16 @@ function showStart(root: HTMLElement, texts: Texts) {
     cancel.hidden = false;
     status.className = 'status';
     try {
-      const source = await open();
+      const source = await Promise.race([
+        open({
+          ask,
+          onProgress: (done, total) => {
+            if (!abort.signal.aborted) status.textContent = done ? fill(ui.scanReading, { done, total }) : ui.scanStart;
+          },
+          signal: abort.signal,
+        }),
+        aborted,
+      ]);
       onLoading = () => (status.textContent = fill(ui.loadingModel, { percent: loaded }));
       if (app.dataset.state === 'loading') onLoading();
       const { detect } = await Promise.race([
@@ -84,7 +114,7 @@ function showStart(root: HTMLElement, texts: Texts) {
       onProgress(0);
       const analysis = await Promise.race([analyse(source.text, { hardBreaks: source.hardBreaks, model: (t) => detect(t, { signal: abort.signal, onProgress }) }), aborted]);
       opened = new OpenDocument(source, analysis);
-      showReview(root, texts);
+      showReview(root, texts, language);
       scrollTo(0, 0);
       return;
     } catch (error) {
@@ -96,11 +126,11 @@ function showStart(root: HTMLElement, texts: Texts) {
       if (!abort.signal.aborted) status.className = 'status problem';
     }
     onLoading = () => {};
-    cancel.hidden = true;
+    cancel.hidden = question.hidden = true;
     choose.disabled = input.disabled = false;
     run.disabled = !text.trim();
   }
-  onFile = (file) => void (choose.disabled || work(() => openFile(file)));
+  onFiles = (files) => void (choose.disabled || work((reading) => openFiles(files, reading)));
 
   root.replaceChildren(
     h('div', { className: 'start' },
@@ -110,6 +140,7 @@ function showStart(root: HTMLElement, texts: Texts) {
         demo(ui.demo)),
       h('div', {},
         h('div', { className: 'hand-in' }, input, h('div', { className: 'actions' }, run, choose, cancel, picker)),
+        question,
         status,
         h('p', { className: 'promise' }, ui.promise),
         h('p', { className: 'other-way' }, `${ui.haveAnswer} `, h('a', { href: 'restore/' }, ui.toRestore)))),

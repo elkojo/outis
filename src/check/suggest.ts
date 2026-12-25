@@ -1,12 +1,13 @@
 import type { Category } from '../core/categories';
 import { normalise } from '../core/normalise';
 import type { Review } from '../core/review';
+import type { KeyEntry } from '../core/types';
 import { guessLanguage } from '../detect/language';
 import { firstNameLike, surnameLike } from '../detect/names/people';
 import { isCommonCapital, KEYWORDS, SENSITIVE } from './words';
 
 /** Why a place is worth a look. Each reason has its own sentence in the interface. */
-export type Reason = 'copy' | 'partial' | 'keyword' | 'name' | 'capital' | 'code' | 'number' | 'initials';
+export type Reason = 'copy' | 'similar' | 'partial' | 'keyword' | 'name' | 'capital' | 'code' | 'number' | 'initials';
 
 export interface Suggestion {
   /** Stays the same while the user works, so that a dismissed suggestion does not come back. */
@@ -19,13 +20,13 @@ export interface Suggestion {
   category: Category;
 }
 
-const WEIGHT: Record<Reason, number> = { copy: 100, partial: 90, keyword: 80, name: 75, capital: 60, code: 50, number: 45, initials: 40 };
+const WEIGHT: Record<Reason, number> = { copy: 100, similar: 95, partial: 90, keyword: 80, name: 75, capital: 60, code: 50, number: 45, initials: 40 };
 const LAW = /^ ?(?:Sb|Zb|Z\. ?z)/u;
 /** Page 3, § 2079, Art. 5, 14 days, version 3.2: numbers that count or refer, not identify. */
 const COUNTING = /(?:§§?|čl\.|článe?k\p{L}*|odst\.|ods\.|písm\.|bod\p{L}*|str\.|strana|verz\p{L}*|section|clause|article|art\.|page|version|step|zákon\p{L}* č\.) ?$/iu;
 
 /** Rules, not the model: they look at everything that stays visible and ask whether it should. */
-export function suggest(review: Review): Suggestion[] {
+export function suggest(review: Review, { scanned = false } = {}): Suggestion[] {
   const { text, toOriginal } = normalise(review.remaining);
   const language = guessLanguage(text);
 
@@ -58,6 +59,9 @@ export function suggest(review: Review): Suggestion[] {
     const start = inCopy(leak.start + shift);
     found.push({ start, end: start + leak.text.length, reason: 'copy', category: entries[leak.entry]!.category });
   }
+
+  // Text read from a picture: "Dvofákové" is a hidden name with one letter misread, and still tells who it is.
+  if (scanned) for (const { start, end, category } of misread(text, entries)) add(start, end, 'similar', category);
 
   // "48 [CUSTOMER_ID_6941]"
   for (const m of text.matchAll(/\d+/gu)) {
@@ -138,6 +142,37 @@ export function suggest(review: Review): Suggestion[] {
   }
 
   return group(found, text, toOriginal);
+}
+
+/** Words that differ from a word of a hidden name in one letter, or two in a long word. */
+function misread(text: string, entries: KeyEntry[]): { start: number; end: number; category: Category }[] {
+  const known = new Map<string, Category>();
+  for (const { category, value, forms } of entries) {
+    if (category !== 'PERSON' && category !== 'COMPANY') continue;
+    for (const form of [value, ...forms]) for (const [word] of form.matchAll(/\p{L}{5,}/gu)) known.set(word.toLowerCase(), category);
+  }
+  const answers = new Map<string, Category | undefined>();
+  const similarTo = (word: string) => {
+    for (const [name, category] of known) if (Math.abs(name.length - word.length) <= 1 && name !== word && distance(name, word) <= (name.length >= 9 ? 2 : 1)) return category;
+    return undefined;
+  };
+  return [...text.matchAll(/(?<![\p{L}\d])\p{Lu}[\p{L}\d]{4,}(?![\p{L}\d])/gu)].flatMap((m) => {
+    const word = m[0].toLowerCase();
+    if (!answers.has(word)) answers.set(word, similarTo(word));
+    const category = answers.get(word);
+    return category ? [{ start: m.index, end: m.index + m[0].length, category }] : [];
+  });
+}
+
+/** Letters to change, add or leave out to get from one word to the other. */
+function distance(a: string, b: string): number {
+  let row = Array.from({ length: b.length + 1 }, (_, j) => j);
+  for (let i = 1; i <= a.length; i++) {
+    const next = [i];
+    for (let j = 1; j <= b.length; j++) next[j] = Math.min(row[j]! + 1, next[j - 1]! + 1, row[j - 1]! + (a[i - 1] === b[j - 1] ? 0 : 1));
+    row = next;
+  }
+  return row[b.length]!;
 }
 
 function group(found: { start: number; end: number; reason: Reason; category: Category }[], text: string, toOriginal: (s: number, e: number) => [number, number]): Suggestion[] {

@@ -1,5 +1,6 @@
 import { normalise } from '../core/normalise';
 import type { Area, Cut, Outcome } from '../core/review';
+import type { Language } from '../i18n';
 import { formatTag } from '../core/tags';
 
 export type PartName = 'body' | 'header' | 'footer' | 'footnotes' | 'comments' | 'other';
@@ -39,11 +40,25 @@ export class LeakError extends Error {
   }
 }
 
-export type OpenProblem = 'unknown-type' | 'old-word' | 'encrypted' | 'damaged' | 'too-large' | 'empty' | 'pdf-locked' | 'pdf-damaged' | 'pdf-scan';
+export type OpenProblem = 'unknown-type' | 'old-word' | 'encrypted' | 'damaged' | 'too-large' | 'empty' | 'pdf-locked' | 'pdf-damaged' | 'pdf-scan' | 'photo' | 'several-files';
 export class OpenError extends Error {
   constructor(readonly problem: OpenProblem) {
     super(problem);
   }
+}
+
+/** Pages without text have to be read first. This is how opening a file asks for it and reports how far it is. */
+export interface Reading {
+  /** In which language the pages are. Null leaves them unread, which `optional` says is possible. */
+  ask(pages: number[], optional: boolean): Promise<Language | null>;
+  onProgress(done: number, total: number): void;
+  signal: AbortSignal;
+}
+
+/** A page whose text may be wrong or incomplete, counted from 0. */
+export interface Doubt {
+  page: number;
+  kind: 'hard-to-read' | 'picture-unread';
 }
 
 /** A rectangle on a page as shown, in shares of its width and height from the top left corner. */
@@ -58,6 +73,10 @@ export interface Box {
 export interface DrawnPage {
   /** Where a stretch of text stands, one box per line. */
   boxesOf(range: { start: number; end: number }): Box[];
+  /** Where text was read from a picture, one box per line. */
+  read: Box[];
+  /** The word at a point, in shares of the page. */
+  wordAt(left: number, top: number): { start: number; end: number } | null;
   toBox(rect: Area['rect']): Box;
   toRect(box: Box): Area['rect'];
 }
@@ -71,6 +90,12 @@ export interface Pages {
   cut(pages: readonly number[], areas: readonly Area[]): Cut;
 }
 
+export interface WriteOptions {
+  includeUnreadable?: boolean;
+  /** The finished pictures are read once more, which takes a while. */
+  onCheck?: (done: number, total: number) => void;
+}
+
 /** An opened document, whatever its format. */
 export interface SourceDocument {
   kind: 'text' | 'markdown' | 'docx' | 'pdf';
@@ -82,6 +107,9 @@ export interface SourceDocument {
   unreadable: Unreadable[];
   pictures: number;
   pages?: Pages;
+  /** Pages whose text was read from a picture, counted from 0. */
+  scanned?: number[];
+  doubts?: Doubt[];
   /** Things next to the page that the result will not contain. */
   dropped: ('annotations' | 'form-fields' | 'attachments' | 'signatures')[];
   /** Tracked deletions, which are left out of the result. */
@@ -90,7 +118,7 @@ export interface SourceDocument {
    * Writes the anonymized document in its own format and checks it. Throws LeakError instead of returning a file that
    * still contains a hidden value.
    */
-  write(outcome: Outcome, options?: { includeUnreadable?: boolean }): Promise<ExportedFile>;
+  write(outcome: Outcome, options?: WriteOptions): Promise<ExportedFile>;
   /** The anonymized document as Markdown, made from the already anonymized file. */
   writeMarkdown(outcome: Outcome): Promise<ExportedFile>;
 }

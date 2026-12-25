@@ -1,4 +1,5 @@
 import { readdirSync } from 'node:fs';
+import { buildDocx } from '../docx-file';
 import { expect, SITE, test } from './site';
 
 const workerScript = () => `${SITE}assets/${readdirSync('dist/assets').find((f) => f.startsWith('model.worker'))}`;
@@ -21,6 +22,16 @@ test('loading the page and the model contacts only the own site', async ({ page,
   expect(network.requests.some((r) => r.url().endsWith('model_q4e.onnx'))).toBe(true);
   expect(network.strays()).toEqual([]);
   expect(errors).toEqual([]);
+});
+
+test('a text or Word file loads neither the PDF engine nor the reader for scans', async ({ page, network }) => {
+  const files = [{ name: 'a.txt', mimeType: 'text/plain', buffer: Buffer.from('Prodávající: Jiřina Dvořáková') }, { name: 'a.docx', mimeType: '', buffer: await buildDocx() }];
+  for (const file of files) {
+    await page.goto('');
+    await page.locator('#file').setInputFiles(file);
+    await expect(page.locator('#document')).toBeVisible({ timeout: 20_000 });
+  }
+  expect(network.requests.map((r) => r.url()).filter((url) => /assets\/(?:ocr|pdf)|pdf\.worker|prepare\.worker|tesseract|traineddata/.test(url))).toEqual([]);
 });
 
 for (const path of ['restore/', 'help/']) {

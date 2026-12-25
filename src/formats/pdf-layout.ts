@@ -30,12 +30,19 @@ const [GONE_HYPHEN, GONE_BREAK] = ['\u00AD', '\u200B'];
 export function layOut(plain: string, glyphs: Glyphs, pages: PdfPageInfo[]): Layout {
   const lines = findLines(plain, pages, glyphs);
   setSpacing(lines);
-  const body = bodySize(lines);
-  const headings = [...new Set(lines.filter((l) => isLarge(l, body)).map((l) => Math.round(l.place!.size)))].sort((a, b) => b - a);
+  // Scanned pages can each have their own scale, so there a heading is large compared with its page.
+  const usual = bodySize(lines);
+  const scans = new Map(pages.filter(isScan).map((p) => [p.index, bodySize(lines.filter((l) => l.page === p.index))]));
+  const bodyOf = (l: Line) => scans.get(l.page) ?? usual;
+  const sizeOf = (l: Line) => Math.round((l.place!.size * usual) / bodyOf(l));
+  const headings = [...new Set(lines.filter((l) => isLarge(l, bodyOf(l))).map(sizeOf))].sort((a, b) => b - a);
 
   const text = plain.split('');
   // A space where the letters stand close together is not one: an invisible hyphen, or a word written in two pieces.
+  // In a scan the places of the letters are too rough for that, and the reader knows its spaces.
+  const read = pages.filter(isScan);
   for (const m of plain.matchAll(/(?<=\p{L}) (?=\p{L})/gu)) {
+    if (read.some((p) => m.index >= p.textStart && m.index < p.textEnd)) continue;
     if (glyphs.left[m.index + 1]! - glyphs.right[m.index - 1]! < 0.05 * glyphs.size[m.index + 1]!) text[m.index] = GONE_BREAK;
   }
   const blocks: Block[] = [];
@@ -56,7 +63,7 @@ export function layOut(plain: string, glyphs: Glyphs, pages: PdfPageInfo[]): Lay
       return;
     }
     const block: Block = { start: line.start, end: line.end, kind: 'paragraph', part: 'body', page: line.page };
-    if (isLarge(line, body)) Object.assign(block, { kind: 'heading', level: Math.min(3, headings.indexOf(Math.round(line.place!.size)) + 1) });
+    if (isLarge(line, bodyOf(line))) Object.assign(block, { kind: 'heading', level: Math.min(3, headings.indexOf(sizeOf(line)) + 1) });
     blocks.push(block);
   });
   return { text: text.join(''), blocks };
@@ -78,6 +85,9 @@ const BACK: Record<number, Turn> = { 90: (x, y) => [-y, x], 180: (x, y) => [-x, 
 export const upright = (rotate: number) => UPRIGHT[rotate] ?? KEEP;
 export const back = (rotate: number) => BACK[rotate] ?? KEEP;
 
+/** Its text was read from the picture, by us or by the program that made the file. */
+export const isScan = (page: PdfPageInfo) => page.ocrText || Boolean(page.ocrWholePage);
+
 export function measure(length: number, runs: GlyphRun[], pages: PdfPageInfo[]): Glyphs {
   const make = () => new Float64Array(length).fill(NaN);
   const out = { left: make(), right: make(), y: make(), size: make() };
@@ -97,7 +107,15 @@ export function measure(length: number, runs: GlyphRun[], pages: PdfPageInfo[]):
       out.size[at] = size;
     });
   }
+  for (const page of pages.filter(isScan)) evenSizes(out.size.subarray(page.textStart, page.textEnd));
   return out;
+}
+
+/** In a scan, size is guessed from the tallest letter of a line, so "a" on its own looks small. */
+function evenSizes(sizes: Float64Array) {
+  const known = sizes.filter((s) => !Number.isNaN(s)).sort();
+  const usual = known[known.length >> 1]!;
+  sizes.forEach((s, i) => s > 0.5 * usual && s < 1.3 * usual && (sizes[i] = usual));
 }
 
 function findLines(plain: string, pages: PdfPageInfo[], g: Glyphs): Line[] {

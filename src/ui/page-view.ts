@@ -19,7 +19,7 @@ interface Sheet {
 }
 
 /** The pages as pictures. Here the user takes out what no text search can find: signatures, stamps, faces, whole pages. */
-export function pageView(pages: Pages, review: Review, ui: Texts['ui'], signal: AbortSignal, onCut: (cut: Cut) => void) {
+export function pageView(pages: Pages, review: Review, ui: Texts['ui'], signal: AbortSignal, onCut: (cut: Cut) => void, onWord: (word: { start: number; end: number }) => void) {
   const last = pages.shapes.length - 1;
   const sheets = pages.shapes.map((shape, page): Sheet => {
     const canvas = h('canvas', { ariaLabel: fill(ui.page, { number: page + 1 }), role: 'img' });
@@ -27,6 +27,7 @@ export function pageView(pages: Pages, review: Review, ui: Texts['ui'], signal: 
     const sheet = h('div', { className: 'sheet' }, canvas, marks);
     sheet.style.aspectRatio = String(shape);
     sheet.addEventListener('pointerdown', (event) => startArea(page, event));
+    sheet.addEventListener('click', (event) => clickWord(page, event));
     const addArea = button(`add-area-${page}`, ui.blackOut, () => {
       const rect = sheets[page]!.drawn!.toRect({ left: 0.35, top: 0.45, width: 0.3, height: 0.1 });
       const at = review.cut.areas.length;
@@ -42,6 +43,15 @@ export function pageView(pages: Pages, review: Review, ui: Texts['ui'], signal: 
     return { section, sheet, canvas, marks, addArea, outButton, drawn: null, wanted: false };
   });
   const element = h('div', { className: 'pages', id: 'pages' }, h('p', { className: 'soft' }, ui.pagesHint), ...sheets.map((s) => s.section));
+
+  let current: { page: number; start: number; end: number; reached: boolean } | null = null;
+  const smooth = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+  /** Brings a place into view and marks it. If its page has not been drawn yet, it first has to come near the screen. */
+  function show(page: number, range: { start: number; end: number } | null) {
+    current = range && { page, start: range.start, end: range.end, reached: false };
+    if (range && !sheets[page]!.drawn) sheets[page]!.section.scrollIntoView();
+    sheets.forEach((_, i) => drawMarks(i));
+  }
 
   // Only pages near the screen are kept as pictures. A long document would fill the memory otherwise.
   let queue = Promise.resolve();
@@ -82,14 +92,21 @@ export function pageView(pages: Pages, review: Review, ui: Texts['ui'], signal: 
     const out = review.cut.pages.includes(page);
     addArea.disabled = !drawn || out;
     if (!drawn || out) return marks.replaceChildren(...(out ? [h('p', { className: 'problem' }, ui.pageOut)] : []));
+    const boxed = (className: string, box: Box) => {
+      const mark = h('div', { className });
+      put(mark, box);
+      return mark;
+    };
+    const here = current?.page === page ? drawn.boxesOf(current).map((box) => boxed('here', box)) : [];
     marks.replaceChildren(
-      ...review.places.filter((p) => p.hidden).flatMap((place) => drawn.boxesOf(place).map((box) => {
-        const mark = h('div', { className: `cover${place.uncertain ? ' uncertain' : ''}` });
-        put(mark, box);
-        return mark;
-      })),
+      ...drawn.read.map((box) => boxed('read', box)),
+      ...review.places.filter((p) => p.hidden).flatMap((place) => drawn.boxesOf(place).map((box) => boxed(`cover${place.uncertain ? ' uncertain' : ''}`, box))),
+      ...here,
       ...review.cut.areas.flatMap((area, i) => (area.page === page ? [drawArea(area, i, drawn)] : [])),
     );
+    if (current?.page !== page || current.reached || !here[0]) return;
+    current.reached = true;
+    here[0].scrollIntoView({ block: 'center', behavior: smooth });
   }
 
   function drawArea(area: Area, index: number, drawn: DrawnPage): HTMLElement {
@@ -144,9 +161,20 @@ export function pageView(pages: Pages, review: Review, ui: Texts['ui'], signal: 
     }, { signal: stop.signal });
   }
 
+  let drew = false;
+  function clickWord(page: number, event: MouseEvent) {
+    const { sheet, drawn } = sheets[page]!;
+    // The click that ends a rectangle is not meant for the word below it.
+    if (!drawn || drew || review.cut.pages.includes(page) || (event.target as Element).closest('.area')) return;
+    const paper = sheet.getBoundingClientRect();
+    const word = drawn.wordAt((event.clientX - paper.left) / paper.width, (event.clientY - paper.top) / paper.height);
+    if (word) onWord(word);
+  }
+
   /** Drawing with the mouse or a pen. A finger scrolls the page, so there the button adds an area to move. */
   function startArea(page: number, event: PointerEvent) {
     const { sheet, drawn, marks } = sheets[page]!;
+    drew = false;
     if (!drawn || event.pointerType === 'touch' || event.button !== 0 || review.cut.pages.includes(page)) return;
     event.preventDefault();
     const paper = sheet.getBoundingClientRect();
@@ -160,7 +188,8 @@ export function pageView(pages: Pages, review: Review, ui: Texts['ui'], signal: 
       put(draft, box);
     }, () => {
       draft.remove();
-      if (box.width > SMALLEST && box.height > SMALLEST) setAreas([...review.cut.areas, { page, rect: drawn.toRect(box) }]);
+      drew = box.width > SMALLEST && box.height > SMALLEST;
+      if (drew) setAreas([...review.cut.areas, { page, rect: drawn.toRect(box) }]);
     });
   }
 
@@ -175,5 +204,5 @@ export function pageView(pages: Pages, review: Review, ui: Texts['ui'], signal: 
       drawMarks(page);
     });
   }
-  return { element, draw };
+  return { element, draw, show };
 }

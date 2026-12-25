@@ -140,7 +140,9 @@ test('areas by keyboard: add, move, resize, undo as one step, delete', async ({ 
 });
 
 test('a scanned page needs a decision, and can be left out', async ({ page }) => {
-  await openPdf(page, await buildPdf({ scan: true }));
+  const opened = openPdf(page, await buildPdf({ scan: true }));
+  await page.locator('#skip-pages').click();
+  await opened;
   await expect(page.locator('#suggestions')).toContainText('naskenovaná stránka (Strana 4)');
   await page.locator('#confirm').check();
   await expect(page.locator('#download-document')).toBeDisabled();

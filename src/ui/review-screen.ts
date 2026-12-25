@@ -5,7 +5,7 @@ import { keyFileName, writeKey } from '../core/key';
 import type { Place } from '../core/review';
 import { LeakError, type Block, type PartName, type SourceDocument } from '../formats/source';
 import type { Texts } from '../i18n';
-import { button, download, fill, h, textBlob } from './dom';
+import { button, download, fill, h, pageList, textBlob } from './dom';
 import { pageView } from './page-view';
 
 const FIRST_SUGGESTIONS = 10;
@@ -34,7 +34,10 @@ export class OpenDocument {
   constructor(
     readonly source: SourceDocument,
     readonly analysis: Analysis,
-  ) {}
+  ) {
+    // What was not read can only be seen in the picture.
+    if (source.scanned?.length) this.view = 'pages';
+  }
 }
 
 export function reviewScreen(state: OpenDocument, { ui, key }: Texts, close: () => void): HTMLElement {
@@ -144,7 +147,8 @@ export function reviewScreen(state: OpenDocument, { ui, key }: Texts, close: () 
   const smooth = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
   function goTo(range: { start: number; end: number }) {
     state.current = { start: range.start, end: range.end };
-    if (state.view === 'pages') setView('names');
+    const page = source.blocks.find((b) => range.start >= b.start && range.start < b.end)?.page;
+    if (state.view === 'pages' && page !== undefined) return pagesView!.show(page, range);
     drawDocument();
     paper.querySelector('.current')?.scrollIntoView({ block: 'center', behavior: smooth });
   }
@@ -345,6 +349,8 @@ export function reviewScreen(state: OpenDocument, { ui, key }: Texts, close: () 
   /** What the tool cannot read, apart from pages that are left out anyway. */
   const unreadable = () => source.unreadable.filter((u) => u.page === undefined || !review.cut.pages.includes(u.page));
 
+  const doubts = () => (source.doubts ?? []).filter((d) => !review.cut.pages.includes(d.page));
+
   const suggestionStep = h('section', { id: 'suggestions' });
   function drawSuggestions() {
     // Never marked as done: an empty list does not mean that nothing was missed.
@@ -354,6 +360,7 @@ export function reviewScreen(state: OpenDocument, { ui, key }: Texts, close: () 
     suggestionStep.replaceChildren(
       step(2, ui.step2),
       h('p', {}, suggestions.length ? ui.step2Intro : ui.step2None),
+      ...doubts().map((d) => h('p', { className: 'problem doubt' }, fill(ui.doubts[d.kind], { page: d.page + 1 }))),
       ...(shown.length ? [h('ul', { className: 'suggestions' }, ...shown.map((s, i) =>
         h('li', {},
           context(s.places[0]!, `suggestion-${i}`),
@@ -438,13 +445,19 @@ export function reviewScreen(state: OpenDocument, { ui, key }: Texts, close: () 
 
   const downloadStep = h('section', { id: 'download' });
   let writing = false;
+  let checking = '';
   async function save(format: 'own' | 'markdown') {
     const outcome = review.outcome();
     writing = true;
+    checking = '';
     state.problem = null;
     redraw();
     try {
-      download(format === 'own' ? await source.write(outcome, { includeUnreadable: state.includeUnreadable }) : await source.writeMarkdown(outcome));
+      download(format === 'own' ? await source.write(outcome, { includeUnreadable: state.includeUnreadable, onCheck: (done, total) => {
+        checking = fill(ui.checkingPictures, { done, total });
+        const line = document.getElementById('writing');
+        if (line) line.textContent = checking;
+      } }) : await source.writeMarkdown(outcome));
       state.documentSaved = true;
       if (state.outdated) state.keySaved = false;
       state.outdated = false;
@@ -486,7 +499,7 @@ export function reviewScreen(state: OpenDocument, { ui, key }: Texts, close: () 
       h('div', { className: 'actions' },
         button('download-document', own, () => void save('own'), { className: 'primary', disabled: blocked || needsDecision }),
         source.kind !== 'markdown' && button('download-markdown', ui.downloadMd, () => void save('markdown'), { disabled: blocked })),
-      ...(writing ? [h('p', { role: 'status' }, ui.writing)] : []),
+      ...(writing ? [h('p', { id: 'writing', role: 'status' }, checking || ui.writing)] : []),
       ...drawProblem(),
       ...(state.outdated ? [h('p', { className: 'problem' }, ui.keyOutdated)] : []),
       ...(state.documentSaved && !state.outdated && !state.problem ? [h('p', { className: 'done', role: 'status' }, unread ? ui.savedPartly : ui.saved), drawAfter()] : []),
@@ -495,7 +508,7 @@ export function reviewScreen(state: OpenDocument, { ui, key }: Texts, close: () 
   function drawProblem(): HTMLElement[] {
     if (!state.problem) return [];
     if ('reason' in state.problem) return [h('p', { className: 'problem', role: 'alert' }, fill(ui.failed, { reason: state.problem.reason }))];
-    return [h('div', { className: 'problem', id: 'leaks', role: 'alert' }, h('p', {}, ui.leaks), h('ul', {}, ...state.problem.places.map((p) => h('li', {}, `${p.text} (${p.where.replace(/^(?:page )?(\d+)$/, (_, number: string) => fill(ui.page, { number }))})`))))];
+    return [h('div', { className: 'problem', id: 'leaks', role: 'alert' }, h('p', {}, ui.leaks), h('ul', {}, ...state.problem.places.map((p) => h('li', {}, `${p.text} (${p.where.replace(/^(?:page )?(\d+)$/, (_, number: string) => fill(ui.page, { number }))})`))), Boolean(source.scanned?.length) && h('p', {}, ui.leaksOnPicture))];
   }
   function drawAfter(): HTMLElement {
     const copied = h('span', { role: 'status', className: 'done' });
@@ -519,6 +532,11 @@ export function reviewScreen(state: OpenDocument, { ui, key }: Texts, close: () 
   });
   const pagesView = source.pages && pageView(source.pages, review, ui, signal, (cut) => {
     review.setCut(cut);
+    changed();
+  }, (word) => {
+    const place = review.places.find((p) => overlaps(p, word));
+    if (place) review.setPlace(place.id, !place.hidden);
+    else review.hide(word.start, word.end, guessCategory(review.text.slice(word.start, word.end)));
     changed();
   });
   function setView(view: OpenDocument['view']) {
@@ -545,7 +563,7 @@ export function reviewScreen(state: OpenDocument, { ui, key }: Texts, close: () 
   }
   function redraw() {
     const focused = document.activeElement?.id;
-    suggestions = suggest(review);
+    suggestions = suggest(review, { scanned: Boolean(source.scanned?.length) });
     paper.hidden = state.view === 'pages';
     if (pagesView) pagesView.element.hidden = !paper.hidden;
     drawDocument();
@@ -561,11 +579,12 @@ export function reviewScreen(state: OpenDocument, { ui, key }: Texts, close: () 
   }
 
   const notes = [
+    source.scanned?.length && h('p', { className: 'problem', id: 'scanned' }, fill(ui.scanned, { pages: pageList(source.scanned) })),
     source.deletions > 0 && h('p', { className: 'problem' }, fill(ui.deletions, { count: source.deletions })),
     source.dropped.length > 0 && h('p', { className: 'problem', id: 'dropped' }, fill(ui.dropped, { parts: source.dropped.map((d) => ui.droppedKinds[d]).join(', ') }), source.dropped.includes('form-fields') && ` ${ui.keepForm}`),
     analysis.tagLike.length > 0 && h('p', { className: 'problem', id: 'tag-like' }, fill(ui.tagLike, { tags: analysis.tagLike.map((t) => review.text.slice(t.start, t.end)).join(', ') })),
     analysis.language === 'other' && review.text.length > 200 && h('p', { className: 'problem', id: 'other-language' }, ui.otherLanguage),
-  ].filter((n) => n !== false);
+  ].filter((n): n is HTMLParagraphElement => n instanceof HTMLElement);
 
   redraw();
   return h('div', { className: 'review', id: 'output' },
