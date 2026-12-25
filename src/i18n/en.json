@@ -73,7 +73,7 @@
       "."
     ],
     "promise": "The document never leaves this browser.",
-    "paste": "Paste text here, or drop a file (.docx, .pdf, .txt, .md) or photos of pages",
+    "paste": "Paste text here, or drop a file (.docx, .pdf, .txt, .md). Scans and photos of pages work too: Outis reads the text in them (OCR).",
     "chooseFile": "Choose a file",
     "find": "Find what to hide",
     "haveAnswer": "Already have an answer from the AI?",
@@ -308,7 +308,9 @@
           "Give only the anonymized document to the AI. Never the key.",
           "Add the AI's answer and your key. The real names go back in."
         ],
-        "after": []
+        "after": [
+          "Scans and photos work too. Outis reads the text in the picture (OCR) in Czech, Slovak or English, right in your browser. Several photos become one document, in the order of their names. You can save the text as Markdown, or the pages as a PDF with the hidden values painted over. Photos work best when taken straight from above, in good light and in focus."
+        ]
       },
       {
         "id": "limits",

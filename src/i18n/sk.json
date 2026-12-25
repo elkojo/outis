@@ -74,7 +74,7 @@
       "."
     ],
     "promise": "Dokument neopustí tento prehliadač.",
-    "paste": "Vložte sem text alebo presuňte súbor (.docx, .pdf, .txt, .md) či fotky strán",
+    "paste": "Vložte text sem, alebo presuňte súbor (.docx, .pdf, .txt, .md). Môžete pridať aj skeny a fotky strán: Outis z nich text prečíta (OCR).",
     "chooseFile": "Vybrať súbor",
     "find": "Nájsť, čo skryť",
     "haveAnswer": "Už máte odpoveď od AI?",
@@ -309,7 +309,9 @@
           "AI dajte len anonymizovaný dokument. Nikdy nie kľúč.",
           "Pridajte odpoveď od AI a svoj kľúč. Skutočné mená sa vrátia na svoje miesta."
         ],
-        "after": []
+        "after": [
+          "Môžete pridať aj skeny a fotky. Outis prečíta text z obrázka (OCR) v češtine, slovenčine alebo angličtine, priamo vo vašom prehliadači. Z viacerých fotiek vznikne jeden dokument, zoradený podľa názvov súborov. Text si uložíte ako Markdown, alebo strany ako PDF, v ktorom sú skryté hodnoty premaľované. Najlepšie sa čítajú ostré fotky odfotené kolmo zhora pri dobrom svetle."
+        ]
       },
       {
         "id": "limits",
