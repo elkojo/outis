@@ -188,16 +188,19 @@ export function reviewScreen(state: OpenDocument, { ui, key }: Texts, close: () 
     const siblings = review.places.filter((p) => p.entity === place.entity);
     const others = review.subjects().filter((s) => s.subject.id !== subject.id && s.subject.category === subject.category && s.places.some((p) => p.hidden));
     const act = (change: () => void) => () => {
+      const pressed = document.activeElement?.id;
       change();
       changed();
       showPlace(id);
+      if (pressed) (document.getElementById(pressed) ?? document.getElementById('toggle'))?.focus({ preventScroll: true });
     };
 
     const content: (HTMLElement | false)[] = [
       h('b', {}, review.textOf(place)),
       h('div', { className: 'actions' },
         button('toggle', place.hidden ? ui.leave : ui.hide, act(() => review.setPlace(id, !place.hidden))),
-        siblings.length > 1 && button('toggle-all', fill(place.hidden ? ui.hideAll : ui.leaveAll, { count: siblings.length }), act(() => review.setSubject(subject.id, place.hidden)))),
+        siblings.length > 1 && siblings.some((p) => p.hidden) && button('leave-all', fill(ui.leaveAll, { count: siblings.length }), act(() => review.setSubject(subject.id, false))),
+        siblings.length > 1 && siblings.some((p) => !p.hidden) && button('hide-all', fill(ui.hideAll, { count: siblings.length }), act(() => review.setSubject(subject.id, true)))),
     ];
     if (place.hidden) {
       content.push(h('label', {}, ui.category, categorySelect(subject.category, (c) => act(() => review.recategorize(subject.id, c))())));
@@ -219,28 +222,28 @@ export function reviewScreen(state: OpenDocument, { ui, key }: Texts, close: () 
     openBubble(element.getBoundingClientRect(), ...content.filter((c) => c !== false));
   }
 
-  function toggle(element: HTMLElement) {
+  /** A click only asks. One that uncovers a value right away could do so unnoticed. */
+  function openPlace(element: HTMLElement) {
     const id = Number(element.dataset.place);
-    const place = review.places.find((p) => p.id === id)!;
-    review.setPlace(id, !place.hidden);
     state.current = null;
-    changed();
-    paper.querySelector<HTMLElement>(`[data-place="${id}"]`)?.focus({ preventScroll: true });
+    drawDocument();
     showPlace(id);
+    document.getElementById('toggle')?.focus({ preventScroll: true });
   }
 
   const placeAt = (event: Event) => (event.target as Element).closest<HTMLElement>('[data-place]');
   paper.addEventListener('click', (event) => {
     const element = placeAt(event);
-    if (element && getSelection()?.isCollapsed !== false) toggle(element);
-    else if (!bubble.contains(event.target as Node) && getSelection()?.isCollapsed !== false) closeBubble();
+    if (element && getSelection()?.isCollapsed !== false) openPlace(element);
+    // The path, because a button in the box is replaced as soon as it was pressed.
+    else if (!event.composedPath().includes(bubble) && getSelection()?.isCollapsed !== false) closeBubble();
   });
   paper.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape') closeBubble();
+    if (event.key === 'Escape' && !bubble.hidden) document.getElementById('close-bubble')?.click();
     const element = placeAt(event);
     if (!element || (event.key !== 'Enter' && event.key !== ' ')) return;
     event.preventDefault();
-    toggle(element);
+    openPlace(element);
   });
 
   /** The selected part of the document as offsets. A tag is always taken whole. */

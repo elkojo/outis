@@ -64,12 +64,28 @@ test('a Word file: review, download, key, and nothing leaves the browser', async
   expect(errors).toEqual([]);
 });
 
-test('a click shows a value, all its places can follow, undo takes it back', async ({ page }) => {
+test('a click on any marked place only asks, and offers the opposite of what it is', async ({ page }) => {
+  await openWord(page);
+  const marks = page.locator('#document .place');
+  const hidden = await page.locator('#document .tag').count();
+  for (let i = 0; i < (await marks.count()); i++) {
+    const isHidden = /tag/.test((await marks.nth(i).getAttribute('class'))!);
+    await marks.nth(i).click();
+    await expect(page.locator('#toggle')).toHaveText(isHidden ? 'Nechat viditelné' : 'Skrýt');
+    await page.keyboard.press('Escape');
+    await expect(page.locator('.bubble')).toBeHidden();
+  }
+  await expect(page.locator('#document .tag')).toHaveCount(hidden);
+  await expect(page.locator('#undo')).toBeDisabled();
+});
+
+test('a value is shown, all its places can follow, undo takes it back', async ({ page }) => {
   await openWord(page);
   const hidden = await page.locator('#document .tag').count();
   await place(page, 'Jiřina Dvořáková').first().click();
+  await page.locator('#toggle').click();
   await expect(page.locator('#document .tag')).toHaveCount(hidden - 1);
-  await page.locator('#toggle-all').click();
+  await page.locator('#leave-all').click();
   await expect(place(page, 'Dvořákovou')).toHaveClass(/shown/);
   await page.locator('#undo').click();
   await page.locator('#undo').click();
@@ -82,12 +98,14 @@ test('the keyboard does the same', async ({ page }) => {
   const first = place(page, 'Petr Šťastný').first();
   await first.focus();
   await page.keyboard.press('Enter');
+  await expect(first).toHaveAttribute('aria-pressed', 'true');
+  await page.keyboard.press('Enter');
   await expect(first).toHaveAttribute('aria-pressed', 'false');
-  await expect(first).toBeFocused();
   await page.keyboard.press('Space');
   await expect(first).toHaveAttribute('aria-pressed', 'true');
   await page.keyboard.press('Escape');
   await expect(page.locator('.bubble')).toBeHidden();
+  await expect(first).toBeFocused();
 });
 
 test('selected text is hidden everywhere', async ({ page }) => {
@@ -160,6 +178,7 @@ test('a change after saving asks for a new document and key', async ({ page }) =
   await save(page, '#download-document');
   await save(page, '#download-key');
   await place(page, 'Jiřina Dvořáková').click();
+  await page.locator('#toggle').click();
   await expect(page.locator('#confirm')).not.toBeChecked();
   await expect(page.locator('#download')).toContainText('Stáhněte dokument i klíč znovu');
   await expect(page.locator('#download-key')).toHaveCount(0);
