@@ -1,0 +1,198 @@
+{
+  "tuning": {
+    "found": 155,
+    "expected": 156,
+    "extra": 1,
+    "split": 0,
+    "merged": 0,
+    "wrongCategory": 0,
+    "byCategory": {
+      "CASE": [
+        2,
+        2
+      ],
+      "COMPANY": [
+        7,
+        7
+      ],
+      "COMPANY_ID": [
+        5,
+        5
+      ],
+      "COMPANY_ADDRESS": [
+        4,
+        4
+      ],
+      "PERSON": [
+        59,
+        59
+      ],
+      "BIRTHDATE": [
+        5,
+        5
+      ],
+      "NATIONAL_ID": [
+        6,
+        6
+      ],
+      "ADDRESS": [
+        8,
+        9
+      ],
+      "CONTRACT": [
+        7,
+        7
+      ],
+      "ACCOUNT": [
+        8,
+        8
+      ],
+      "EMAIL": [
+        6,
+        6
+      ],
+      "NETWORK": [
+        3,
+        3
+      ],
+      "USERNAME": [
+        2,
+        2
+      ],
+      "SECRET": [
+        3,
+        3
+      ],
+      "URL": [
+        1,
+        1
+      ],
+      "VEHICLE": [
+        3,
+        3
+      ],
+      "PHONE": [
+        9,
+        9
+      ],
+      "TAX_ID": [
+        3,
+        3
+      ],
+      "DATABOX": [
+        1,
+        1
+      ],
+      "PARCEL": [
+        3,
+        3
+      ],
+      "CUSTOMER_ID": [
+        4,
+        4
+      ],
+      "INSURANCE_ID": [
+        2,
+        2
+      ],
+      "DOCUMENT_ID": [
+        3,
+        3
+      ],
+      "CARD": [
+        1,
+        1
+      ]
+    }
+  },
+  "heldout": {
+    "found": 85,
+    "expected": 86,
+    "extra": 0,
+    "split": 1,
+    "merged": 0,
+    "wrongCategory": 0,
+    "byCategory": {
+      "COMPANY": [
+        4,
+        4
+      ],
+      "COMPANY_ID": [
+        2,
+        2
+      ],
+      "COMPANY_ADDRESS": [
+        1,
+        1
+      ],
+      "PERSON": [
+        37,
+        37
+      ],
+      "NATIONAL_ID": [
+        2,
+        2
+      ],
+      "ADDRESS": [
+        5,
+        5
+      ],
+      "INSURANCE_ID": [
+        2,
+        2
+      ],
+      "ACCOUNT": [
+        5,
+        5
+      ],
+      "PHONE": [
+        6,
+        6
+      ],
+      "EMAIL": [
+        4,
+        4
+      ],
+      "CONTRACT": [
+        2,
+        3
+      ],
+      "BIRTHDATE": [
+        3,
+        3
+      ],
+      "VEHICLE": [
+        1,
+        1
+      ],
+      "DOCUMENT_ID": [
+        3,
+        3
+      ],
+      "CASE": [
+        2,
+        2
+      ],
+      "DATABOX": [
+        1,
+        1
+      ],
+      "CUSTOMER_ID": [
+        1,
+        1
+      ],
+      "PARCEL": [
+        2,
+        2
+      ],
+      "USERNAME": [
+        1,
+        1
+      ],
+      "SECRET": [
+        1,
+        1
+      ]
+    }
+  }
+}

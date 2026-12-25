@@ -1,0 +1,8 @@
+/* Test pages only. The real design comes in phase 2. */
+:root { color-scheme: light dark; font: 16px/1.5 system-ui, sans-serif; }
+body { max-width: 60rem; margin: 2rem auto; padding: 0 1rem; }
+textarea { width: 100%; min-height: 14rem; box-sizing: border-box; font: inherit; }
+.result { white-space: pre-wrap; overflow-wrap: anywhere; border: 1px solid; padding: 1rem; }
+mark { background: #cfe8d8; color: #000; }
+mark.uncertain { background: #ffe08a; outline: 1px dashed #7a5b00; }
+.problem { border-left: 4px solid #b3261e; padding-left: 0.75rem; }

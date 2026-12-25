@@ -1,0 +1,34 @@
+import { LANGUAGES, TEXTS, type Language, type Texts } from '../i18n';
+
+type Child = Node | string | null | undefined | false;
+type Props<K extends keyof HTMLElementTagNameMap> = Partial<Omit<HTMLElementTagNameMap[K], 'style' | 'dataset'>>;
+
+/** Builds an element. Text always goes in as text, never as HTML, because it comes from documents. */
+export function h<K extends keyof HTMLElementTagNameMap>(tag: K, props: Props<K> = {}, ...children: Child[]): HTMLElementTagNameMap[K] {
+  const element = Object.assign(document.createElement(tag), props);
+  element.append(...children.filter((c): c is Node | string => c !== null && c !== undefined && c !== false));
+  return element;
+}
+
+export const fill = (text: string, values: Record<string, string | number>) =>
+  text.replace(/\{(\w+)\}/g, (whole, name: string) => (name in values ? String(values[name]) : whole));
+
+export function download(name: string, content: string, type: string) {
+  const url = URL.createObjectURL(new Blob([content], { type: `${type};charset=utf-8` }));
+  h('a', { href: url, download: name }).click();
+  setTimeout(() => URL.revokeObjectURL(url), 10_000);
+}
+
+/** Draws the page in the language of the browser, with a switch. */
+export function start(draw: (app: HTMLElement, texts: Texts, language: Language) => void) {
+  const app = document.querySelector<HTMLElement>('#app')!;
+  const show = (language: Language) => {
+    document.documentElement.lang = language;
+    const names = { en: 'English', cs: 'Čeština', sk: 'Slovenčina' };
+    const select = h('select', { id: 'language', onchange: () => show(select.value as Language) }, ...LANGUAGES.map((l) => h('option', { value: l, selected: l === language }, names[l])));
+    app.replaceChildren(h('p', {}, h('label', {}, `${TEXTS[language].ui.language} `, select)));
+    draw(app, TEXTS[language], language);
+  };
+  const preferred = navigator.languages.map((l) => l.slice(0, 2)).find((l): l is Language => (LANGUAGES as readonly string[]).includes(l));
+  show(preferred ?? 'en');
+}

@@ -1,0 +1,9 @@
+DOHODA O PROVEDENÍ PRÁCE
+
+Zaměstnavatel: ⟦COMPANY:c|Epsilon Zahrady spol. s r. o.⟧, IČO ⟦COMPANY_ID:i|99449293⟧, se sídlem ⟦COMPANY_ADDRESS:s|Polní 77, 503 41 Hradec Králové⟧
+Zaměstnanec: ⟦PERSON:f|František Čermák⟧, r. č. ⟦NATIONAL_ID:rc|590427/9678⟧, bytem ⟦ADDRESS:a|Na Výsluní 1180/3, 500 09 Hradec Králové⟧
+číslo pojištěnce: ⟦INSURANCE_ID:p|5904279678⟧, bankovní spojení: ⟦ACCOUNT:u|6217932332/0600⟧, mobil: ⟦PHONE:t|+420604000917⟧
+
+Práci s ⟦PERSON:f|Františkem Čermákem⟧ dohodla vedoucí provozu ⟦PERSON:b|Ivana Beranová⟧. Výkazy předává ⟦PERSON:f|Čermák⟧ paní ⟦PERSON:b|Beranové⟧ každý pátek.
+Odměna 180 Kč za hodinu bude vyplacena ⟦PERSON:f|Františku Čermákovi⟧ do 20. dne následujícího měsíce.
+Dotazy vyřizuje ⟦PERSON:b|I. Beranová⟧, ⟦EMAIL:e|beranova@example.cz⟧. Dokument eviduje ⟦PERSON:v|Vaněk⟧ pod číslem smlouvy ⟦CONTRACT:cc|DPP/2025/33⟧.

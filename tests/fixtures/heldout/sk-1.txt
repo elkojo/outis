@@ -1,0 +1,7 @@
+SPLNOMOCNENIE
+
+Ja, dolupodpísaná ⟦PERSON:m|Mária Hudáková⟧, rod. č. ⟦NATIONAL_ID:rc|885130/9335⟧, trvale bytom ⟦ADDRESS:a|Kvetná 19, 010 01 Žilina⟧, týmto splnomocňujem pána ⟦PERSON:l|Ladislava Vargu⟧, nar. ⟦BIRTHDATE:b|9. augusta 2001⟧, číslo OP ⟦DOCUMENT_ID:op|HK991325⟧,
+aby ma zastupoval pred Okresným úradom Žilina vo veci pozemku parc. č. ⟦PARCEL:p|771/12⟧, LV č. ⟦PARCEL:lv|2044⟧.
+
+⟦PERSON:l|Ladislav Varga⟧ plnomocenstvo prijíma. S ⟦PERSON:m|Máriou Hudákovou⟧ je možné hovoriť na čísle ⟦PHONE:t|0918 000 552⟧.
+Poplatok uhradí ⟦PERSON:l|Varga⟧ z účtu ⟦ACCOUNT:u|SK02 0200 0000 0081 6253 0123⟧.

@@ -1,0 +1,15 @@
+⟦COMPANY:gama|Gama Logistika, s. r. o.⟧
+⟦COMPANY_ADDRESS:s|Bratislavská 44, 917 01 Trnava⟧
+IČO: ⟦COMPANY_ID:i|99 127 121⟧, DIČ: ⟦TAX_ID:d|2099127121⟧, IČ DPH: ⟦TAX_ID:d2|SK2099127121⟧
+
+Vážená pani ⟦PERSON:balazova|Balážová⟧,
+
+potvrdzujeme prijatie vašej objednávky č. ⟦CONTRACT:o|OBJ20250991⟧. Tovar doručí náš vodič ⟦PERSON:toth|Marek Tóth⟧, tel. ⟦PHONE:t|+421 911 000 264⟧,
+vozidlom s EČV ⟦VEHICLE:ecv|TT 914 KL⟧. V prípade otázok kontaktujte ⟦PERSON:toth|Mareka Tótha⟧ alebo pani ⟦PERSON:simkova|Evu Šimkovú⟧ z oddelenia dopravy.
+
+Reklamáciu podľa zákona č. 40/1964 Zb. vybavuje ⟦PERSON:simkova|Eva Šimková⟧. Pani ⟦PERSON:balazova|Balážovej⟧ sme pridelili zákaznícke číslo ⟦CUSTOMER_ID:z|ZK-55310⟧.
+
+Suma 1 480,50 € je splatná 31. januára 2026 na účet ⟦ACCOUNT:u|SK9311000000002860223959⟧.
+
+S pozdravom
+Ing. ⟦PERSON:mraz|Ján Mráz⟧, konateľ

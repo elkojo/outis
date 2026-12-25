@@ -1,0 +1,254 @@
+import { CATEGORIES, defaultCategories, type Category } from '../core/categories';
+import { isDistinctive } from '../core/document';
+import { normalise } from '../core/normalise';
+import type { Entity, Occurrence } from '../core/types';
+import { luhn } from './checks';
+import { guessLanguage, type TextLanguage } from './language';
+import { merge, widen } from './merge';
+import type { DetectWithModel, ModelSpan } from './model';
+import { firstNameLike, formsToSearch, genderHint, linkPeople, surnameLike, trimName, type LinkedPerson } from './names/people';
+import { common } from './rules/common';
+import { companies } from './rules/companies';
+import { czsk } from './rules/czsk';
+import { GUESS, MODEL, SHAPE, type Candidate, type Rule } from './rules/rule';
+
+export interface Detection {
+  language: TextLanguage;
+  entities: Entity[];
+  /** Sorted, never overlapping, offsets in the original text. */
+  occurrences: Occurrence[];
+}
+
+export interface DetectOptions {
+  model: DetectWithModel;
+  categories?: ReadonlySet<Category>;
+  /** Words the user wants hidden everywhere. */
+  custom?: string[];
+}
+
+const RULES: Rule[] = [...common, ...czsk, companies];
+
+export async function detect(original: string, { model, categories = defaultCategories(), custom = [] }: DetectOptions): Promise<Detection> {
+  const { text, toOriginal } = normalise(original);
+  const language = guessLanguage(text);
+
+  const candidates = [
+    ...custom.flatMap((word) => search(text, word).map((r) => ({ ...r, category: 'CUSTOM' as const, trust: 9, uncertain: false }))),
+    ...RULES.flatMap((rule) => rule(text)),
+    ...(await model(text))
+      .flatMap((span) => splitPeople(text, span))
+      .map((span) => fromModel(text, span))
+      .filter((c) => !isLabel(text.slice(c.start, c.end), c.category)),
+    ...names(text, language),
+  ];
+  const found = widen(text, merge(text, candidates))
+    .map((c) => refine(text, c))
+    .filter((c) => categories.has(c.category));
+
+  const people = findPeople(text, language, found);
+  const others = groupOthers(text, found.filter((c) => c.category !== 'PERSON'), people.places);
+
+  const entities = [...people.linked.map((p) => p.entity), ...others.entities];
+  const places = [
+    ...people.linked.flatMap((p, entity) =>
+      p.mentions.map((m) => ({ ...people.places[m]!, entity, uncertain: people.places[m]!.uncertain || p.ambiguous || p.entity.valueUncertain })),
+    ),
+    ...others.places.map((p) => ({ ...p, entity: p.entity + people.linked.length })),
+  ];
+  const occurrences = places
+    .map(({ start, end, entity, uncertain }) => {
+      const [from, to] = toOriginal(start, end);
+      return { start: from, end: to, entity, uncertain };
+    })
+    .sort((a, b) => a.start - b.start);
+  return { language, entities, occurrences };
+}
+
+interface Place {
+  start: number;
+  end: number;
+  uncertain: boolean;
+}
+
+/** Remembers which characters are already hidden. */
+class Coverage {
+  private readonly hidden: Uint8Array;
+  constructor(length: number, places: { start: number; end: number }[]) {
+    this.hidden = new Uint8Array(length);
+    places.forEach((p) => this.add(p));
+  }
+  add({ start, end }: { start: number; end: number }) {
+    this.hidden.fill(1, start, end);
+  }
+  isFree(start: number, end: number) {
+    return !this.hidden.subarray(start, end).includes(1);
+  }
+}
+
+const OFFICE = /(?<!\p{L})(?:soud|súd|úřad|úrad|ministerstv|polici|polícia|správ[ay] (?:sociáln|daň)|court|ministry|police|council|tribunal|HMRC|IRS)/iu;
+
+function fromModel(text: string, { start, end, label }: ModelSpan): Candidate {
+  const value = text.slice(start, end);
+  const category = ((): Category => {
+    switch (label.replace(/_L2$/, '')) {
+      case 'PERSON': return 'PERSON';
+      case 'EMAIL': return 'EMAIL';
+      case 'PHONE': return 'PHONE';
+      case 'ADDRESS': return 'ADDRESS';
+      case 'FINANCIAL': return luhn(value) ? 'CARD' : 'ACCOUNT';
+      case 'ORG': return OFFICE.test(value) ? 'AUTHORITY' : 'COMPANY';
+      case 'USERNAME': return 'USERNAME';
+      case 'URL': return 'URL';
+      case 'DATE_OF_BIRTH': return 'BIRTHDATE';
+      case 'SECRET': return 'SECRET';
+      default: return 'CUSTOMER_ID';
+    }
+  })();
+  return { start, end, category, ...MODEL };
+}
+
+/** The model sometimes takes the label for the value: "LV", "OP", "IČO". */
+const isLabel = (value: string, category: Category) =>
+  category !== 'PERSON' && category !== 'COMPANY' && category !== 'SECRET' && !/\d/.test(value) && value.replace(/[^\p{L}]/gu, '').length <= 3;
+
+/** The model joins neighbours: a greeting and the first line, or two signatures. A name over two lines stays whole. */
+function splitPeople(text: string, span: ModelSpan): ModelSpan[] {
+  if (!span.label.startsWith('PERSON')) return [span];
+  const value = text.slice(span.start, span.end);
+  const words = (part: string) => part.match(/\p{L}{2,}/gu)?.length ?? 0;
+  for (const gap of value.matchAll(/\s*,\s+|\s*\n\s*/gu)) {
+    const [left, right] = [value.slice(0, gap.index), value.slice(gap.index + gap[0].length)];
+    const separate = /,\s*\n|\n\s*\n/u.test(gap[0]) || (words(left) >= 2 && words(right) >= 2);
+    if (!separate || !left || !right) continue;
+    return [{ ...span, end: span.start + left.length }, ...splitPeople(text, { ...span, start: span.end - right.length })];
+  }
+  return [span];
+}
+
+const SEAT = /(?:sídl\p{L}*|registered office|míst\p{L}* podnikání|miest\p{L}* podnikania|place of business)[^\n]{0,20}$/iu;
+const AFTER_COMPANY = /(?:r\. ?o\.|a\. ?s\.|Ltd\.?|Limited|LLC|Inc\.?|GmbH)[ ,]*\n$/u;
+
+/** Tells the seat of a company from the home of a person. */
+function refine(text: string, c: Candidate): Candidate {
+  if (c.category !== 'ADDRESS') return c;
+  const before = text.slice(Math.max(0, c.start - 60), c.start);
+  return SEAT.test(before) || AFTER_COMPANY.test(before) ? { ...c, category: 'COMPANY_ADDRESS' } : c;
+}
+
+const WORD = /(?<![\p{L}\d@._-])\p{Lu}[\p{L}'-]*\p{L}(?![\p{L}\d@])/gu;
+const startsSentence = (text: string, at: number) => /(?:^|[.!?:]["“”)]*\s+|\n\s*|^[-*•]\s*)$/u.test(text.slice(Math.max(0, at - 6), at)) || at === 0;
+
+/** Names our own lists can see without the model: "Jan Vrzal", "paní Vrzalová", "jednal Novák". */
+function names(text: string, language: TextLanguage): Candidate[] {
+  const found: Candidate[] = [];
+  const words = [...text.matchAll(WORD)].map((m) => ({ word: m[0], start: m.index, end: m.index + m[0].length }));
+  words.forEach(({ word, start, end }, i) => {
+    const next = words[i + 1];
+    const follows = next && /^\s$/u.test(text.slice(end, next.start));
+    const titled = genderHint(text.slice(Math.max(0, start - 30), start)) !== null;
+    if (firstNameLike(word, language)) {
+      if (follows && (firstNameLike(next.word, language) || surnameLike(next.word, language))) found.push({ start, end: next.end, category: 'PERSON', ...SHAPE });
+      else if (titled || !startsSentence(text, start)) found.push({ start, end: follows ? next.end : end, category: 'PERSON', ...GUESS, trust: 1 });
+    } else if (titled) found.push({ start, end, category: 'PERSON', ...SHAPE, trust: 1 });
+    else if (surnameLike(word, language) && (!startsSentence(text, start) || !/[ýáéí]$/u.test(word))) found.push({ start, end, category: 'PERSON', ...GUESS, trust: 1 });
+  });
+  return found;
+}
+
+function findPeople(text: string, language: TextLanguage, found: Candidate[]): { linked: LinkedPerson[]; places: Place[] } {
+  const places: Place[] = found
+    .filter((c) => c.category === 'PERSON')
+    .map(({ start, end, uncertain }) => {
+      const [from, to] = trimName(text.slice(start, end));
+      return { start: start + from, end: start + to, uncertain };
+    })
+    .filter(({ start, end }) => /\p{L}{2}/u.test(text.slice(start, end)));
+  const covered = new Coverage(text.length, [...found.filter((c) => c.category !== 'PERSON'), ...places]);
+  const extend = (place: Place) => {
+    const left = /(?<![\p{L}\d])(\p{Lu}[\p{L}'-]*\p{L}|\p{Lu}\.)\s$/u.exec(text.slice(Math.max(0, place.start - 30), place.start));
+    if (!left || !(left[1]!.endsWith('.') ? !/\s/.test(text.slice(place.start, place.end)) : firstNameLike(left[1]!, language))) return;
+    const start = place.start - left[0].length;
+    if (!covered.isFree(start, place.start)) return;
+    place.start = start;
+    covered.add(place);
+  };
+  places.forEach(extend);
+
+  const link = () =>
+    linkPeople(
+      places.map(({ start, end }) => ({ text: text.slice(start, end), hint: genderHint(text.slice(Math.max(0, start - 30), start)) })),
+      text,
+      language,
+    );
+
+  // Known people are searched in the whole text. The new places are linked like all others, so "Novák" stays ambiguous
+  // when there are two of them.
+  for (const { entity } of link()) {
+    const { full, surname } = formsToSearch(entity, language);
+    for (const form of [...full, ...surname]) {
+      for (const { start, end } of [...search(text, form), ...search(text, form.toUpperCase())]) {
+        if (!covered.isFree(start, end)) continue;
+        const place = { start, end, uncertain: false };
+        places.push(place);
+        covered.add(place);
+        extend(place);
+      }
+    }
+  }
+  return { linked: link(), places };
+}
+
+/** The same value written in another way gets the same tag. */
+function canonical(category: Category, value: string): string {
+  const flat = value.replace(/\s+/g, ' ').trim().toLowerCase();
+  switch (category) {
+    case 'PHONE': return flat.replace(/\D/g, '').slice(-9);
+    case 'COMPANY': return companyName(value).toLowerCase();
+    case 'ADDRESS': case 'COMPANY_ADDRESS': case 'AUTHORITY': case 'CUSTOM': case 'SECRET': return flat;
+    default: return flat.replace(/[\s-]/g, '');
+  }
+}
+const companyName = (value: string) =>
+  value.replace(/,?\s*(?:spol\. ?s ?r\. ?o\.|s\. ?r\. ?o\.|[akzo]\. ?[sz]\.|v\. ?o\. ?s\.|o\. ?p\. ?s\.|z\. ?ú\.|n\. ?o\.|Ltd\.?|Limited|LLC|Inc\.?|Corp\.?|PLC|LLP|GmbH|AG|SE)$/iu, '').trim();
+
+function groupOthers(text: string, found: Candidate[], people: Place[]) {
+  const entities: Entity[] = [];
+  const places: (Place & { entity: number })[] = [];
+  const byValue = new Map<string, number>();
+  for (const { start, end, category, uncertain } of found) {
+    const value = text.slice(start, end).replace(/[^\S\n]+/g, ' ');
+    const key = canonical(category, value);
+    // One real number, one tag, even if two rules disagree on what it is.
+    const id = key.replace(/\D/g, '').length >= 6 ? key : `${category} ${key}`;
+    let entity = byValue.get(id);
+    if (entity === undefined) {
+      entity = entities.push({ category, value, forms: [], valueUncertain: false }) - 1;
+      byValue.set(id, entity);
+    } else if (value !== entities[entity]!.value && !entities[entity]!.forms.includes(value)) entities[entity]!.forms.push(value);
+    places.push({ start, end, uncertain, entity });
+  }
+
+  const covered = new Coverage(text.length, [...people, ...places]);
+  entities.forEach((entity, index) => {
+    const wanted = new Set([entity.value, ...entity.forms, ...(entity.category === 'COMPANY' ? [companyName(entity.value)] : [])]);
+    for (const value of wanted) {
+      if (!isDistinctive(value)) continue;
+      for (const { start, end } of [...search(text, value), ...search(text, value.toUpperCase())]) {
+        if (!covered.isFree(start, end)) continue;
+        covered.add({ start, end });
+        const form = text.slice(start, end);
+        if (form !== entity.value && !entity.forms.includes(form)) entity.forms.push(form);
+        places.push({ start, end, uncertain: CATEGORIES[entity.category].group === 'references', entity: index });
+      }
+    }
+  });
+  return { entities, places };
+}
+
+/** Finds a value as a whole word. Long numbers are found in any spacing. */
+function search(text: string, value: string): { start: number; end: number }[] {
+  const quote = (s: string) => s.replace(/[\\^$.*+?()[\]{}|/]/g, '\\$&');
+  const number = value.replace(/\D/g, '').length >= 6 && !/\p{L}{3}/u.test(value);
+  const body = number ? [...value.replace(/[\s]/g, '')].map(quote).join('[ ]?') : value.trim().split(/\s+/).map(quote).join('\\s+');
+  return [...text.matchAll(new RegExp(`(?<![\\p{L}\\d])${body}(?![\\p{L}\\d])`, 'gu'))].map((m) => ({ start: m.index, end: m.index + m[0].length }));
+}

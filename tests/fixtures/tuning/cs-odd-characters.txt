@@ -1,0 +1,9 @@
+POTVRZENÍ
+
+Potvrzujeme, že ⟦PERSON:blaha|Ondřej Bláha⟧, r. č. ⟦NATIONAL_ID:rc|940211 / 9870⟧, pracuje u společnosti ⟦COMPANY:delta|Delta Servis s. r. o.⟧ od 1. 9. 2021.
+Účet pana ⟦PERSON:blaha|Bláhy⟧: ⟦ACCOUNT:u|653220–5436480490/0300⟧. Telefon: ⟦PHONE:t|+420 602 000 871⟧.
+Mzda je zasílána panu ⟦PERSON:blaha|Ondřeji
+Bláhovi⟧ vždy k 15. dni v měsíci.
+Osobní číslo zaměstnance: ⟦CUSTOMER_ID:oc|004471⟧. Kontakt: ⟦EMAIL:e|ondrej.blaha@example.cz⟧
+Potvrzení vystavila ⟦PERSON:rihova|Lucie Říhová⟧, mzdová účetní. S ⟦PERSON:rihova|Lucií Ří­hovou⟧ lze jednat denně.
+IČO ⟦COMPANY_ID:i|99262411⟧, spisová značka C ⟦CASE:c|99142/KSBR⟧

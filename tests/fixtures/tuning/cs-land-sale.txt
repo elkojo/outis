@@ -1,0 +1,31 @@
+KUPNÍ SMLOUVA č. ⟦CONTRACT:k|2025/048⟧
+uzavřená podle § 2079 a násl. zákona č. 89/2012 Sb., občanský zákoník
+
+Prodávající:
+⟦PERSON:dvorakova|Jiřina Dvořáková⟧, nar. ⟦BIRTHDATE:b1|5. 3. 1980⟧, r. č. ⟦NATIONAL_ID:rc1|805305/1236⟧
+bytem ⟦ADDRESS:a1|Lipová 482/7, 679 61 Horní Lhotka⟧
+tel.: ⟦PHONE:t1|+420 777 000 142⟧, e-mail: ⟦EMAIL:e1|jirina.dvorakova@example.cz⟧
+číslo účtu: ⟦ACCOUNT:u1|19-2000145399/0800⟧
+
+a
+
+Kupující:
+⟦COMPANY:alfa|Alfa Stavby s.r.o.⟧, IČO: ⟦COMPANY_ID:i1|99042380⟧, DIČ: ⟦TAX_ID:d1|CZ99042380⟧
+se sídlem ⟦COMPANY_ADDRESS:a2|Průmyslová 1200/15, 602 00 Brno⟧
+zastoupená jednatelem Ing. ⟦PERSON:stastny|Petrem Šťastným⟧
+datová schránka: ⟦DATABOX:ds|abc2def⟧
+
+I. Předmět smlouvy
+Prodávající je vlastníkem pozemku parc. č. ⟦PARCEL:p1|1234/5⟧ v k. ú. ⟦PARCEL:ku|Horní Lhotka⟧, zapsaného na LV č. ⟦PARCEL:lv|817⟧.
+Paní ⟦PERSON:dvorakova|Dvořáková⟧ prodává uvedený pozemek a kupující jej do svého vlastnictví přijímá.
+
+II. Kupní cena
+Kupní cena činí 1 250 000 Kč a bude uhrazena do 15. 1. 2026 na účet paní ⟦PERSON:dvorakova|Dvořákové⟧.
+S paní ⟦PERSON:dvorakova|Dvořákovou⟧ bylo dohodnuto, že náklady řízení nese kupující.
+
+III. Závěrečná ustanovení
+Za kupujícího jednal ⟦PERSON:stastny|Petr Šťastný⟧. Smlouva se řídí českým právem.
+Podpis pana ⟦PERSON:stastny|Šťastného⟧ bude úředně ověřen.
+
+V Brně dne 12. 12. 2025
+⟦PERSON:dvorakova|JIŘINA DVOŘÁKOVÁ⟧                ⟦PERSON:stastny|PETR ŠŤASTNÝ⟧

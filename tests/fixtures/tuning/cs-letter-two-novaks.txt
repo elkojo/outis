@@ -1,0 +1,17 @@
+Věc: Stížnost na postup zaměstnanců
+
+Vážený pane řediteli,
+
+dne 14. října 2025 jsem na vaší pobočce jednala s panem ⟦PERSON:jnovak|Janem Novákem⟧ a jeho bratrem ⟦PERSON:pnovak|Petrem Novákem⟧.
+Nejprve se mnou jednal ⟦PERSON:amb?|Novák⟧ a slíbil vyřízení do týdne. Druhý den mi volala vaše kolegyně ⟦PERSON:hajkova|Tereza Hájková⟧
+z čísla ⟦PHONE:t|601 000 733⟧ a tvrdila opak. ⟦PERSON:pnovak|Petr Novák⟧ mi poté poslal zprávu z adresy ⟦EMAIL:e|p.novak@example.com⟧.
+
+Moje zákaznické číslo je ⟦CUSTOMER_ID:z|48211903⟧, číslo pojistné smlouvy ⟦INSURANCE_ID:ps|7720 114 553⟧.
+S ⟦PERSON:hajkova|Terezou Hájkovou⟧ ani s ⟦PERSON:jnovak|Janem Novákem⟧ již jednat nechci.
+
+Přeplatek prosím zašlete na účet ⟦ACCOUNT:u|4298307811/0100⟧ nebo na IBAN ⟦ACCOUNT:ib|CZ86 0100 0000 0026 3288 8342⟧.
+
+S pozdravem
+⟦PERSON:kralova|Alena Králová⟧
+⟦ADDRESS:adr|Nádražní 15, 370 01 České Budějovice⟧
+číslo OP ⟦DOCUMENT_ID:op|998104552⟧

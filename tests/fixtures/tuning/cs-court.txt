@@ -1,0 +1,15 @@
+Okresní soud v Blansku
+sp. zn. ⟦CASE:sz|12 C 341/2024⟧
+
+ŽALOBA O ZAPLACENÍ 48 211 Kč
+
+Žalobce: ⟦COMPANY:beta|Beta Účetnictví, a.s.⟧, IČ ⟦COMPANY_ID:ic|992 83 182⟧, sídlem ⟦COMPANY_ADDRESS:s|Květná 8, 678 01 Blansko⟧
+Žalovaný: ⟦PERSON:svoboda|Karel Svoboda⟧, narozen ⟦BIRTHDATE:b|19. června 1975⟧, rodné číslo ⟦NATIONAL_ID:rc|7506199833⟧, trvale bytem ⟦ADDRESS:a|Zahradní 311, 679 04 Adamov⟧
+
+Žalobce uzavřel s ⟦PERSON:svoboda|Karlem Svobodou⟧ dne 3. 2. 2023 smlouvu o vedení účetnictví č. ⟦CONTRACT:c|UC-2023-117⟧.
+Žalobce panu ⟦PERSON:svoboda|Svobodovi⟧ opakovaně zaslal upomínku. Dluh ⟦PERSON:svoboda|Karla Svobody⟧ činí 48 211 Kč.
+Společnost ⟦COMPANY:beta|Beta Účetnictví⟧ proto navrhuje, aby soud uložil žalovanému povinnost zaplatit.
+
+Důkaz: výslech svědkyně ⟦PERSON:kucera|Marie Kučerové⟧, bytem u rodičů v ⟦ADDRESS:obec|Adamově⟧
+Svědkyně ⟦PERSON:kucera|Marie Kučerová⟧ potvrdí doručení zásilky.
+Variabilní symbol ⟦CONTRACT:vs|2023117⟧, účet ⟦ACCOUNT:u|177738-942588979/2010⟧

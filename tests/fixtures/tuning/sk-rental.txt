@@ -1,0 +1,19 @@
+ZMLUVA O NÁJME BYTU č. ⟦CONTRACT:c|NZ-17/2025⟧
+
+Prenajímateľ: ⟦PERSON:kovac|Peter Kováč⟧, narodený ⟦BIRTHDATE:b1|2. 12. 1983⟧, rodné číslo ⟦NATIONAL_ID:rc1|831202/9176⟧
+trvale bytom ⟦ADDRESS:a1|Hlavná 27, 040 01 Košice⟧
+IBAN: ⟦ACCOUNT:ib|SK98 0900 0000 0038 0308 9655⟧
+
+Nájomca: ⟦PERSON:horvathova|Zuzana Horváthová⟧, nar. ⟦BIRTHDATE:b2|23.11.1991⟧, r. č. ⟦NATIONAL_ID:rc2|916123/9802⟧
+bytom ⟦ADDRESS:a2|Školská 5/12, 080 01 Prešov⟧
+číslo občianskeho preukazu: ⟦DOCUMENT_ID:op|HX 914 227⟧
+telefón: ⟦PHONE:t1|0905 000 318⟧, e-mail: ⟦EMAIL:e|zuzana.horvathova@example.sk⟧
+
+1. Prenajímateľ prenecháva nájomcovi byt na adrese ⟦ADDRESS:a3|Mlynská 14, 040 01 Košice⟧.
+2. Nájomné je 650 € mesačne a platí sa na účet ⟦PERSON:kovac|Petra Kováča⟧ vždy do 15. dňa v mesiaci.
+3. Kľúče odovzdá pán ⟦PERSON:kovac|Kováč⟧ pani ⟦PERSON:horvathova|Horváthovej⟧ dňa 1. februára 2026.
+4. Zmluva s ⟦PERSON:horvathova|Zuzanou Horváthovou⟧ sa uzatvára na dobu určitú. S ⟦PERSON:kovac|Petrom Kováčom⟧ bol dohodnutý depozit 1 300 €.
+
+V Košiciach dňa 20. 12. 2025
+⟦PERSON:kovac|PETER KOVÁČ⟧
+⟦PERSON:horvathova|ZUZANA HORVÁTHOVÁ⟧

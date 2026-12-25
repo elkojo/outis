@@ -1,0 +1,18 @@
+Od: ⟦PERSON:marek|Tomáš Marek⟧ <⟦EMAIL:e1|tomas.marek@example.org⟧>
+Předmět: Přístup na server
+
+Ahoj ⟦PERSON:zdenek|Zdeňku⟧,
+
+server běží na ⟦NETWORK:ip|192.168.14.7⟧, síťová karta má adresu ⟦NETWORK:mac|00:1B:44:11:3A:B7⟧.
+Uživatelské jméno: ⟦USERNAME:un|tmarek82⟧
+Heslo: ⟦SECRET:pw|Zelen4Lipa!⟧
+
+API klíč je ⟦SECRET:key|sk-test-51Hx92bQe7LmN0pRsT⟧. Nikomu ho prosím neposílej.
+Profil nové kolegyně najdeš na ⟦URL:li|https://www.linkedin.com/in/katerina-vesela-0142⟧.
+
+⟦PERSON:vesela|Kateřina Veselá⟧ nastupuje v pondělí. ⟦PERSON:vesela|Kateřině Veselé⟧ prosím založ účet a s ⟦PERSON:vesela|Veselou⟧ projdi pravidla.
+Služební vůz má značku RZ ⟦VEHICLE:rz|7B4 9921⟧, VIN ⟦VEHICLE:vin|TMBJJ7NE4L0099142⟧.
+
+Díky
+⟦PERSON:marek|Tomáš⟧
+mobil ⟦PHONE:t|777000415⟧

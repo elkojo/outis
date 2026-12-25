@@ -1,8 +1,7 @@
-import { createModel, type DetectWithModel, type ModelProgress, type ModelSpan } from './model';
+import { createModel, type DetectWithModel, type ModelFiles, type ModelSpan } from './model';
 
-export type ToWorker = { type: 'load'; modelUrl: string } | { type: 'detect'; id: number; text: string };
+export type ToWorker = { type: 'load'; files: ModelFiles } | { type: 'detect'; id: number; text: string };
 export type FromWorker =
-  | { type: 'progress'; progress: ModelProgress }
   | { type: 'ready' }
   | { type: 'result'; id: number; spans: ModelSpan[] }
   | { type: 'failed'; id: number | null; message: string };
@@ -14,7 +13,7 @@ self.addEventListener('message', async ({ data }: MessageEvent<ToWorker>) => {
   const id = data.type === 'detect' ? data.id : null;
   try {
     if (data.type === 'load') {
-      model = await createModel({ modelUrl: data.modelUrl, onProgress: (progress) => send({ type: 'progress', progress }) });
+      model = await createModel(data.files);
       send({ type: 'ready' });
     } else {
       if (!model) throw new Error('model not loaded');

@@ -1,0 +1,9 @@
+Dobrý den,
+
+píšu ohledně pojistné události č. ⟦INSURANCE_ID:pu|4410 882 107⟧. Moje manželka ⟦PERSON:m|Martina Pokorná⟧ (nar. ⟦BIRTHDATE:b|14.7.1967⟧) měla 2. listopadu 2025 nehodu s vozem ⟦VEHICLE:v|3H7 1184⟧.
+Druhým řidičem byl ⟦PERSON:d|David Urban⟧, řidičský průkaz ⟦DOCUMENT_ID:rp|EL 990417⟧, bydliště ⟦ADDRESS:a|U Potoka 9, 547 01 Náchod⟧.
+Policie vede věc pod č. j. ⟦CASE:cj|KRPH-99120-7/ČJ-2025⟧. Od pana ⟦PERSON:d|Urbana⟧ zatím nemáme vyjádření, s ⟦PERSON:m|Martinou⟧ můžete mluvit na čísle ⟦PHONE:t|731 000 226⟧.
+Plnění pošlete na ⟦ACCOUNT:u|520162476/0800⟧.
+
+Děkuji, ⟦PERSON:j|Jaroslav Pokorný⟧
+datová schránka ⟦DATABOX:x|k7r2m9q⟧

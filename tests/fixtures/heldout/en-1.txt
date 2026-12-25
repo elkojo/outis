@@ -1,0 +1,8 @@
+TENANCY AGREEMENT
+
+Landlord: ⟦PERSON:p|Philip Ashdown⟧, ⟦ADDRESS:a|31 Harbour Street, Whitby YO21 1DN⟧, email ⟦EMAIL:e|p.ashdown@example.com⟧
+Tenant: ⟦PERSON:n|Nadia Rahman⟧, date of birth ⟦BIRTHDATE:b|04/09/1992⟧, passport number ⟦DOCUMENT_ID:pp|990318226⟧
+
+Rent of £950 is due on the first day of each month and payable to ⟦PERSON:p|Ashdown⟧ (sort code and account ⟦ACCOUNT:s|60-16-13 31926819⟧).
+Ms ⟦PERSON:n|Rahman⟧ may contact the agent, ⟦COMPANY:c|Northgate Lettings Limited⟧, on ⟦PHONE:t|01632 960 418⟧. ⟦PERSON:n|Rahman⟧'s guarantor is ⟦PERSON:s|Samuel Osei⟧.
+Reference: contract number ⟦CONTRACT:c2|TA/2025/772⟧.

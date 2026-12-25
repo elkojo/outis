@@ -1,0 +1,12 @@
+SERVICE AGREEMENT No. ⟦CONTRACT:c|SA-2025-0193⟧
+
+This Agreement is made on 3 March 2025 between ⟦COMPANY:hart|Hartwell Design Ltd⟧ (company number ⟦COMPANY_ID:cn|09914427⟧), with its registered office at ⟦COMPANY_ADDRESS:s|14 Mill Lane, Leeds LS1 4AB⟧, and ⟦PERSON:whit|Margaret Whitfield⟧, born ⟦BIRTHDATE:b|12 May 1984⟧, of ⟦ADDRESS:a|7 Orchard Road, York YO10 3DD⟧.
+
+1. Ms ⟦PERSON:whit|Whitfield⟧ will provide design services every Monday and Thursday.
+2. The Company shall pay £4,500 per month to ⟦PERSON:whit|Whitfield⟧'s account, IBAN ⟦ACCOUNT:ib|GB29 NWBK 6016 1331 9268 19⟧.
+3. Notices shall be sent to ⟦EMAIL:e|m.whitfield@example.co.uk⟧ or by phone to ⟦PHONE:t|020 7946 0958⟧.
+4. National Insurance number: ⟦INSURANCE_ID:ni|QQ 12 34 56 C⟧. Passport No. ⟦DOCUMENT_ID:pp|991204775⟧.
+5. This Agreement is governed by the laws of England and Wales.
+
+Signed for ⟦COMPANY:hart|Hartwell Design Ltd⟧ by ⟦PERSON:okafor|Daniel Okafor⟧, Director
+⟦PERSON:whit|MARGARET WHITFIELD⟧

@@ -9,6 +9,8 @@ export interface NetworkLog {
   requests: Request[];
   /** Requests that break the promise: another address, a body, a query, or anything but GET. */
   strays(): string[];
+  /** How many requests for a file really reached the server, so not those answered by the browser cache. */
+  arrived(file: string): number;
 }
 
 export const test = base.extend<{ network: NetworkLog }, { server: Server }>({
@@ -26,6 +28,7 @@ export const test = base.extend<{ network: NetworkLog }, { server: Server }>({
     context.on('request', (request) => requests.push(request));
     await use({
       requests,
+      arrived: (file) => server.requests.slice(before).filter((r) => r.url?.endsWith(file)).length,
       strays: () => [
         ...requests
           .filter((r) => !r.url().startsWith('blob:'))

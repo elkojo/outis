@@ -1,0 +1,117 @@
+import { isCategory } from './categories';
+import { formatTag } from './tags';
+import type { KeyEntry } from './types';
+
+export type Segment =
+  | { kind: 'text'; text: string }
+  /** A number that is not in the key. Left as it is. */
+  | { kind: 'unknown'; text: string }
+  | {
+      kind: 'value';
+      text: string;
+      entry: KeyEntry;
+      /** What the answer contained. */
+      found: string;
+      /** The AI changed the tag, for example translated its label. */
+      altered: boolean;
+      /** An ending was attached to the tag. The user should check the word form. */
+      check: boolean;
+    };
+
+export interface Restored {
+  text: string;
+  segments: Segment[];
+  /** In the key, but not in the answer. */
+  missing: KeyEntry[];
+  /** The answer has tags, but none is in the key. */
+  wrongKey: boolean;
+}
+
+/** What the page remembers while it is open. Brings back the exact word form of each place, which the key cannot do. */
+export interface Session {
+  original: string;
+  anonymized: string;
+  tags: { start: number; end: number; form: string }[];
+}
+
+const LABEL = String.raw`\p{L}+(?:\\?_\p{L}+)*`;
+const TAG = new RegExp(
+  // In brackets: any label, or none, and any separator. [PERSON_4829], \[PERSON\_4829\], [osoba 4829], [4829]
+  String.raw`\\?\[\s*(?:(?<labelA>\p{L}[\p{L}\s_\\-]*?)(?<separator>[\s_\\:#-]*))?(?<numberA>\d{4,6})\s*\\?\](?<endingA>-?\p{Ll}+)?` +
+    // Without brackets, or with one of them lost: label, underscore, number.
+    String.raw`|(?:\\?\[\s*)?(?<![\p{L}\p{N}_])(?<labelB>${LABEL})\\?_(?<numberB>\d{4,6})(?!\d)(?:\s*\\?\])?(?<endingB>-?\p{Ll}+)?`,
+  'gu',
+);
+
+/** Czech and Slovak endings an AI may attach to a tag. Anything else after a tag stays in the text. */
+const ENDINGS = new Set(
+  ('a e ě i o u y á é í ú ů ou ovi ové em om ém ým ím ův ova ovo ovy ově ovu ovým ových ovou ovej ého ému ího ímu ho mu ej ú ' +
+    'ie ii ií iu iou ia ka ce ku kou ky ám ách ami ům ech ích ích mi').split(' '),
+);
+
+const CONTEXT = 12;
+const around = (text: string, start: number, end: number) =>
+  JSON.stringify([text.slice(Math.max(0, start - CONTEXT), start), text.slice(start, end + CONTEXT)]);
+
+/** Places whose surroundings the AI left alone keep the form they had in the document. */
+function rememberForms(session: Session | undefined): Map<string, string | null> {
+  const forms = new Map<string, string | null>();
+  for (const { start, end, form } of session?.tags ?? []) {
+    const key = around(session!.anonymized, start, end);
+    forms.set(key, forms.has(key) && forms.get(key) !== form ? null : form);
+  }
+  return forms;
+}
+
+export function restore(answer: string, entries: KeyEntry[], session?: Session): Restored {
+  const byNumber = new Map(entries.map((e) => [e.number, e]));
+  const remembered = rememberForms(session);
+  const segments: Segment[] = [];
+  const present = new Set<number>();
+  let done = 0;
+  const text = (upTo: number) => {
+    if (upTo > done) segments.push({ kind: 'text', text: answer.slice(done, upTo) });
+    done = upTo;
+  };
+
+  for (const match of answer.matchAll(TAG)) {
+    const { labelA, labelB, separator = '_', numberA, numberB, endingA, endingB } = match.groups!;
+    const label = (labelA ?? labelB ?? '').replaceAll('\\', '');
+    const number = Number(numberA ?? numberB);
+    const ending = endingA ?? endingB ?? '';
+    const tagEnd = match.index + match[0].length - ending.length;
+    const entry = byNumber.get(number);
+
+    if (!entry) {
+      const ours = isCategory(label.toUpperCase()) && (numberA !== undefined || label === label.toUpperCase());
+      const looksOurs = numberA !== undefined && separator.includes('_') && label !== '' && label === label.toUpperCase();
+      if (!ours && !looksOurs) continue;
+      text(match.index);
+      segments.push({ kind: 'unknown', text: answer.slice(match.index, tagEnd) });
+      done = tagEnd;
+      continue;
+    }
+
+    text(match.index);
+    present.add(number);
+    const found = answer.slice(match.index, tagEnd);
+    const removable = ENDINGS.has(ending.replace('-', ''));
+    segments.push({
+      kind: 'value',
+      text: remembered.get(around(answer, match.index, tagEnd)) ?? entry.value,
+      entry,
+      found: found + (removable ? ending : ''),
+      altered: found.replaceAll('\\', '') !== formatTag(entry.category, number),
+      check: ending !== '',
+    });
+    done = removable ? tagEnd + ending.length : tagEnd;
+  }
+  text(answer.length);
+
+  return {
+    text: session && answer === session.anonymized ? session.original : segments.map((s) => s.text).join(''),
+    segments,
+    missing: entries.filter((e) => !present.has(e.number)),
+    wrongKey: present.size === 0 && segments.some((s) => s.kind === 'unknown'),
+  };
+}
