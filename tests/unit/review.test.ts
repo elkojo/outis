@@ -41,6 +41,26 @@ describe('decisions of the user', () => {
     expect(review.hideWord('nic takového', 'CUSTOM')).toBe(0);
   });
 
+  test('the label the user picks wins for every copy', async () => {
+    const text = 'Přístroj Jan Novák stojí v hale. Obsluha přístroj Jan Novák vypne.';
+    const review = await open(text);
+    review.split(review.places[0]!.id);
+    review.hide(text.indexOf('Jan'), text.indexOf('Jan') + 9, 'CUSTOM');
+    const { session, entries } = review.outcome();
+    expect(shape(session.anonymized)).toBe('Přístroj [CUSTOM] stojí v hale. Obsluha přístroj [CUSTOM] vypne.');
+    expect(entries).toHaveLength(1);
+  });
+
+  test('a place the user keeps is remembered, a new label changes the tag', async () => {
+    const review = await open('Volal Zbořil. Smlouvu má Jan Novák.');
+    const [suggestion] = suggest(review);
+    review.leaveVisible(suggestion!.places, suggestion!.category);
+    expect(suggest(review)).toEqual([]);
+    expect(review.outcome().session.anonymized).toContain('Zbořil');
+    review.recategorize(review.places.at(-1)!.entity, 'COMPANY');
+    expect(shape(review.outcome().session.anonymized)).toBe('Volal Zbořil. Smlouvu má [COMPANY].');
+  });
+
   test('a selection that touches a tag swallows it whole', async () => {
     const review = await open('Smlouva IČO 99042380 platí.');
     review.hide(8, 14, 'CUSTOM');
@@ -70,6 +90,7 @@ describe('suggested human check', () => {
   test.each([
     ['Smlouvu četl i Zbořil.', 'capital: Zbořil'],
     ['Bydlí bytem u rodičů v Adamově, okres Blansko.', 'keyword: u rodičů v Adamově'],
+    ['Bydlí bytem u rodičů v Adamově. Smlouvu podepsali jinde.', 'keyword: u rodičů v Adamově'],
     ['Kód zásilky je abc2def.', 'code: abc2def'],
     ['Přiložený list 2025/048 platí.', 'number: 2025/048'],
     ['Podepsáno za firmu, p. N.', 'initials: p. N.'],

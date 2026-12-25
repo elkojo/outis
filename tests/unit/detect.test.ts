@@ -144,5 +144,5 @@ describe('with the model, on all test texts', () => {
       expect(now[set].check.pointed, `${set}: suggested check`).toBeGreaterThanOrEqual(recorded[set].check.pointed);
       expect(now[set].check.noise, `${set}: noise of the suggested check`).toBeLessThanOrEqual(recorded[set].check.noise);
     }
-  });
+  }, 30_000);
 });

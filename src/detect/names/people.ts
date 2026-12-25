@@ -1,5 +1,5 @@
 import type { Entity } from '../../core/types';
-import type { TextLanguage } from '../language';
+import { declines, type TextLanguage } from '../language';
 import { baseForms, decline, type Case, type Gender } from './decline';
 import { ENGLISH, FEMALE, MALE, MALE_SHORT, SURNAMES } from './lists';
 
@@ -62,11 +62,11 @@ const isInitial = (token: string) => /^\p{Lu}\.$/u.test(token);
 
 /** Forms of one word that belong to the same name. Without declension only the name itself. */
 const wordForms = (name: string, part: 'first' | 'last', gender: Gender, language: TextLanguage) =>
-  language === 'other' ? [name] : [...new Set(decline(name, part, gender).flat())];
+  !declines(language) ? [name] : [...new Set(decline(name, part, gender).flat())];
 
 const isFirstName = (word: string, language: TextLanguage) =>
   MALE.has(word) || FEMALE.has(word) || ENGLISH.has(word) || MALE_SHORT.has(word) ||
-  (language !== 'other' && (baseForms(word, 'first', 'm').some((b) => MALE.has(b.base)) || baseForms(word, 'first', 'f').some((b) => FEMALE.has(b.base))));
+  (declines(language) && (baseForms(word, 'first', 'm').some((b) => MALE.has(b.base)) || baseForms(word, 'first', 'f').some((b) => FEMALE.has(b.base))));
 
 export function firstNameLike(word: string, language: TextLanguage): boolean {
   return isFirstName(capitals(word) ? titleCase(word) : word, language);
@@ -74,7 +74,7 @@ export function firstNameLike(word: string, language: TextLanguage): boolean {
 
 /** A surname that can be recognised without any context. */
 export function surnameLike(word: string, language: TextLanguage): boolean {
-  if (language === 'other') return false;
+  if (!declines(language)) return false;
   const name = capitals(word) ? titleCase(word) : word;
   if (/^\p{Lu}\p{Ll}+(?:ová|ové|ovou|ovej|ovú)$/u.test(name) && name.length > 5) return true;
   return baseForms(name, 'last', 'm').some((b) => SURNAMES.has(b.base));
@@ -91,7 +91,7 @@ export function linkPeople(mentions: Mention[], text: string, language: TextLang
     (/[eěiou]$/u.test(base) ? 1.5 : /a$/u.test(base) && !SURNAMES.has(base) ? 1 : 0);
 
   function readFull(first: string, last: string, hint: Gender | null): Reading[] {
-    if (language === 'other') {
+    if (!declines(language)) {
       return (hint ? [hint] : (['m', 'f'] as const)).map((gender) => ({ first, last, gender, score: 0 }));
     }
     const readings: Reading[] = [];
@@ -145,7 +145,7 @@ export function linkPeople(mentions: Mention[], text: string, language: TextLang
   const known = [...people];
   const fitsPerson = (person: Person, word: string, part: 'first' | 'last', hint: Gender | null, initial: string | null) =>
     person.readings.some(
-      (r) => (!hint || language === 'other' || r.gender === hint) && r[part] && (!initial || r.first?.startsWith(initial)) &&
+      (r) => (!hint || !declines(language) || r.gender === hint) && r[part] && (!initial || r.first?.startsWith(initial)) &&
         wordForms(r[part], part, r.gender, language).includes(word),
     );
   const rest: { index: number; word: string; initial: string | null; ambiguous: boolean }[] = [];
@@ -163,7 +163,7 @@ export function linkPeople(mentions: Mention[], text: string, language: TextLang
   // 3. What is left: lone names nobody introduced in full. Same word, same tag.
   const lone: (Person & { initial: string | null })[] = [];
   const readSingle = (word: string, hint: Gender | null): Reading[] => {
-    if (language === 'other') return [{ first: null, last: word, gender: hint ?? 'm', score: 0 }];
+    if (!declines(language)) return [{ first: null, last: word, gender: hint ?? 'm', score: 0 }];
     const readings: Reading[] = [];
     for (const gender of ['m', 'f'] as const) {
       if (hint && hint !== gender) continue;
@@ -214,10 +214,10 @@ export function formsToSearch(entity: Entity, language: TextLanguage): { full: s
   const first = parts[0]!;
   const full = new Set(known.filter((f) => f.includes(' ')));
   const surname = new Set([last]);
-  const genders: Gender[] = MALE.has(first) ? ['m'] : FEMALE.has(first) || /ová$/u.test(last) ? ['f'] : language === 'other' ? ['m'] : ['m', 'f'];
+  const genders: Gender[] = MALE.has(first) ? ['m'] : FEMALE.has(first) || /ová$/u.test(last) ? ['f'] : !declines(language) ? ['m'] : ['m', 'f'];
   for (const gender of genders) {
     wordForms(last, 'last', gender, language).forEach((f) => surname.add(f));
-    if (language !== 'other' && !isInitial(first)) {
+    if (declines(language) && !isInitial(first)) {
       const [firsts, lasts] = [decline(first, 'first', gender), decline(last, 'last', gender)];
       firsts.forEach((fs, c) => fs.forEach((f) => lasts[c]!.forEach((l) => full.add([f, ...parts.slice(1, -1), l].join(' ')))));
     }

@@ -15,12 +15,13 @@ test('anonymize, download, restore: nothing leaves the browser', async ({ page, 
   await page.locator('#input').fill(fixture.text);
   await page.locator('#run').click();
   await expect(page.locator('#counts')).toBeVisible();
+  await page.locator('#confirm').check();
 
   const save = async (button: string) => {
     const [file] = await Promise.all([page.waitForEvent('download'), page.locator(button).click()]);
     return { name: file.suggestedFilename(), path: await file.path(), text: readFileSync(await file.path(), 'utf8') };
   };
-  const document = await save('#download-text');
+  const document = await save('#download-document');
   const key = await save('#download-key');
   expect(document.name).toBe('outis-document.txt');
   expect(key.name).toMatch(/^OUTIS-KEY-DO-NOT-SHARE_[\d-]+\.md$/);
@@ -44,11 +45,12 @@ test('a long text shows progress, uses more workers, loads the model once, and c
   await page.locator('#input').fill(fixture.text.repeat(16));
   await page.locator('#run').click();
   // The first part of the text can take a while on a busy computer.
-  await expect(page.getByRole('status')).toHaveText(/[1-9]\d* %/, { timeout: 20_000 });
+  await expect(page.getByRole('status')).toHaveText(/^Hledám.* [1-9]\d* %$/, { timeout: 20_000 });
   expect(page.workers().length).toBeGreaterThan(1);
   await page.locator('#cancel').click();
-  await expect(page.getByRole('status')).toHaveText('Zrušeno.');
-  await expect(page.locator('#output')).toBeEmpty();
+  await expect(page.getByRole('status')).toHaveText('Zrušeno. Váš text tu zůstal.', { timeout: 500 });
+  await expect(page.locator('#document')).toHaveCount(0);
+  await expect(page.locator('#run')).toBeEnabled();
   expect(network.arrived('model_q4e.onnx')).toBe(1);
   expect(network.strays()).toEqual([]);
 });

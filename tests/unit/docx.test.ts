@@ -97,7 +97,7 @@ describe('the last check catches a value that comes back', () => {
 test('an embedded sheet needs an extra decision', async () => {
   const doc = await openDocx(asFile(await buildDocx({ embedded: true })));
   const outcome = result.review.outcome();
-  expect(doc.unreadable).toEqual([{ part: 'word/embeddings/sheet1.xlsx', label: 'embedded Excel sheet' }]);
+  expect(doc.unreadable).toEqual([{ part: 'word/embeddings/sheet1.xlsx', kind: 'embedded-object' }]);
   await expect(doc.write(outcome)).rejects.toThrow();
   await expect(doc.write(outcome, { includeUnreadable: true })).resolves.toMatchObject({ name: 'outis-document.docx' });
 });

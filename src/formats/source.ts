@@ -15,7 +15,7 @@ export interface Block {
 /** A place in the file the engine cannot look into, for example an embedded sheet. */
 export interface Unreadable {
   part: string;
-  label: string;
+  kind: 'embedded-object' | 'macros' | 'html-chunk' | 'printer-settings' | 'external-data' | 'unknown';
 }
 
 export interface ExportedFile {

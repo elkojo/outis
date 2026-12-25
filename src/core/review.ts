@@ -102,7 +102,10 @@ export class Review {
 
   /** Hides or shows one place, all places of a value, or a category. */
   setPlace(id: number, hidden: boolean): void {
-    this.update((p) => p.id === id, { hidden, uncertain: false });
+    this.setPlaces([id], hidden);
+  }
+  setPlaces(ids: readonly number[], hidden: boolean): void {
+    this.update((p) => ids.includes(p.id), { hidden, uncertain: false });
   }
   setSubject(id: number, hidden: boolean): void {
     this.update((p) => p.entity === id, { hidden, uncertain: false });
@@ -124,6 +127,16 @@ export class Review {
     return word.trim() ? this.hideAll(word.trim(), category) : 0;
   }
 
+  /** Remembers places the user looked at and wants to keep, so that nothing asks about them again. */
+  leaveVisible(places: { start: number; end: number }[], category: Category): void {
+    const [first] = places;
+    if (!first) return;
+    const value = this.flat(first);
+    const subject = this.sameSubject(value, value, category) ?? { id: this.nextId++, number: this.nextNumber(), category, value };
+    const added = places.map(({ start, end }) => ({ id: this.nextId++, start, end, entity: subject.id, hidden: false, uncertain: false }));
+    this.change([...this.places, ...added], new Map(this.state.subjects).set(subject.id, subject));
+  }
+
   private hideAll(value: string, category: Category, selection?: { start: number; end: number }): number {
     const found = this.findEverywhere(this.text, value, category);
     const overlaps = (a: { start: number; end: number }, b: { start: number; end: number }) => a.start < b.end && a.end > b.start;
@@ -138,6 +151,12 @@ export class Review {
     }
     let kept = this.places.filter((p) => !touched.includes(p));
     const subject = this.sameSubject(found.value, value, category) ?? { id: this.nextId++, number: this.nextNumber(), category, value: found.value };
+    // The same words under another label, all of them found again now: they join, so that one thing has one tag.
+    const same = (p: Place) => wanted.some((w) => w.start === p.start && w.end === p.end);
+    const joining = new Set(kept.filter((p) => p.entity !== subject.id && same(p)).map((p) => p.entity));
+    for (const p of kept) if (!same(p)) joining.delete(p.entity);
+    kept = kept.map((p) => (p.hidden && joining.has(p.entity) ? { ...p, entity: subject.id, uncertain: false } : p));
+
     const added: Place[] = [];
     for (const { start, end } of wanted) {
       const there = kept.filter((p) => overlaps(p, { start, end }));
@@ -145,7 +164,7 @@ export class Review {
       kept = kept.filter((p) => !there.includes(p));
       added.push({ id: this.nextId++, start, end, entity: subject.id, hidden: true, uncertain: false });
     }
-    if (added.length) this.change([...kept, ...added], new Map(this.state.subjects).set(subject.id, subject));
+    if (added.length || joining.size) this.change([...kept, ...added], new Map(this.state.subjects).set(subject.id, subject));
     return added.length;
   }
 
@@ -165,6 +184,10 @@ export class Review {
     const subject = { id: this.nextId++, number: this.nextNumber(), category, value: this.findEverywhere(this.text, this.flat(place), category).value };
     const places = this.places.map((p) => (p.id === placeId ? { ...p, entity: subject.id, hidden: true, uncertain: false } : p));
     this.change(places, new Map(this.state.subjects).set(subject.id, subject));
+  }
+  /** Changes the word in the tag. An AI reads it, so a town should not be called a person. */
+  recategorize(id: number, category: Category): void {
+    this.change(this.places, new Map(this.state.subjects).set(id, { ...this.subject(id), category }));
   }
   /** Corrects the base form written to the key. */
   rename(id: number, value: string): void {

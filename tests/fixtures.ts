@@ -24,7 +24,14 @@ export function loadFixtures(set: 'tuning' | 'heldout'): Fixture[] {
 }
 
 /** The real model, read from disk instead of the site. */
-export function loadModelFromDisk(): Promise<DetectWithModel> {
+/** The model gives the same answer for the same text, so each text is read only once. */
+export async function loadModelFromDisk(): Promise<DetectWithModel> {
+  const seen = new Map<string, ReturnType<DetectWithModel>>();
+  const model = await readModel();
+  return (text) => seen.get(text) ?? seen.set(text, model(text)).get(text)!;
+}
+
+function readModel(): Promise<DetectWithModel> {
   const read = (name: string) => new Uint8Array(readFileSync(join(import.meta.dirname, '../public/assets/model', name))).buffer;
   return createModel(Object.fromEntries(MODEL_FILES.map((name) => [name, read(name)])) as ModelFiles);
 }

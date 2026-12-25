@@ -96,7 +96,7 @@ export async function openDocx(file: File): Promise<SourceDocument> {
   return {
     kind: 'docx',
     ...describe(first),
-    unreadable: first.unredactable.map(({ part, label }) => ({ part, label })),
+    unreadable: first.unredactable.map(({ part, kind }) => ({ part, kind: kind === 'scanned-page' || kind === 'undecodable-text' ? 'unknown' : kind })),
     pictures: Object.keys(first.zip.files).filter((f) => /^word\/media\/.+\.(png|jpe?g|gif|bmp|tiff?|webp|emf|wmf|svg)$/i.test(f)).length,
     write: async (outcome, options) => ({ name: 'outis-document.docx', type: DOCX, data: await write(outcome, options) }),
     // Markdown never contains the embedded parts, so they do not stand in its way.

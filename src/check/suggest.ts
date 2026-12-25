@@ -75,7 +75,8 @@ export function suggest(review: Review): Suggestion[] {
     const value = /^(?:[ .:]*(?:č\. ?|number |no\.? |je |is )?)([^\n;,]*(?:\p{Lu}|\d)[^\n;,]*|(?<=:\s*)[^\n;,]+)/u.exec(line);
     if (!value || /^\P{L}*$/u.test(value[1]!.replace(/\d{2,}/g, 'x'))) continue;
     const start = from + value[0].length - value[1]!.length;
-    const word = value[1]!.trimEnd();
+    // Not into the next sentence. A short word before the stop is an abbreviation, as in "nám. Míru".
+    const word = value[1]!.replace(/(\p{L}{4,})\. \p{Lu}.*$/u, '$1').trimEnd();
     if (/^\p{Ll}/u.test(word) && !/\d|\p{Lu}/u.test(word)) continue;
     add(start, start + word.length, 'keyword', /^\D*$/.test(word) ? 'PERSON' : 'CUSTOM');
   }
@@ -84,7 +85,8 @@ export function suggest(review: Review): Suggestion[] {
   const small = new Set([...text.matchAll(/(?<![\p{L}\d.@/_-])\p{Ll}{4,}(?![\p{L}\d@/_]|[.-]\p{L})/gu)].map((m) => m[0].slice(0, Math.max(4, m[0].length - 3))));
   const ordinary = (word: string) => (isCommonCapital(word) && !surnameLike(word, language)) || (word.length >= 4 && small.has(word.toLowerCase().slice(0, Math.max(4, word.length - 3))));
   for (const m of text.matchAll(/(?<![\p{L}\d@._-])\p{Lu}[\p{L}'-]*\p{L}(?: \p{Lu}[\p{L}'-]*\p{L})*(?![\p{L}\d@])/gu)) {
-    const lineStart = text.lastIndexOf('\n', m.index) + 1;
+    const lineBreak = text.lastIndexOf('\n', m.index) + 1;
+    const lineStart = lineBreak + /^\s*/.exec(text.slice(lineBreak, m.index))![0].length;
     const lineEnd = text.indexOf('\n', m.index) < 0 ? text.length : text.indexOf('\n', m.index);
     const line = text.slice(lineStart, lineEnd);
     const heading = line === line.toUpperCase();
