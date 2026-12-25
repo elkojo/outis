@@ -124,6 +124,17 @@ test('suggestions can be hidden or left, and a typed word is hidden', async ({ p
   await expect(page.locator('#word')).toHaveValue('');
 });
 
+test('a hidden "ID" does not block the download because of tags such as [CUSTOMER_ID_4821]', async ({ page }) => {
+  await openText(page, 'ID zákazníka: 48211. Zákaznické číslo: 99812. IČO: 99042380. Volal pan ID.');
+  await page.locator('#word').fill('ID');
+  await page.locator('#hide-word').click();
+  await expect(page.locator('#document .tag').filter({ hasText: 'ID' })).toHaveCount(2);
+  await page.locator('#confirm').check();
+  const markdown = (await save(page, '#download-markdown')).data.toString();
+  expect(markdown).toMatch(/_ID_\d+\]/);
+  expect(markdown.replace(/\[[A-Z_]+_\d+\]/g, '')).not.toContain('ID');
+});
+
 test('uncertain places are decided one after another', async ({ page }) => {
   await openText(page, loadFixtures('tuning').find((f) => f.name === 'cs-letter-two-novaks')!.text);
   await expect(page.locator('#uncertain-count')).toContainText('1 z');

@@ -76,7 +76,11 @@ export function excuseVisible(visible: string[]): (leaks: Leak[]) => Leak[] {
  * Apart from `isDistinctive` it shares no code with the detection on purpose.
  */
 export function findLeaks(output: string, entries: KeyEntry[]): Leak[] {
-  const { text, toOriginal } = normalise(output);
+  const { text: written, toOriginal } = normalise(output);
+  // Our own tags are no leak: a hidden "ID" is not the ID in [CUSTOMER_ID_4821]. Only exact tags of this key are left out,
+  // and what stands in for them is no space, so that nothing on both sides of a tag looks like one value.
+  const tags = new Set(entries.map((e) => formatTag(e.category, e.number)));
+  const text = written.replace(/\[[A-Z_]+_\d+\]/g, (tag) => (tags.has(tag) ? '\uFFFC'.repeat(tag.length) : tag));
   const leaks: Leak[] = [];
   entries.forEach(({ value, forms }, entry) => {
     const variants = new Set([value, ...forms].flatMap((f) => [f, f.toUpperCase()]));

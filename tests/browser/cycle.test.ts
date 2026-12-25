@@ -25,7 +25,9 @@ test('anonymize, download, restore: nothing leaves the browser', async ({ page, 
   const key = await save('#download-key');
   expect(document.name).toBe('outis-document.txt');
   expect(key.name).toMatch(/^OUTIS-KEY-DO-NOT-SHARE_[\d-]+\.md$/);
-  for (const { start, end } of fixture.expected) expect(document.text).not.toContain(fixture.text.slice(start, end));
+  // Without the tags, whose random numbers can contain a short value such as 817.
+  const visible = document.text.replace(/\[[A-Z_]+_\d+\]/g, '[]');
+  for (const { start, end } of fixture.expected) expect(visible).not.toContain(fixture.text.slice(start, end));
 
   const person = /\[PERSON_\d+\]/.exec(document.text)![0];
   await page.goto('restore/');

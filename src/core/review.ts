@@ -176,15 +176,14 @@ export class Review {
   private hideAll(value: string, category: Category, selection?: { start: number; end: number }): number {
     const found = this.findEverywhere(this.text, value, category);
     const overlaps = (a: { start: number; end: number }, b: { start: number; end: number }) => a.start < b.end && a.end > b.start;
-    const wanted = [...(selection ? [selection] : []), ...found.places.filter((p) => !selection || !overlaps(p, selection))];
-    if (!wanted.length) return 0;
-
     // The selection wins over what it touches. A copy elsewhere never cuts into something already hidden.
     const touched = selection ? this.state.places.filter((p) => overlaps(p, selection)) : [];
     if (selection) {
       selection.start = Math.min(selection.start, ...touched.map((p) => p.start));
       selection.end = Math.max(selection.end, ...touched.map((p) => p.end));
     }
+    const wanted = [...(selection ? [selection] : []), ...found.places.filter((p) => !selection || !overlaps(p, selection))];
+    if (!wanted.length) return 0;
     let kept = this.state.places.filter((p) => !touched.includes(p));
     const subject = this.sameSubject(found.value, value, category) ?? { id: this.nextId++, number: this.nextNumber(), category, value: found.value };
     // The same words under another label, all of them found again now: they join, so that one thing has one tag.

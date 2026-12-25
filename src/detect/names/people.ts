@@ -212,7 +212,8 @@ export function formsToSearch(entity: Entity, language: TextLanguage): { full: s
     return { full: [], surname: [...new Set([...known.filter((f) => !f.includes(' ')), ...wordForms(last, part, gender, language)])] };
   }
   const first = parts[0]!;
-  const full = new Set(known.filter((f) => f.includes(' ')));
+  // Also "Jan" alone, if it stands somewhere for Jan Novák. Otherwise a further "Jan" would stay visible.
+  const full = new Set(known);
   const surname = new Set([last]);
   const genders: Gender[] = MALE.has(first) ? ['m'] : FEMALE.has(first) || /ová$/u.test(last) ? ['f'] : !declines(language) ? ['m'] : ['m', 'f'];
   for (const gender of genders) {

@@ -110,6 +110,19 @@ test('a full name left visible also excuses the surname inside it, but no furthe
   expect(left('Prodává Jiřina Dvořáková. Podepsána Dvořáková.')).toEqual(['Dvořáková']);
 });
 
+test('a hidden word that is also part of our tags does not block the Word file', async () => {
+  const { review } = await anonymize(source.text, { model: await loadModelFromDisk(), hardBreaks: true });
+  const own = review.outcome().session.anonymized;
+  const label = /\[([A-Z]+)_ID_\d+\]/.exec(own)![1]!;
+  expect(label).toBeTruthy();
+  const at = source.text.search(/\p{L}{5,}/u);
+  review.hide(at, at + /^\p{L}+/u.exec(source.text.slice(at))![0].length, 'CUSTOM');
+  const outcome = review.outcome();
+  // As if that word were "ID", which stands in the tags of this very file.
+  const entries = [...outcome.entries, { number: 1, category: 'CUSTOM' as const, value: 'ID', forms: [] }];
+  await expect(source.write({ ...outcome, entries }, { includeUnreadable: true })).resolves.toMatchObject({ name: 'outis-document.docx' });
+});
+
 test('a value left visible once is excused once', async () => {
   const text = 'Jednal Petr Novák. Podepsal Petr Novák.';
   const { review } = await anonymize(text, { model: async () => [] });

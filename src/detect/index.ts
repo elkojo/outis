@@ -110,9 +110,10 @@ function fromModel(text: string, { start, end, label }: ModelSpan): Candidate {
   return { start, end, category, ...MODEL };
 }
 
+const LABELS = /^(?:IDs?|IČO?|DIČ|IČ DPH|RČ|OP|PSČ|VAT|TIN|SSN|DOB|IBAN|BIC|SWIFT)$/u;
 /** The model sometimes takes the label for the value: "LV", "OP", "IČO". */
 const isLabel = (value: string, category: Category) =>
-  category !== 'PERSON' && category !== 'COMPANY' && category !== 'SECRET' && !/\d/.test(value) && value.replace(/[^\p{L}]/gu, '').length <= 3;
+  LABELS.test(value) || category !== 'PERSON' && category !== 'COMPANY' && category !== 'SECRET' && !/\d/.test(value) && value.replace(/[^\p{L}]/gu, '').length <= 3;
 
 /** The model joins a name and the street below it. Each line stands for itself, and "Lipová 482/7" is no person. */
 function splitAtBreaks(text: string, span: ModelSpan): ModelSpan[] {
@@ -157,7 +158,7 @@ const startsSentence = (text: string, at: number) => /(?:^|[.!?:]["“”)]*\s+|
 /** Names our own lists can see without the model: "Jan Vrzal", "paní Vrzalová", "jednal Novák". */
 function names(text: string, language: TextLanguage): Candidate[] {
   const found: Candidate[] = [];
-  const words = [...text.matchAll(WORD)].map((m) => ({ word: m[0], start: m.index, end: m.index + m[0].length }));
+  const words = [...text.matchAll(WORD)].filter((m) => !LABELS.test(m[0])).map((m) => ({ word: m[0], start: m.index, end: m.index + m[0].length }));
   words.forEach(({ word, start, end }, i) => {
     const next = words[i + 1];
     const follows = next && /^\s$/u.test(text.slice(end, next.start));
@@ -199,19 +200,24 @@ function findPeople(text: string, language: TextLanguage, found: Candidate[]): {
 
   // Known people are searched in the whole text. The new places are linked like all others, so "Novák" stays ambiguous
   // when there are two of them.
-  for (const { entity } of link()) {
-    const { full, surname } = formsToSearch(entity, language);
-    for (const form of [...full, ...surname]) {
-      for (const { start, end } of [...search(text, form), ...search(text, form.toUpperCase())]) {
-        if (!covered.isFree(start, end)) continue;
-        const place = { start, end, uncertain: false };
-        places.push(place);
-        covered.add(place);
-        extend(place);
+  // A new place can bring a new form of the name, so this goes on until nothing is added.
+  for (let linked = link(); ; ) {
+    const before = places.length;
+    for (const { entity } of linked) {
+      const { full, surname } = formsToSearch(entity, language);
+      for (const form of [...full, ...surname]) {
+        for (const { start, end } of [...search(text, form), ...search(text, form.toUpperCase())]) {
+          if (!covered.isFree(start, end)) continue;
+          const place = { start, end, uncertain: false };
+          places.push(place);
+          covered.add(place);
+          extend(place);
+        }
       }
     }
+    if (places.length === before) return { linked, places };
+    linked = link();
   }
-  return { linked: link(), places };
 }
 
 /** The same value written in another way gets the same tag. */

@@ -172,6 +172,20 @@ test('what the user leaves visible stays visible, the rest does not', async () =
   await expect(source.write(forgotten)).rejects.toThrow(LeakError);
 });
 
+test('a hidden word that is also part of our tags does not block the PDF', async () => {
+  const doc = await PDFDocument.create();
+  const font = await doc.embedFont(StandardFonts.Helvetica);
+  doc.addPage().drawText('ID: 48211, Customer ID: 99812, Case ID: 77123', { x: 50, y: 700, size: 12, font });
+  const { source, result } = await run(await doc.save());
+  result.review.hideWord('ID', 'CUSTOM');
+  result.review.hideWord('Customer', 'CUSTOM');
+  const outcome = result.review.outcome();
+  expect(outcome.session.anonymized).toMatch(/_ID_\d+\]/);
+  const text = whatOthersRead(await bytesOf((await source.write(outcome)).data), ['pdftotext']);
+  expect(text.replace(/\[[A-Z_]+_\d+\]/g, '')).not.toMatch(/ID|Customer/);
+  expect(await (await source.writeMarkdown(outcome)).data.text()).toContain(outcome.session.tags[0] ? '[CUSTOM_' : '');
+});
+
 test('half a name under an area does not leave the other half readable', async () => {
   const { source, result } = await run(samplePdf('contract-chrome'));
   const at = source.text.indexOf('Jiřina Dvořáková');
