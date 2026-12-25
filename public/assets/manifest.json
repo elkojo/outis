@@ -1,0 +1,44 @@
+{
+  "files": {
+    "markdown/anydoc_wasm_bg.wasm": {
+      "bytes": 6698015,
+      "sha256": "09c5390769f65236a186d1d39a12b61a66cc6a1b6fd3c5961baef24a7c6e9b62"
+    },
+    "model/onnx/model_q4e.onnx": {
+      "bytes": 15492704,
+      "sha256": "576a030d803517d21423a2dc97d7a83fcb68563eec768ee7fbb0d95da91def40"
+    },
+    "model/tokenizer.web.json": {
+      "bytes": 810589,
+      "sha256": "11838f41d00124e43170c8f4e6d025ac5ea301ffee40bc0508b1a412c4fbf11d"
+    },
+    "ocr/engine/tesseract-core-lstm.wasm.js": {
+      "bytes": 3896484,
+      "sha256": "eef5f8b2f8e20e150680b20adaec4a60babafee3adbe8a94583c81fee46e8680"
+    },
+    "ocr/engine/tesseract-core-relaxedsimd-lstm.wasm.js": {
+      "bytes": 3905767,
+      "sha256": "861a536cf9ef8e63cb644d57bab39c388f37f7d6b6f60024b741c5f6b39a59b3"
+    },
+    "ocr/engine/tesseract-core-simd-lstm.wasm.js": {
+      "bytes": 3899472,
+      "sha256": "c58b46a4c796c0b8afccf77591d5b875b6896b45d402bbce8caa6f5362447b38"
+    },
+    "ocr/engine/worker.min.js": {
+      "bytes": 111307,
+      "sha256": "576b7df7e3393e137e51849357c9adb53fe7ac1bb69bfa06cf3d61520f182c6d"
+    },
+    "ocr/lang/ces.traineddata": {
+      "bytes": 3795684,
+      "sha256": "934bcaf97ef3348413263331131c9fa7f55f30db333c711929c124fb635f7e1b"
+    },
+    "ocr/lang/eng.traineddata": {
+      "bytes": 4113088,
+      "sha256": "7d4322bd2a7749724879683fc3912cb542f19906c83bcc1a52132556427170b2"
+    },
+    "ocr/lang/slk.traineddata": {
+      "bytes": 4427661,
+      "sha256": "fbcc400a9c74c6a13d922fcb1211b655d1b165387b675ed75cd2dbd756b974a5"
+    }
+  }
+}

@@ -1,0 +1,7 @@
+node_modules/
+dist/
+test-results/
+playwright-report/
+# Copied from pinned npm packages by scripts/sync-assets.mjs, checked against the manifest
+public/assets/ocr/engine/
+public/assets/markdown/

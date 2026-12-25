@@ -1,0 +1,65 @@
+import { readdirSync } from 'node:fs';
+import { expect, SITE, test } from './site';
+
+const workerScript = () => `${SITE}assets/${readdirSync('dist/assets').find((f) => f.startsWith('model.worker'))}`;
+
+/** Starts a worker from a blob, as the app does, that first tries to reach another server. */
+const leakFromWorker = () =>
+  new Promise<string>((resolve) => {
+    const code = `fetch('https://leak.example/worker').then(() => postMessage('sent'), () => postMessage('blocked'))`;
+    const worker = new Worker(URL.createObjectURL(new Blob([code], { type: 'text/javascript' })), { type: 'module' });
+    worker.onmessage = (event) => resolve(event.data);
+    worker.onerror = () => resolve('no worker');
+  });
+
+test('loading the page and the model contacts only the own site', async ({ page, network }) => {
+  const errors: string[] = [];
+  page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
+  page.on('pageerror', (e) => errors.push(e.message));
+  await page.goto('');
+  await expect(page.locator('#app')).toHaveAttribute('data-state', 'ready');
+  expect(network.requests.some((r) => r.url().endsWith('model_q4e.onnx'))).toBe(true);
+  expect(network.strays()).toEqual([]);
+  expect(errors).toEqual([]);
+});
+
+for (const path of ['restore/', 'help/']) {
+  test(`${path} opens and contacts only the own site`, async ({ page, network }) => {
+    expect((await page.goto(path))?.status()).toBe(200);
+    expect(network.strays()).toEqual([]);
+  });
+}
+
+test('the security policy blocks other addresses, from the page and from a worker', async ({ page, network }) => {
+  await page.goto('help/');
+  const attempt = (url: string) => page.evaluate((u) => fetch(u).then(() => 'sent', () => 'blocked'), url);
+  expect(await attempt('https://leak.example/page')).toBe('blocked');
+  expect(await attempt('http://localhost:4173/another-project/')).toBe('blocked');
+  expect(await page.evaluate(leakFromWorker)).toBe('blocked');
+  expect(network.requests.filter((r) => r.url().includes('leak.example'))).toEqual([]);
+});
+
+test('the app starts its worker from a blob, so the policy applies to it', async ({ page }) => {
+  await page.goto('');
+  await expect(page.locator('#app')).toHaveAttribute('data-state', 'ready');
+  expect(page.workers().map((w) => w.url().split(':')[0])).toEqual(['blob']);
+  expect(await page.workers()[0]!.evaluate(() => fetch('https://leak.example/app').then(() => 'sent', () => 'blocked'))).toBe('blocked');
+  expect(workerScript()).toContain('model.worker');
+});
+
+test.describe('the network test itself', () => {
+  // With the policy switched off, stray requests leave the page. The log must notice each kind.
+  test.use({ bypassCSP: true });
+  test('notices stray requests', async ({ page, context, network }) => {
+    await context.route('https://leak.example/**', (route) => route.fulfill({ body: 'ok' }));
+    await page.goto('help/');
+    await page.evaluate(async () => {
+      await fetch('https://leak.example/page');
+      await fetch('icon.svg?name=Novak').catch(() => {});
+      await fetch(location.href, { method: 'POST', body: 'Novak' });
+    });
+    await page.evaluate(leakFromWorker);
+    const strays = network.strays().join('\n');
+    for (const part of ['leak.example/page', '?name=Novak', 'POST', 'leak.example/worker']) expect(strays).toContain(part);
+  });
+});
