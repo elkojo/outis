@@ -3,6 +3,8 @@ import { blindSpots, suggest, type Suggestion } from '../check/suggest';
 import { CATEGORIES, type Category, type Group } from '../core/categories';
 import { keyFileName, writeKey } from '../core/key';
 import type { Place } from '../core/review';
+import type { Session } from '../core/restore';
+import type { KeyEntry } from '../core/types';
 import { LeakError, type Block, type PartName, type SourceDocument } from '../formats/source';
 import type { Texts } from '../i18n';
 import { button, download, fill, h, pageList, textBlob } from './dom';
@@ -28,6 +30,8 @@ export class OpenDocument {
   keySaved = false;
   /** Something changed after the document was saved, so document and key no longer fit together. */
   outdated = false;
+  /** What the last saved key belongs to. Later changes on the page do not touch it. */
+  saved: { entries: KeyEntry[]; session: Session } | null = null;
   problem: { places: { where: string; text: string }[] } | { reason: string } | null = null;
   listeners = new AbortController();
 
@@ -40,7 +44,7 @@ export class OpenDocument {
   }
 }
 
-export function reviewScreen(state: OpenDocument, { ui, key }: Texts, close: () => void): HTMLElement {
+export function reviewScreen(state: OpenDocument, { ui, key }: Texts, close: () => void, onAnswer: (saved: NonNullable<OpenDocument['saved']>) => void): HTMLElement {
   const { source, analysis } = state;
   const { review } = analysis;
   state.listeners.abort();
@@ -470,7 +474,9 @@ export function reviewScreen(state: OpenDocument, { ui, key }: Texts, close: () 
   }
   function saveKey() {
     const created = new Date();
-    const content = writeKey(review.outcome().entries, { created, documents: 1, siteUrl: __SITE_URL__, texts: key });
+    const { entries, session } = review.outcome();
+    state.saved = { entries, session };
+    const content = writeKey(entries, { created, documents: 1, siteUrl: __SITE_URL__, texts: key });
     download({ name: keyFileName(created), data: textBlob(content, 'text/markdown') });
     state.keySaved = true;
     redraw();
@@ -519,7 +525,15 @@ export function reviewScreen(state: OpenDocument, { ui, key }: Texts, close: () 
       h('h3', {}, ui.promptTitle),
       h('blockquote', { id: 'prompt' }, ui.prompt),
       h('div', { className: 'actions' }, button('copy-prompt', ui.copy, () => void navigator.clipboard.writeText(ui.prompt).then(() => (copied.textContent = ui.copied))), copied),
-      h('p', { className: 'soft' }, ui.lastTest));
+      h('p', { className: 'soft' }, ui.lastTest),
+      ...(state.keySaved && state.saved ? [
+        h('h3', {}, ui.gotAnswer),
+        h('p', {}, ui.gotAnswerHint),
+        h('div', { className: 'actions' }, button('to-restore', ui.toRestore, () => {
+          state.listeners.abort();
+          onAnswer(state.saved!);
+        })),
+      ] : []));
   }
 
   // ---------------------------------------------------------------- toolbar and frame

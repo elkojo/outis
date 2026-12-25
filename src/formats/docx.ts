@@ -1,6 +1,7 @@
-import { isUnsupportedDocumentError, readDocx, writeAnonymizedDocxWithReport, type DocxExtraction } from '@doccloak/core/dom';
+import { isUnsupportedDocumentError, readDocx, writeAnonymizedDocxWithReport, writeRestoredDocxWithReport, type DocxExtraction } from '@doccloak/core/dom';
 import type { Outcome } from '../core/review';
-import { checkDocx } from './docx-check';
+import type { Answer } from './answer';
+import { checkDocx, wordParts } from './docx-check';
 import { toMarkdown } from './markdown';
 import { LeakError, OpenError, valuesToReplace, type Block, type PartName, type SourceDocument } from './source';
 
@@ -65,8 +66,8 @@ function describe(extraction: DocxExtraction): Pick<SourceDocument, 'text' | 'bl
   return { text, blocks: blocks.filter((b) => text.slice(b.start, b.end).trim()), deletions: deleted.size };
 }
 
-export async function openDocx(file: File): Promise<SourceDocument> {
-  // The writer changes what it is given, so every export starts from a fresh reading of the same bytes.
+/** Reads the file, and gives a way to read it again: the writers change what they are given. */
+async function readFresh(file: File): Promise<{ first: DocxExtraction; read: () => Promise<DocxExtraction> }> {
   const bytes = await file.arrayBuffer();
   const read = () => readDocx(new File([bytes], 'document.docx', { type: DOCX }));
   let first: DocxExtraction;
@@ -78,6 +79,29 @@ export async function openDocx(file: File): Promise<SourceDocument> {
     throw new OpenError(isUnsupportedDocumentError(error) && error.code === 'too-large' ? 'too-large' : 'damaged');
   }
   if (first.empty) throw new OpenError('empty');
+  return { first, read };
+}
+
+/** A Word file with tags, into which the values go back. Formatting stays. */
+export async function openDocxAnswer(file: File): Promise<Answer> {
+  const { first, read } = await readFresh(file);
+  return {
+    kind: 'docx',
+    text: first.plainText,
+    write: async (edits, restoreText) => {
+      const { blob, outsideText } = await writeRestoredDocxWithReport(await read(), edits, { restoreText });
+      const parts = await wordParts(await blob.arrayBuffer());
+      return {
+        file: { name: 'outis-restored.docx', type: DOCX, data: blob },
+        // Inside XML tags only with brackets: bookmark names are made from tags too, and nobody sees them.
+        parts: [...parts.map((p) => p.text), ...parts.flatMap((p) => p.attributes.filter((a) => a.includes('['))), ...outsideText],
+      };
+    },
+  };
+}
+
+export async function openDocx(file: File): Promise<SourceDocument> {
+  const { first, read } = await readFresh(file);
 
   const write = async (outcome: Outcome, options: { includeUnreadable?: boolean } = {}): Promise<Blob> => {
     if (outcome.leaks.length) throw new LeakError(outcome.leaks.map((l) => ({ where: 'text', text: l.text })));

@@ -193,10 +193,7 @@
     "copied": "Copied",
     "lastTest": "One last test: open the downloaded file and search it for a surname from your document.",
     "otherLanguage": "This does not look like Czech, Slovak or English. Names are found by the model alone, without rules for national numbers. Please check more carefully.",
-    "result": "Result",
     "answer": "Answer from the AI",
-    "key": "Key file (.md)",
-    "restore": "Restore",
     "keyProblems": {
       "not-a-key": "This is not an Outis key.",
       "newer-version": "The key was made by a newer version. Reload the page and try again.",
@@ -256,6 +253,33 @@
     "doubts": {
       "hard-to-read": "Page {page} was hard to read. Words can be wrong or missing, so check it line by line.",
       "picture-unread": "Page {page} shows text inside a picture that was not read. Names in it were not looked for."
-    }
+    },
+    "restoreLead": "Add the answer from the AI and your key. You can drop both files anywhere on this page. Nothing is sent, this works in your browser.",
+    "restoreLeadHere": "Add the answer from the AI. Your key is still open on this page, so places the AI left alone get back their exact word form.",
+    "answerPaste": "Paste the answer here, or drop a file (.docx, .md, .txt, .pdf)",
+    "answerFile": "Answer: {name}",
+    "keyFile": "Key: {name}",
+    "keyHere": "The key from this page is used.",
+    "chooseKey": "Choose the key",
+    "keyHint": "The file whose name starts with OUTIS-KEY-DO-NOT-SHARE",
+    "removeFile": "Remove",
+    "keyAsAnswer": "This is your key, not the answer. If you gave this text to an AI, it has seen the real values.",
+    "tooManyFiles": "Add one answer and one key.",
+    "answerPictures": "This PDF contains only pictures of pages. Ask the AI for text, Markdown or a Word file.",
+    "answerPdf": "Names cannot be put back into a PDF itself, so you get the text as Markdown.",
+    "noTags": "There are no tags in this answer. Nothing to put back.",
+    "restoredCount": "Values put back: {count}",
+    "restoredHint": "Click a value to choose another word form.",
+    "chooseForm": "Word form",
+    "ownForm": "Or write it yourself",
+    "useForm": "Use",
+    "downloadResult": "Download the result",
+    "backToAnswer": "Another answer",
+    "backToReview": "Back to the document",
+    "left": "These tags are still in the file, in places the tool cannot change:",
+    "missingHint": "Not an error if the AI only wrote about a part of the document.",
+    "nothingToCheck": "All tags came back unchanged.",
+    "gotAnswer": "When the AI answers",
+    "gotAnswerHint": "Keep this page open until then. It remembers the exact word forms, the key file alone knows only the basic form."
   }
 }

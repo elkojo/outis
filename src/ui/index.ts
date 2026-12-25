@@ -5,6 +5,7 @@ import { OpenError, type Reading, type SourceDocument } from '../formats/source'
 import { openText } from '../formats/text';
 import { LANGUAGES, type Language, type Texts } from '../i18n';
 import { button, fill, h, LANGUAGE_NAMES, pageList, start } from './dom';
+import { RestoreState, restoreScreen } from './restore-screen';
 import { OpenDocument, reviewScreen } from './review-screen';
 
 const app = document.querySelector<HTMLElement>('#app')!;
@@ -19,6 +20,8 @@ pool.then(() => (app.dataset.state = 'ready'), () => (app.dataset.state = 'faile
 
 let text = '';
 let opened: OpenDocument | null = null;
+/** The answer to the opened document, while the user is on that screen. */
+let restoring: RestoreState | null = null;
 let demoTurned = false;
 /** The files dropped or chosen, handled by the page that is on screen. */
 let onFiles: (files: File[]) => void = () => {};
@@ -28,7 +31,9 @@ for (const type of ['dragover', 'dragleave', 'drop'] as const) {
     event.preventDefault();
     document.querySelector('.hand-in')?.classList.toggle('over', type === 'dragover');
     const files = type === 'drop' ? [...(event.dataTransfer?.files ?? [])] : [];
-    if (files.length && !opened) onFiles(files);
+    if (!files.length) return;
+    if (restoring) void restoring.take(files);
+    else if (!opened) onFiles(files);
   });
 }
 // Without the key nobody can put the names back, so do not let the page go silently.
@@ -36,12 +41,23 @@ addEventListener('beforeunload', (event) => {
   if (opened && (!opened.keySaved || opened.outdated)) event.preventDefault();
 });
 
-start((root, texts, language) => (opened ? showReview(root, texts, language) : showStart(root, texts, language)));
+start((root, texts, language) => (restoring ? showRestore(root, texts, language) : opened ? showReview(root, texts, language) : showStart(root, texts, language)));
 
 function showReview(root: HTMLElement, texts: Texts, language: Language) {
   root.replaceChildren(reviewScreen(opened!, texts, () => {
     opened = null;
     showStart(root, texts, language);
+  }, (saved) => {
+    restoring = new RestoreState(saved);
+    showRestore(root, texts, language);
+    scrollTo(0, 0);
+  }));
+}
+
+function showRestore(root: HTMLElement, texts: Texts, language: Language) {
+  root.replaceChildren(restoreScreen(restoring!, texts, language, () => {
+    restoring = null;
+    showReview(root, texts, language);
   }));
 }
 

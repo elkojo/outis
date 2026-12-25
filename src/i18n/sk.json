@@ -194,10 +194,7 @@
     "copied": "Skopírované",
     "lastTest": "Posledná skúška: otvorte stiahnutý súbor a vyhľadajte v ňom priezvisko z vášho dokumentu.",
     "otherLanguage": "Text nevyzerá ako slovenčina, čeština ani angličtina. Mená hľadá len model, bez pravidiel pre miestne čísla. Kontrolujte prosím dôkladnejšie.",
-    "result": "Výsledok",
     "answer": "Odpoveď od AI",
-    "key": "Súbor s kľúčom (.md)",
-    "restore": "Obnoviť",
     "keyProblems": {
       "not-a-key": "Toto nie je kľúč z Outis.",
       "newer-version": "Kľúč vytvorila novšia verzia. Obnovte stránku a skúste to znova.",
@@ -257,6 +254,33 @@
     "doubts": {
       "hard-to-read": "Strana {page} sa čítala zle. Slová môžu byť chybné alebo chýbať, prejdite ju riadok po riadku.",
       "picture-unread": "Na strane {page} je text vnútri obrázka, ktorý sa neprečítal. Mená sa v ňom nehľadali."
-    }
+    },
+    "restoreLead": "Pridajte odpoveď od AI a svoj kľúč. Oba súbory môžete presunúť kamkoľvek na túto stránku. Nič sa neodosiela, všetko prebieha vo vašom prehliadači.",
+    "restoreLeadHere": "Pridajte odpoveď od AI. Kľúč je na tejto stránke stále otvorený, takže miesta, ktoré AI nezmenila, dostanú späť presný tvar slova.",
+    "answerPaste": "Vložte odpoveď sem, alebo presuňte súbor (.docx, .md, .txt, .pdf)",
+    "answerFile": "Odpoveď: {name}",
+    "keyFile": "Kľúč: {name}",
+    "keyHere": "Použije sa kľúč z tejto stránky.",
+    "chooseKey": "Vybrať kľúč",
+    "keyHint": "Súbor, ktorého názov sa začína OUTIS-KEY-DO-NOT-SHARE",
+    "removeFile": "Odobrať",
+    "keyAsAnswer": "Toto je váš kľúč, nie odpoveď. Ak ste tento text dali AI, videla skutočné hodnoty.",
+    "tooManyFiles": "Pridajte jednu odpoveď a jeden kľúč.",
+    "answerPictures": "Toto PDF obsahuje len obrázky strán. Požiadajte AI o text, Markdown alebo dokument Word.",
+    "answerPdf": "Priamo do PDF sa mená vrátiť nedajú, preto dostanete text ako Markdown.",
+    "noTags": "V tejto odpovedi nie sú žiadne značky. Nie je čo vracať.",
+    "restoredCount": "Vrátené hodnoty: {count}",
+    "restoredHint": "Kliknutím na hodnotu vyberiete iný tvar slova.",
+    "chooseForm": "Tvar slova",
+    "ownForm": "Alebo ho napíšte",
+    "useForm": "Použiť",
+    "downloadResult": "Stiahnuť výsledok",
+    "backToAnswer": "Iná odpoveď",
+    "backToReview": "Späť k dokumentu",
+    "left": "Tieto značky v súbore zostali, na miestach, ktoré nástroj nevie zmeniť:",
+    "missingHint": "Nie je to chyba, ak AI písala len o časti dokumentu.",
+    "nothingToCheck": "Všetky značky sa vrátili bez zmeny.",
+    "gotAnswer": "Keď AI odpovie",
+    "gotAnswerHint": "Nechajte túto stránku dovtedy otvorenú. Pamätá si presné tvary slov, samotný súbor s kľúčom pozná len základný tvar."
   }
 }

@@ -181,14 +181,27 @@ dialog .actions { margin-top: 1rem; }
   .panel > .stuck { position: sticky; bottom: 0; margin-inline: -0.25rem; padding-inline: 0.25rem; background: var(--mist); border-top: 2px solid var(--ink); }
 }
 
-/* Restore page: its design comes in phase 5 */
-.simple { max-width: 48rem; display: grid; gap: 1rem; }
-.simple h1 { font: 800 1.9rem/1.1 var(--headline); }
-.simple textarea { width: 100%; min-height: 14rem; padding: 1rem; border: 1px solid var(--line); background: var(--paper); }
-.simple .result { white-space: pre-wrap; overflow-wrap: anywhere; padding: 1rem; background: var(--paper); border: 1px solid var(--line); }
-.simple section { display: grid; gap: 0.75rem; }
-mark { background: #d5e8e4; color: inherit; }
-mark.uncertain { background: #fbe3a6; outline: 2px dashed var(--amber-ink); }
+/* Restore: hand in two things, get one back */
+.restore-start { max-width: 48rem; margin: 0 auto; display: grid; gap: 1rem; padding-top: clamp(0.5rem, 4vh, 3rem); }
+.restore-start h1 { font: 800 clamp(1.9rem, 3.4vw, 2.9rem)/1.05 var(--headline); font-stretch: 100%; }
+.restore-start .hand-in textarea { min-height: clamp(11rem, 32vh, 20rem); }
+.slot { display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; align-items: center; padding: 0.9rem 1.25rem; background: var(--paper); border: 1px solid var(--line); border-radius: 0.3rem; overflow-wrap: anywhere; }
+.slot > :first-child { flex: 1 1 14rem; }
+.hand-in .slot { border: 0; }
+.paper.restored { white-space: pre-wrap; }
+.paper.restored .bubble { white-space: normal; }
+.value { padding: 0.05em 0.2em; border-radius: 0.2em; background: #d5e8e4; border-bottom: 2px solid var(--sea); cursor: pointer; }
+.value:hover { background: #bfdcd6; }
+.value.uncertain, .unknown { background: #fbe3a6; border-bottom: 2px dashed var(--amber-ink); }
+.unknown { padding: 0.05em 0.2em; }
+.bubble .forms { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.bubble .forms button { min-height: 2.1rem; padding: 0.15rem 0.6rem; }
+.bubble .forms button[aria-pressed='true'] { background: var(--sea); border-color: var(--sea); color: #fff; }
+.bubble form { display: flex; gap: 0.5rem; align-items: end; }
+.bubble form label { flex: 1; }
+.places { display: grid; gap: 0.25rem; }
+.places button { min-height: 2rem; text-align: left; overflow-wrap: anywhere; }
+.places li { overflow-wrap: anywhere; }
 
 @media (max-width: 62rem) {
   .start { grid-template-columns: minmax(0, 1fr); gap: 2rem; padding-top: 0.5rem; }

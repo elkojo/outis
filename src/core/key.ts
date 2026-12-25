@@ -88,10 +88,14 @@ export function writeKey(entries: KeyEntry[], options: { created: Date; document
 
 const ROW_TAG = /^\\?\[([A-Z]+(?:\\?_[A-Z]+)*)\\?_(\d{4,6})\\?\]$/;
 
+const versionOf = (lines: string[]) => lines.slice(0, 20).map((l) => /^\s*outis-key:\s*(\d+)\s*$/.exec(l)?.[1]).find(Boolean);
+/** Whether a text is a key, readable or not. */
+export const isKey = (file: string) => versionOf(file.replace(/^\uFEFF/, '').split(/\r\n|\n|\r/)) !== undefined;
+
 /** Reads a key, also after it went through a text editor. The table is the only source of truth. */
 export function parseKey(file: string): KeyEntry[] {
   const lines = file.replace(/^\uFEFF/, '').split(/\r\n|\n|\r/);
-  const version = lines.slice(0, 20).map((l) => /^\s*outis-key:\s*(\d+)\s*$/.exec(l)?.[1]).find(Boolean);
+  const version = versionOf(lines);
   if (!version) throw new KeyError('not-a-key');
   if (Number(version) > KEY_VERSION) throw new KeyError('newer-version');
 

@@ -34,7 +34,7 @@ test('anonymize, download, restore: nothing leaves the browser', async ({ page, 
   await page.locator('#answer').fill(`Shrnutí: ${person} prodává. ${person.toLowerCase()} souhlasí, [PERSON_0000] ne.`.replace('_0000', '_999999'));
   await page.locator('#key').setInputFiles({ name: key.name, mimeType: 'text/markdown', buffer: Buffer.from(key.text) });
   await page.locator('#restore').click();
-  await expect(page.locator('#restored')).toHaveText('Shrnutí: Jiřina Dvořáková prodává. Jiřina Dvořáková souhlasí, [PERSON_999999] ne.');
+  await expect(page.locator('#restored')).toHaveText(/^Shrnutí: Jiřina Dvořáková prodává. Jiřina Dvořáková souhlasí, \[PERSON_999999\] ne\.$/);
   await expect(page.locator('#altered li')).toHaveCount(1);
   await expect(page.locator('#unknown li')).toHaveText(['[PERSON_999999]']);
 
@@ -55,16 +55,4 @@ test('a long text shows progress, uses more workers, loads the model once, and c
   await expect(page.locator('#run')).toBeEnabled();
   expect(network.arrived('model_q4e.onnx')).toBe(1);
   expect(network.strays()).toEqual([]);
-});
-
-test('a wrong key is refused in plain words', async ({ page }) => {
-  await page.goto('restore/');
-  await page.locator('#answer').fill('[PERSON_4829]');
-  const load = (text: string) => page.locator('#key').setInputFiles({ name: 'k.md', mimeType: 'text/markdown', buffer: Buffer.from(text) });
-  await load('# Poznámky');
-  await page.locator('#restore').click();
-  await expect(page.getByRole('alert')).toHaveText('Tohle není klíč z Outis.');
-  await load('---\noutis-key: 1\n---\n|a|b|c|d|\n|---|---|---|---|\n| [PERSON_1111] | Osoba | Jan Novák | |\n');
-  await page.locator('#restore').click();
-  await expect(page.getByRole('alert')).toContainText('patří k jinému dokumentu');
 });

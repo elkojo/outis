@@ -5,10 +5,13 @@ import type { KeyEntry } from './types';
 export type Segment =
   | { kind: 'text'; text: string }
   /** A number that is not in the key. Left as it is. */
-  | { kind: 'unknown'; text: string }
+  | { kind: 'unknown'; text: string; start: number; end: number }
   | {
       kind: 'value';
       text: string;
+      /** The stretch of the answer it replaces. */
+      start: number;
+      end: number;
       entry: KeyEntry;
       /** What the answer contained. */
       found: string;
@@ -16,7 +19,10 @@ export type Segment =
       altered: boolean;
       /** An ending was attached to the tag. The user should check the word form. */
       check: boolean;
+      /** The ending that was removed, without a hyphen. A hint which form is meant. */
+      ending: string;
     };
+export type Value = Extract<Segment, { kind: 'value' }>;
 
 export interface Restored {
   text: string;
@@ -25,6 +31,8 @@ export interface Restored {
   missing: KeyEntry[];
   /** The answer has tags, but none is in the key. */
   wrongKey: boolean;
+  /** The answer has nothing that looks like a tag. */
+  noTags: boolean;
 }
 
 /** What the page remembers while it is open. Brings back the exact word form of each place, which the key cannot do. */
@@ -50,8 +58,13 @@ const ENDINGS = new Set(
 );
 
 const CONTEXT = 12;
+/** Spacing and invisible characters change on the way through Word, PDF and Markdown. */
+const plain = (text: string) => text.replace(/[\u00AD\u200B]/g, '').replace(/\s+/g, ' ');
 const around = (text: string, start: number, end: number) =>
-  JSON.stringify([text.slice(Math.max(0, start - CONTEXT), start), text.slice(start, end + CONTEXT)]);
+  JSON.stringify([
+    plain(text.slice(Math.max(0, start - 4 * CONTEXT), start)).slice(-CONTEXT),
+    plain(text.slice(start, end + 4 * CONTEXT)).slice(0, end - start + CONTEXT),
+  ]);
 
 /** Places whose surroundings the AI left alone keep the form they had in the document. */
 function rememberForms(session: Session | undefined): Map<string, string | null> {
@@ -66,15 +79,21 @@ function rememberForms(session: Session | undefined): Map<string, string | null>
 export function restore(answer: string, entries: KeyEntry[], session?: Session): Restored {
   const byNumber = new Map(entries.map((e) => [e.number, e]));
   const remembered = rememberForms(session);
+  // Nothing edited: every place gets back exactly what stood there.
+  const untouched = session !== undefined && plain(answer).trim() === plain(session.anonymized).trim();
+  const matches = [...answer.matchAll(TAG)];
+  const known = matches.filter((m) => byNumber.has(Number(m.groups!.numberA ?? m.groups!.numberB)));
+  const inOrder = untouched && known.length === session.tags.length ? session.tags.map((t) => t.form) : null;
   const segments: Segment[] = [];
   const present = new Set<number>();
   let done = 0;
+  let at = 0;
   const text = (upTo: number) => {
     if (upTo > done) segments.push({ kind: 'text', text: answer.slice(done, upTo) });
     done = upTo;
   };
 
-  for (const match of answer.matchAll(TAG)) {
+  for (const match of matches) {
     const { labelA, labelB, separator = '_', numberA, numberB, endingA, endingB } = match.groups!;
     const label = (labelA ?? labelB ?? '').replaceAll('\\', '');
     const number = Number(numberA ?? numberB);
@@ -87,7 +106,7 @@ export function restore(answer: string, entries: KeyEntry[], session?: Session):
       const looksOurs = numberA !== undefined && separator.includes('_') && label !== '' && label === label.toUpperCase();
       if (!ours && !looksOurs) continue;
       text(match.index);
-      segments.push({ kind: 'unknown', text: answer.slice(match.index, tagEnd) });
+      segments.push({ kind: 'unknown', text: answer.slice(match.index, tagEnd), start: match.index, end: tagEnd });
       done = tagEnd;
       continue;
     }
@@ -96,22 +115,27 @@ export function restore(answer: string, entries: KeyEntry[], session?: Session):
     present.add(number);
     const found = answer.slice(match.index, tagEnd);
     const removable = ENDINGS.has(ending.replace('-', ''));
+    done = removable ? tagEnd + ending.length : tagEnd;
     segments.push({
       kind: 'value',
-      text: remembered.get(around(answer, match.index, tagEnd)) ?? entry.value,
+      text: inOrder?.[at] ?? remembered.get(around(answer, match.index, tagEnd)) ?? entry.value,
+      start: match.index,
+      end: done,
       entry,
       found: found + (removable ? ending : ''),
       altered: found.replaceAll('\\', '') !== formatTag(entry.category, number),
       check: ending !== '',
+      ending: removable ? ending.replace('-', '') : '',
     });
-    done = removable ? tagEnd + ending.length : tagEnd;
+    at++;
   }
   text(answer.length);
 
   return {
-    text: session && answer === session.anonymized ? session.original : segments.map((s) => s.text).join(''),
+    text: segments.map((s) => s.text).join(''),
     segments,
     missing: entries.filter((e) => !present.has(e.number)),
     wrongKey: present.size === 0 && segments.some((s) => s.kind === 'unknown'),
+    noTags: segments.every((s) => s.kind === 'text'),
   };
 }
