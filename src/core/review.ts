@@ -170,7 +170,9 @@ export class Review {
     const value = this.flat(first);
     const subject = this.sameSubject(value, value, category) ?? { id: this.nextId++, number: this.nextNumber(), category, value };
     const added = places.map(({ start, end }) => ({ id: this.nextId++, start, end, entity: subject.id, hidden: false, uncertain: false }));
-    this.change([...this.state.places, ...added], new Map(this.state.subjects).set(subject.id, subject));
+    // A smaller place inside, already visible, becomes part of the larger one.
+    const kept = this.state.places.filter((p) => p.hidden || !places.some((q) => p.start < q.end && p.end > q.start));
+    this.change([...kept, ...added], new Map(this.state.subjects).set(subject.id, subject));
   }
 
   private hideAll(value: string, category: Category, selection?: { start: number; end: number }): number {

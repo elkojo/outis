@@ -49,13 +49,14 @@ export function suggest(review: Review): Suggestion[] {
     if (end > start && free(start, end)) found.push({ start, end, reason, category });
   };
 
-  // Still visible although the same value is hidden elsewhere.
-  for (const leak of review.outcome().leaks) {
-    const [entry, tags] = [leak.text, review.outcome().session];
+  // Still visible although the same value is hidden elsewhere. These block the download, so every one of them is listed,
+  // also if a part of it was left visible on purpose.
+  const { leaks, entries, session } = review.outcome();
+  for (const leak of leaks) {
     let shift = 0;
-    for (const tag of tags.tags) if (tag.end <= leak.start) shift += tag.form.length - (tag.end - tag.start);
+    for (const tag of session.tags) if (tag.end <= leak.start) shift += tag.form.length - (tag.end - tag.start);
     const start = inCopy(leak.start + shift);
-    add(start, start + entry.length, 'copy', 'CUSTOM');
+    found.push({ start, end: start + leak.text.length, reason: 'copy', category: entries[leak.entry]!.category });
   }
 
   // "48 [CUSTOMER_ID_6941]"

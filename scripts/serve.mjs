@@ -13,7 +13,7 @@ const types = {
   '.json': 'application/json; charset=utf-8', '.wasm': 'application/wasm', '.svg': 'image/svg+xml',
 };
 
-export async function serve({ port = 4173, base = '/outis/', root = dist } = {}) {
+export async function serve({ port = 4173, base = '/outis/', root = dist, cache = 'max-age=600' } = {}) {
   const requests = [];
   const server = createServer(async (req, res) => {
     requests.push({ method: req.method, url: req.url, length: Number(req.headers['content-length'] ?? 0) });
@@ -25,7 +25,7 @@ export async function serve({ port = 4173, base = '/outis/', root = dist } = {})
     const type = types[extname(file)] ?? 'application/octet-stream';
     const gzip = /text|json|wasm|svg/.test(type) && /gzip/.test(String(req.headers['accept-encoding']));
     res.writeHead(200, {
-      'content-type': type, 'cache-control': 'max-age=600',
+      'content-type': type, 'cache-control': cache,
       ...(gzip ? { 'content-encoding': 'gzip' } : { 'content-length': info.size }),
     });
     const done = () => {};
@@ -36,4 +36,7 @@ export async function serve({ port = 4173, base = '/outis/', root = dist } = {})
   return { url: `http://localhost:${port}${base}`, requests, close: () => new Promise((ok) => { server.close(ok); server.closeAllConnections(); }) };
 }
 
-if (process.argv[1] === fileURLToPath(import.meta.url)) console.log(`Serving ${(await serve()).url}`);
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  // Started by hand to try the latest build, so the browser must not show an older one.
+  console.log(`Serving ${(await serve({ cache: 'no-cache' })).url}`);
+}

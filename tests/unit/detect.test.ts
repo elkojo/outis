@@ -36,6 +36,8 @@ describe('rules without the model', () => {
     ['jednal Novák', ['PERSON? Novák']],
     ['datová schránka: abc2def', ['DATABOX abc2def']],
     ['mezi firmou Alfa Stavby s.r.o. a dalšími', ['COMPANY Alfa Stavby s.r.o.']],
+    ['Harlow Finch (Czech) Ltd shall pay', ['COMPANY Harlow Finch (Czech) Ltd']],
+    ['zastoupená (Alfa Stavby s.r.o.) takto', ['COMPANY Alfa Stavby s.r.o.']],
     ['První česká stavební, a. s., Praha', ['COMPANY První česká stavební, a. s.']],
     ['sp. zn. 12 C 341/2024', ['CASE 12 C 341/2024']],
     ['smlouva o dílo č. 2025/048', ['CONTRACT 2025/048']],
