@@ -376,6 +376,7 @@
           "Web beží na serveroch GitHubu. Ako každý poskytovateľ vidí GitHub IP adresy návštevníkov, ale vaše dokumenty nie."
         ]
       }
-    ]
+    ],
+    "source": "Zdrojový kód (AGPL-3.0) a licencie"
   }
 }

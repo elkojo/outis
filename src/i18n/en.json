@@ -375,6 +375,7 @@
           "The site is hosted by GitHub. Like any host, GitHub sees the IP address of visitors, but not your documents."
         ]
       }
-    ]
+    ],
+    "source": "Source code (AGPL-3.0) and licenses"
   }
 }
