@@ -8,14 +8,15 @@ import { birthNumber, companyNumber, iban, localAccount, luhn } from '../../src/
 import { splitText } from '../../src/detect/chunks';
 import type { DetectWithModel } from '../../src/detect/model';
 import { TEXTS } from '../../src/i18n';
-import { loadModelFromDisk } from '../fixtures';
-import { measure, summary } from '../measure';
+import { loadFixtures, loadModelFromDisk } from '../fixtures';
+import { measure, pointsToMisses, summary } from '../measure';
 
 const noModel: DetectWithModel = async () => [];
 /** Rules only, so that each rule has to work without the model. */
 const rules = async (text: string) => {
-  const { detection, session } = await anonymize(text, { model: noModel });
-  return { found: detection.occurrences.map((o) => `${detection.entities[o.entity]!.category}${o.uncertain ? '?' : ''} ${text.slice(o.start, o.end)}`), text: session.anonymized };
+  const { review, session } = await anonymize(text, { model: noModel });
+  const hidden = review.places.filter((p) => p.hidden);
+  return { found: hidden.map((p) => `${review.subject(p.entity).category}${p.uncertain ? '?' : ''} ${review.textOf(p)}`), text: session.anonymized };
 };
 
 test('checksums', () => {
@@ -113,7 +114,7 @@ describe('with the model, on all test texts', () => {
       const restored = restore(result.session.anonymized, entries);
       expect(restored.missing).toEqual([]);
       expect(restored.segments.some((s) => s.kind === 'unknown')).toBe(false);
-      const places = result.detection.occurrences;
+      const places = result.replacements;
       const values = restored.segments.filter((s) => s.kind === 'value');
       expect(values).toHaveLength(places.length);
       values.forEach((value, i) => {
@@ -127,8 +128,12 @@ describe('with the model, on all test texts', () => {
     for (const { fixture, result } of all()) expect([fixture.name, result.leaks]).toEqual([fixture.name, []]);
   });
 
-  test('accuracy is not worse than the last recorded run', () => {
-    const now = { tuning: summary(runs.tuning), heldout: summary(runs.heldout) };
+  test('accuracy is not worse than the last recorded run', async () => {
+    const check = async (set: 'tuning' | 'heldout') => {
+      const texts = await Promise.all(loadFixtures(set).map((f) => pointsToMisses(f, model)));
+      return { pointed: texts.reduce((n, t) => n + t.tried - t.missed.length, 0), tried: texts.reduce((n, t) => n + t.tried, 0), noise: texts.reduce((n, t) => n + t.noise.length, 0) };
+    };
+    const now = { tuning: { ...summary(runs.tuning), check: await check('tuning') }, heldout: { ...summary(runs.heldout), check: await check('heldout') } };
     const file = 'tests/accuracy-baseline.json';
     if (process.env.RECORD_ACCURACY) writeFileSync(file, `${JSON.stringify(now, null, 2)}\n`);
     const recorded = JSON.parse(readFileSync(file, 'utf8')) as typeof now;
@@ -136,6 +141,8 @@ describe('with the model, on all test texts', () => {
       expect(now[set].expected, 'the test texts changed: record the accuracy again').toBe(recorded[set].expected);
       for (const [category, [found]] of Object.entries(recorded[set].byCategory)) expect(now[set].byCategory[category]![0], `${set} ${category}`).toBeGreaterThanOrEqual(found);
       for (const key of ['extra', 'split', 'merged', 'wrongCategory'] as const) expect(now[set][key], `${set} ${key}`).toBeLessThanOrEqual(recorded[set][key]);
+      expect(now[set].check.pointed, `${set}: suggested check`).toBeGreaterThanOrEqual(recorded[set].check.pointed);
+      expect(now[set].check.noise, `${set}: noise of the suggested check`).toBeLessThanOrEqual(recorded[set].check.noise);
     }
   });
 });

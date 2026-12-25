@@ -1,4 +1,4 @@
-import { CATEGORIES, defaultCategories, type Category } from '../core/categories';
+import { CATEGORIES, type Category } from '../core/categories';
 import { isDistinctive } from '../core/document';
 import { normalise } from '../core/normalise';
 import type { Entity, Occurrence } from '../core/types';
@@ -15,20 +15,19 @@ import { GUESS, MODEL, SHAPE, type Candidate, type Rule } from './rules/rule';
 export interface Detection {
   language: TextLanguage;
   entities: Entity[];
-  /** Sorted, never overlapping, offsets in the original text. */
+  /** Of all categories, also those that are off by default. Sorted, never overlapping, offsets in the original text. */
   occurrences: Occurrence[];
 }
 
 export interface DetectOptions {
   model: DetectWithModel;
-  categories?: ReadonlySet<Category>;
   /** Words the user wants hidden everywhere. */
   custom?: string[];
 }
 
 const RULES: Rule[] = [...common, ...czsk, companies];
 
-export async function detect(original: string, { model, categories = defaultCategories(), custom = [] }: DetectOptions): Promise<Detection> {
+export async function detect(original: string, { model, custom = [] }: DetectOptions): Promise<Detection> {
   const { text, toOriginal } = normalise(original);
   const language = guessLanguage(text);
 
@@ -41,19 +40,21 @@ export async function detect(original: string, { model, categories = defaultCate
       .filter((c) => !isLabel(text.slice(c.start, c.end), c.category)),
     ...names(text, language),
   ];
-  const found = widen(text, merge(text, candidates))
-    .map((c) => refine(text, c))
-    .filter((c) => categories.has(c.category));
+  const all = widen(text, merge(text, candidates)).map((c) => refine(text, c));
+  // Dates, amounts and offices stay visible by default, so they must not keep a name inside them from being hidden.
+  const [found, content] = [all.filter((c) => CATEGORIES[c.category].on), all.filter((c) => !CATEGORIES[c.category].on)];
 
   const people = findPeople(text, language, found);
   const others = groupOthers(text, found.filter((c) => c.category !== 'PERSON'), people.places);
+  const extra = groupOthers(text, content, [...people.places, ...others.places]);
 
-  const entities = [...people.linked.map((p) => p.entity), ...others.entities];
+  const entities = [...people.linked.map((p) => p.entity), ...others.entities, ...extra.entities];
   const places = [
     ...people.linked.flatMap((p, entity) =>
       p.mentions.map((m) => ({ ...people.places[m]!, entity, uncertain: people.places[m]!.uncertain || p.ambiguous || p.entity.valueUncertain })),
     ),
     ...others.places.map((p) => ({ ...p, entity: p.entity + people.linked.length })),
+    ...extra.places.map((p) => ({ ...p, entity: p.entity + people.linked.length + others.entities.length })),
   ];
   const occurrences = places
     .map(({ start, end, entity, uncertain }) => {
@@ -211,11 +212,13 @@ function canonical(category: Category, value: string): string {
 const companyName = (value: string) =>
   value.replace(/,?\s*(?:spol\. ?s ?r\. ?o\.|s\. ?r\. ?o\.|[akzo]\. ?[sz]\.|v\. ?o\. ?s\.|o\. ?p\. ?s\.|z\. ?ú\.|n\. ?o\.|Ltd\.?|Limited|LLC|Inc\.?|Corp\.?|PLC|LLP|GmbH|AG|SE)$/iu, '').trim();
 
-function groupOthers(text: string, found: Candidate[], people: Place[]) {
+function groupOthers(text: string, found: Candidate[], taken: Place[]) {
   const entities: Entity[] = [];
   const places: (Place & { entity: number })[] = [];
   const byValue = new Map<string, number>();
+  const before = new Coverage(text.length, taken);
   for (const { start, end, category, uncertain } of found) {
+    if (!before.isFree(start, end)) continue;
     const value = text.slice(start, end).replace(/[^\S\n]+/g, ' ');
     const key = canonical(category, value);
     // One real number, one tag, even if two rules disagree on what it is.
@@ -228,7 +231,7 @@ function groupOthers(text: string, found: Candidate[], people: Place[]) {
     places.push({ start, end, uncertain, entity });
   }
 
-  const covered = new Coverage(text.length, [...people, ...places]);
+  const covered = new Coverage(text.length, [...taken, ...places]);
   entities.forEach((entity, index) => {
     const wanted = new Set([entity.value, ...entity.forms, ...(entity.category === 'COMPANY' ? [companyName(entity.value)] : [])]);
     for (const value of wanted) {
@@ -243,6 +246,40 @@ function groupOthers(text: string, found: Candidate[], people: Place[]) {
     }
   });
   return { entities, places };
+}
+
+export interface Found {
+  /** Base form for the key. */
+  value: string;
+  /** Every place it occurs in, in all its forms. */
+  places: { start: number; end: number }[];
+}
+
+/** For a word the user hides by hand: its base form and all places, offsets in the original text. */
+export function findEverywhere(original: string, value: string, category: Category): Found {
+  const { text, toOriginal } = normalise(original);
+  const wanted = normalise(value).text.replace(/\s+/g, ' ').trim();
+  const language = guessLanguage(text);
+  let base = wanted;
+  let forms = [wanted, wanted.toUpperCase()];
+  if (category === 'PERSON' && /^\p{Lu}/u.test(wanted)) {
+    const [person] = linkPeople([{ text: wanted, hint: null }], text, language);
+    base = person!.entity.value;
+    const { full, surname } = formsToSearch(person!.entity, language);
+    // Longest first, so that "Jan Novák" is one place and not a visible "Jan" with a hidden "Novák".
+    forms = [...full, ...surname, wanted].flatMap((f) => [f, f.toUpperCase()]).sort((a, b) => b.length - a.length);
+  } else if (category === 'COMPANY') forms.push(companyName(wanted));
+  const covered = new Coverage(text.length, []);
+  const places: Found['places'] = [];
+  for (const form of new Set(forms)) {
+    for (const place of form ? search(text, form) : []) {
+      if (!covered.isFree(place.start, place.end)) continue;
+      covered.add(place);
+      const [start, end] = toOriginal(place.start, place.end);
+      places.push({ start, end });
+    }
+  }
+  return { value: base, places: places.sort((a, b) => a.start - b.start) };
 }
 
 /** Finds a value as a whole word. Long numbers are found in any spacing. */

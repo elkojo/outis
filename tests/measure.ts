@@ -1,4 +1,7 @@
-import { anonymize, type Anonymized } from '../src/anonymize';
+import { anonymize } from '../src/anonymize';
+import { suggest } from '../src/check/suggest';
+import { Review } from '../src/core/review';
+import { detect, findEverywhere } from '../src/detect';
 import type { DetectWithModel } from '../src/detect/model';
 import { loadFixtures, loadModelFromDisk, type Fixture } from './fixtures';
 
@@ -15,7 +18,11 @@ export interface Score {
   wrongCategory: string[];
 }
 
-export function score({ text, expected }: Fixture, { detection: { occurrences, entities } }: Anonymized): Score {
+type Anonymized = Awaited<ReturnType<typeof anonymize>>;
+
+export function score({ text, expected }: Fixture, { review }: Anonymized): Score {
+  const occurrences = review.places.filter((p) => p.hidden);
+  const entities = Object.fromEntries(review.subjects().map(({ subject }) => [subject.id, subject]));
   const result: Score = { byCategory: {}, missed: [], extra: [], split: [], merged: [], wrongCategory: [] };
   const idsOfEntity = new Map<number, Set<string>>();
   const entitiesOfId = new Map<string, Set<number>>();
@@ -70,9 +77,40 @@ export async function report({ details, heldout }: { details: boolean; heldout: 
     console.log(Object.entries(byCategory).sort().map(([c, [f, n]]) => `${c} ${f}/${n}`).join(', '));
     if (!details || set === 'heldout') continue;
     for (const { fixture, result, score: s } of runs) {
-      console.log(`\n--- ${fixture.name} (${result.detection.language})`);
+      console.log(`\n--- ${fixture.name} (${result.language})`);
       for (const key of ['missed', 'extra', 'split', 'merged', 'wrongCategory'] as const) if (s[key].length) console.log(`${key}:\n   ${s[key].join('\n   ')}`);
       if (result.leaks.length) console.log('leaks:', result.leaks.map((l) => `${result.session.anonymized.slice(l.start - 15, l.end + 10)} <- ${result.entries[l.entry]!.value}`));
     }
+  }
+}
+
+/** Takes one value at a time out of the detection, as if it had been missed, and asks whether the suggested check points to it. */
+export async function pointsToMisses({ text, expected }: Fixture, detectAll: DetectWithModel) {
+  const detection = await detect(text, { model: detectAll });
+  const missed: string[] = [];
+  let tried = 0;
+  const seen = new Set<string>();
+  for (const e of expected) {
+    const over = detection.occurrences.filter((o) => o.start < e.end && o.end > e.start);
+    const gone = new Set(over.map((o) => o.entity));
+    // Two mentions of one person are one possible miss, but only if they are written the same way.
+    const id = `${e.id} ${text.slice(e.start, e.end)}`;
+    if (!gone.size || seen.has(id)) continue;
+    seen.add(id);
+    const review = new Review(text, { ...detection, occurrences: detection.occurrences.filter((o) => !gone.has(o.entity)) }, findEverywhere);
+    tried++;
+    if (!suggest(review).some((s) => s.places.some((p) => p.start < e.end && p.end > e.start))) missed.push(`${e.category} "${text.slice(e.start, e.end)}"`);
+  }
+  const noise = suggest(new Review(text, detection, findEverywhere)).map((s) => `${s.reason} "${s.text}"`);
+  return { tried, missed, noise };
+}
+
+export async function reportCheck() {
+  const model = await loadModelFromDisk();
+  for (const set of ['tuning', 'heldout'] as const) {
+    const runs = await Promise.all(loadFixtures(set).map(async (f) => ({ name: f.name, ...(await pointsToMisses(f, model)) })));
+    const sum = (f: (r: (typeof runs)[number]) => number) => runs.reduce((n, r) => n + f(r), 0);
+    console.log(`\n${set}: the check points to ${sum((r) => r.tried - r.missed.length)} of ${sum((r) => r.tried)} revealed values, ${sum((r) => r.noise.length)} suggestions in ${runs.length} fully hidden texts`);
+    if (set === 'tuning') for (const r of runs) console.log(`${r.name}\n   not pointed to: ${r.missed.join(', ')}\n   suggestions: ${r.noise.join(', ')}`);
   }
 }

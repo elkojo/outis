@@ -206,7 +206,11 @@ export function formsToSearch(entity: Entity, language: TextLanguage): { full: s
   const parts = entity.value.split(' ');
   const last = parts.at(-1)!;
   const known = [entity.value, ...entity.forms];
-  if (parts.length < 2) return { full: [], surname: [...new Set(known.filter((f) => !f.includes(' ')))] };
+  if (parts.length < 2) {
+    const part = MALE.has(last) || FEMALE.has(last) ? 'first' : 'last';
+    const gender = FEMALE.has(last) || (part === 'last' && /(?:ová|[^o]á)$/u.test(last)) ? 'f' : 'm';
+    return { full: [], surname: [...new Set([...known.filter((f) => !f.includes(' ')), ...wordForms(last, part, gender, language)])] };
+  }
   const first = parts[0]!;
   const full = new Set(known.filter((f) => f.includes(' ')));
   const surname = new Set([last]);

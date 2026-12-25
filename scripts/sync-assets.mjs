@@ -26,7 +26,6 @@ const files = [
   engine('tesseract-core-lstm.wasm.js'),
   engine('tesseract-core-simd-lstm.wasm.js'),
   engine('tesseract-core-relaxedsimd-lstm.wasm.js'),
-  { to: 'markdown/anydoc_wasm_bg.wasm', copy: packageFile('@firecrawl/anydoc-wasm/anydoc_wasm_bg.wasm') },
 ];
 
 const sha256 = (bytes) => createHash('sha256').update(bytes).digest('hex');

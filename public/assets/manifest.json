@@ -1,9 +1,5 @@
 {
   "files": {
-    "markdown/anydoc_wasm_bg.wasm": {
-      "bytes": 6698015,
-      "sha256": "09c5390769f65236a186d1d39a12b61a66cc6a1b6fd3c5961baef24a7c6e9b62"
-    },
     "model/onnx/model_q4e.onnx": {
       "bytes": 15492704,
       "sha256": "576a030d803517d21423a2dc97d7a83fcb68563eec768ee7fbb0d95da91def40"

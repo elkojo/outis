@@ -46,6 +46,23 @@ export interface Leak {
   entry: number;
   start: number;
   end: number;
+  /** What was found, in the normalised form. */
+  text: string;
+}
+
+/**
+ * Lets through what the user left visible on purpose. Each such place excuses one find, so a further copy still counts.
+ * For a file with many parts, use one filter for all of them.
+ */
+export function excuseVisible(visible: string[]): (leaks: Leak[]) => Leak[] {
+  const left = visible.map((v) => normalise(v).text);
+  return (leaks) =>
+    leaks.filter(({ text }) => {
+      const i = left.findIndex((v) => v.includes(text));
+      if (i < 0) return true;
+      left[i] = left[i]!.replace(text, '');
+      return false;
+    });
 }
 
 /**
@@ -61,7 +78,7 @@ export function findLeaks(output: string, entries: KeyEntry[]): Leak[] {
       if (!isDistinctive(variant)) continue;
       for (const match of text.matchAll(looseValue(variant))) {
         const [start, end] = toOriginal(match.index, match.index + match[0].length);
-        leaks.push({ entry, start, end });
+        leaks.push({ entry, start, end, text: match[0] });
       }
     }
   });

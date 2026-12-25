@@ -1,0 +1,204 @@
+import { CATEGORIES, type Category } from './categories';
+import { excuseVisible, findLeaks, render, type Leak } from './document';
+import { normalise } from './normalise';
+import type { Session } from './restore';
+import { createNumbers, formatTag } from './tags';
+import type { Entity, KeyEntry, Occurrence } from './types';
+
+export interface Place {
+  id: number;
+  start: number;
+  end: number;
+  entity: number;
+  hidden: boolean;
+  /** Wants a look from the user. Any decision about the place clears it. */
+  uncertain: boolean;
+}
+
+export interface Subject {
+  id: number;
+  /** Stays the same during the whole review, so tags do not jump around. */
+  number: number;
+  category: Category;
+  value: string;
+}
+
+interface State {
+  places: readonly Place[];
+  subjects: ReadonlyMap<number, Subject>;
+}
+
+export interface Outcome {
+  session: Session;
+  entries: KeyEntry[];
+  /** Hidden places in order, as offsets and tags for a file writer. */
+  replacements: { start: number; end: number; replacement: string }[];
+  leaks: Leak[];
+  /** Texts the user left visible on purpose. */
+  visible: string[];
+}
+
+/** Finds the base form and all places of a value. Comes from the detection, so that this file needs no language rules. */
+export type FindEverywhere = (text: string, value: string, category: Category) => { value: string; places: { start: number; end: number }[] };
+
+/** What is hidden in one document, and every decision the user makes about it. */
+export class Review {
+  private state: State;
+  private readonly history: State[] = [];
+  private readonly nextNumber: () => number;
+  private nextId = 0;
+
+  constructor(
+    readonly text: string,
+    detection: { entities: Entity[]; occurrences: Occurrence[] },
+    private readonly findEverywhere: FindEverywhere,
+    categories: ReadonlySet<Category> = new Set((Object.keys(CATEGORIES) as Category[]).filter((c) => CATEGORIES[c].on)),
+  ) {
+    this.nextNumber = createNumbers([text]);
+    const subjects = new Map(detection.entities.map((e, id) => [id, { id, number: this.nextNumber(), category: e.category, value: e.value }]));
+    this.nextId = detection.entities.length;
+    this.state = {
+      subjects,
+      places: detection.occurrences.map((o) => {
+        const hidden = categories.has(detection.entities[o.entity]!.category);
+        return { id: this.nextId++, start: o.start, end: o.end, entity: o.entity, hidden, uncertain: o.uncertain && hidden };
+      }),
+    };
+  }
+
+  get places(): readonly Place[] {
+    return this.state.places;
+  }
+  subject(id: number): Subject {
+    return this.state.subjects.get(id)!;
+  }
+  textOf(place: { start: number; end: number }): string {
+    return this.text.slice(place.start, place.end);
+  }
+  tagOf(place: Place): string {
+    const { category, number } = this.subject(place.entity);
+    return formatTag(category, number);
+  }
+  /** Subjects that occur in the document, each with its places. */
+  subjects(): { subject: Subject; places: Place[] }[] {
+    const groups = new Map<number, Place[]>();
+    for (const place of this.places) groups.get(place.entity)?.push(place) ?? groups.set(place.entity, [place]);
+    return [...groups].map(([id, places]) => ({ subject: this.subject(id), places }));
+  }
+
+  get canUndo(): boolean {
+    return this.history.length > 0;
+  }
+  undo(): void {
+    this.state = this.history.pop() ?? this.state;
+  }
+  private change(places: readonly Place[], subjects = this.state.subjects): void {
+    this.history.push(this.state);
+    this.state = { places: [...places].sort((a, b) => a.start - b.start), subjects };
+  }
+  private update(test: (place: Place) => boolean, change: Partial<Place>): void {
+    this.change(this.places.map((p) => (test(p) ? { ...p, ...change } : p)));
+  }
+
+  /** Hides or shows one place, all places of a value, or a category. */
+  setPlace(id: number, hidden: boolean): void {
+    this.update((p) => p.id === id, { hidden, uncertain: false });
+  }
+  setSubject(id: number, hidden: boolean): void {
+    this.update((p) => p.entity === id, { hidden, uncertain: false });
+  }
+  setCategory(category: Category, hidden: boolean): void {
+    this.update((p) => this.subject(p.entity).category === category, hidden ? { hidden } : { hidden, uncertain: false });
+  }
+
+  /** Hides a selection and every other copy of it. Returns how many places were newly hidden. */
+  hide(start: number, end: number, category: Category): number {
+    const raw = this.text.slice(start, end);
+    start += raw.length - raw.trimStart().length;
+    end -= raw.length - raw.trimEnd().length;
+    if (start >= end) return 0;
+    return this.hideAll(this.text.slice(start, end), category, { start, end });
+  }
+  /** Hides a word typed by the user wherever it occurs, in all its forms. */
+  hideWord(word: string, category: Category): number {
+    return word.trim() ? this.hideAll(word.trim(), category) : 0;
+  }
+
+  private hideAll(value: string, category: Category, selection?: { start: number; end: number }): number {
+    const found = this.findEverywhere(this.text, value, category);
+    const overlaps = (a: { start: number; end: number }, b: { start: number; end: number }) => a.start < b.end && a.end > b.start;
+    const wanted = [...(selection ? [selection] : []), ...found.places.filter((p) => !selection || !overlaps(p, selection))];
+    if (!wanted.length) return 0;
+
+    // The selection wins over what it touches. A copy elsewhere never cuts into something already hidden.
+    const touched = selection ? this.places.filter((p) => overlaps(p, selection)) : [];
+    if (selection) {
+      selection.start = Math.min(selection.start, ...touched.map((p) => p.start));
+      selection.end = Math.max(selection.end, ...touched.map((p) => p.end));
+    }
+    let kept = this.places.filter((p) => !touched.includes(p));
+    const subject = this.sameSubject(found.value, value, category) ?? { id: this.nextId++, number: this.nextNumber(), category, value: found.value };
+    const added: Place[] = [];
+    for (const { start, end } of wanted) {
+      const there = kept.filter((p) => overlaps(p, { start, end }));
+      if (there.some((p) => p.hidden)) continue;
+      kept = kept.filter((p) => !there.includes(p));
+      added.push({ id: this.nextId++, start, end, entity: subject.id, hidden: true, uncertain: false });
+    }
+    if (added.length) this.change([...kept, ...added], new Map(this.state.subjects).set(subject.id, subject));
+    return added.length;
+  }
+
+  private sameSubject(base: string, form: string, category: Category): Subject | undefined {
+    const fits = this.subjects().filter(({ subject, places }) => subject.category === category && (subject.value === base || places.some((p) => this.flat(p) === form)));
+    return fits.length === 1 ? fits[0]!.subject : undefined;
+  }
+
+  /** Both are the same person or thing: the places of `other` get the tag of `id`. */
+  merge(id: number, other: number): void {
+    if (id !== other) this.update((p) => p.entity === other, { entity: id, uncertain: false });
+  }
+  /** This place is somebody else: it gets a tag of its own. */
+  split(placeId: number): void {
+    const place = this.places.find((p) => p.id === placeId)!;
+    const { category } = this.subject(place.entity);
+    const subject = { id: this.nextId++, number: this.nextNumber(), category, value: this.findEverywhere(this.text, this.flat(place), category).value };
+    const places = this.places.map((p) => (p.id === placeId ? { ...p, entity: subject.id, hidden: true, uncertain: false } : p));
+    this.change(places, new Map(this.state.subjects).set(subject.id, subject));
+  }
+  /** Corrects the base form written to the key. */
+  rename(id: number, value: string): void {
+    const clean = value.replace(/\s+/g, ' ').trim();
+    if (clean) this.change(this.places, new Map(this.state.subjects).set(id, { ...this.subject(id), value: clean }));
+  }
+
+  private flat(place: { start: number; end: number }): string {
+    return normalise(this.textOf(place)).text.replace(/[^\S\n]+/g, ' ').replace(/ ?\n ?/g, ' ');
+  }
+
+  outcome(): Outcome {
+    const hidden = this.places.filter((p) => p.hidden);
+    const used = [...new Set(hidden.map((p) => p.entity))].map((id) => this.subject(id));
+    const index = new Map(used.map((s, i) => [s.id, i]));
+    const entries = used.map(({ id, number, category, value }) => ({
+      number,
+      category,
+      value,
+      forms: [...new Set(hidden.filter((p) => p.entity === id).map((p) => this.flat(p)))].filter((f) => f !== value),
+    }));
+    const session = render(
+      this.text,
+      hidden.map((p) => ({ start: p.start, end: p.end, entity: index.get(p.entity)!, uncertain: false })),
+      used.map((s) => s.number),
+      used.map((s) => ({ category: s.category, value: s.value, forms: [], valueUncertain: false })),
+    );
+    const visible = this.places.filter((p) => !p.hidden).map((p) => this.textOf(p));
+    return {
+      session,
+      entries,
+      visible,
+      replacements: hidden.map((p) => ({ start: p.start, end: p.end, replacement: this.tagOf(p) })),
+      leaks: excuseVisible(visible)(findLeaks(session.anonymized, entries)),
+    };
+  }
+}
