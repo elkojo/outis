@@ -318,7 +318,9 @@
     "label": "Slovo do názvov súborov (nepovinné)",
     "labelHint": "Dokument aj kľúč dostanú rovnaký kód {code}, takže spoznáte, že patria k sebe. Príklad: {name}",
     "labelHidden": "Toto slovo je v dokumente skryté, preto sa v názvoch súborov nepoužije.",
-    "checkHint": "V dokumente tu bolo viac tvarov, napríklad celé meno a len krstné meno. Kliknutím na miesto vyberiete správny."
+    "checkHint": "V dokumente tu bolo viac tvarov, napríklad celé meno a len krstné meno. Kliknutím na miesto vyberiete správny.",
+    "toSupport": "Podporiť Outis",
+    "helped": "Pomohol vám Outis?"
   },
   "help": {
     "title": "Ako Outis funguje",
@@ -417,5 +419,34 @@
       }
     ],
     "source": "Zdrojový kód (AGPL-3.0) a licencie"
+  },
+  "support": {
+    "title": "Podporte Outis",
+    "lead": [
+      "Outis je zadarmo pre každého, bez reklám a bez účtu. Ak vám pomohol, môžete podporiť jeho ďalší vývoj.",
+      "Je to dobrovoľné a nič sa tým neodomyká: celý nástroj majú všetci."
+    ],
+    "coins": {
+      "lightning": {
+        "name": "Lightning",
+        "hint": "Bitcoin, aj na malé sumy. Sumu zvolíte vo svojej peňaženke."
+      },
+      "monero": {
+        "name": "Monero",
+        "hint": "XMR. Odosielateľ aj suma zostanú súkromné."
+      },
+      "zcash": {
+        "name": "Zcash",
+        "hint": "ZEC, chránená (shielded) adresa. Vaša peňaženka musí poznať zjednotené adresy (u1)."
+      }
+    },
+    "copy": "Kopírovať adresu",
+    "open": "Otvoriť v peňaženke",
+    "code": "QR kód",
+    "after": [
+      "Platíte vo svojej peňaženke. Táto stránka nič neodosiela a nedozvie sa, či ste zaplatili.",
+      "Platba sa nedá vziať späť. Po vložení adresy porovnajte jej prvé a posledné znaky."
+    ],
+    "toStart": "Skryť mená v dokumente"
   }
 }

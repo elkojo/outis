@@ -207,6 +207,16 @@ dialog .actions { margin-top: 1rem; }
 .help #steps .points { list-style: decimal; }
 .help .actions { gap: 0.75rem 2rem; }
 
+/* Support: cloakroom tickets, the code is the part to tear off */
+.tickets { display: grid; gap: 1.25rem; }
+.ticket { display: grid; grid-template-columns: minmax(0, 1fr) 13rem; background: var(--paper); border: 1px solid var(--line); border-radius: 0.3rem; }
+.ticket .stub { display: grid; gap: 0.75rem; align-content: center; justify-items: start; padding: 1.5rem; }
+.ticket h2 { font-size: 1.2rem; line-height: 1.4; }
+.ticket .address { overflow-wrap: anywhere; user-select: all; }
+.ticket .actions { gap: 0.5rem 1rem; }
+.ticket .code { display: grid; align-items: center; padding: 0.75rem; border-left: 2px dashed var(--line); }
+.ticket svg { display: block; width: 100%; max-width: 15rem; margin: auto; fill: var(--ink); }
+
 /* Restore: hand in two things, get one back */
 .restore-start { max-width: 48rem; margin: 0 auto; display: grid; gap: 1rem; padding-top: clamp(0.5rem, 4vh, 3rem); }
 .restore-start h1 { font: 800 clamp(1.9rem, 3.4vw, 2.9rem)/1.05 var(--headline); font-stretch: 100%; }
@@ -245,5 +255,7 @@ dialog .actions { margin-top: 1rem; }
   .toolbar .to-panel { order: 1; }
   .toolbar #start-over { order: 2; }
   button, select { min-height: 2.75rem; }
+  .ticket { grid-template-columns: minmax(0, 1fr); }
+  .ticket .code { border-left: 0; border-top: 2px dashed var(--line); }
 }
 @media (prefers-reduced-motion: reduce) { .demo.turned .tag { animation: none; } }

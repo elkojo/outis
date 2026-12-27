@@ -164,7 +164,8 @@ function showStart(root: HTMLElement, texts: Texts, language: Language) {
         status,
         h('p', { className: 'promise' }, ui.promise),
         h('p', { className: 'other-way' }, `${ui.haveAnswer} `, h('a', { href: 'restore/' }, ui.toRestore)),
-        h('p', {}, h('a', { href: 'help/', id: 'to-help' }, ui.toHelp)))),
+        h('p', {}, h('a', { href: 'help/', id: 'to-help' }, ui.toHelp)),
+        h('p', {}, h('a', { href: 'support/', id: 'to-support' }, ui.toSupport)))),
   );
 }
 

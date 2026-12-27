@@ -317,7 +317,9 @@
     "label": "Word for the file names (optional)",
     "labelHint": "Document and key both get the code {code}, so you can see that they belong together. Example: {name}",
     "labelHidden": "This word is hidden in your document, so it will not be used in the file names.",
-    "checkHint": "The document used more than one form here, for example a full name and only the first name. Click a place to choose."
+    "checkHint": "The document used more than one form here, for example a full name and only the first name. Click a place to choose.",
+    "toSupport": "Support Outis",
+    "helped": "Did Outis help you?"
   },
   "help": {
     "title": "How Outis works",
@@ -416,5 +418,34 @@
       }
     ],
     "source": "Source code (AGPL-3.0) and licenses"
+  },
+  "support": {
+    "title": "Support Outis",
+    "lead": [
+      "Outis is free for everyone, without ads or accounts. If it helped you, you can support further work on it.",
+      "It is voluntary and unlocks nothing: everybody gets the whole tool."
+    ],
+    "coins": {
+      "lightning": {
+        "name": "Lightning",
+        "hint": "Bitcoin, also for small amounts. You choose the amount in your wallet."
+      },
+      "monero": {
+        "name": "Monero",
+        "hint": "XMR. Sender and amount stay private."
+      },
+      "zcash": {
+        "name": "Zcash",
+        "hint": "ZEC, shielded address. Your wallet has to support unified addresses (u1)."
+      }
+    },
+    "copy": "Copy address",
+    "open": "Open in a wallet",
+    "code": "QR code",
+    "after": [
+      "You pay in your own wallet. This page sends nothing and does not learn whether you paid.",
+      "Payments cannot be taken back. After pasting, compare the first and last characters of the address."
+    ],
+    "toStart": "Hide names in a document"
   }
 }

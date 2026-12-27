@@ -34,7 +34,7 @@ test('a text or Word file loads neither the PDF engine nor the reader for scans'
   expect(network.requests.map((r) => r.url()).filter((url) => /assets\/(?:ocr|pdf)|pdf\.worker|prepare\.worker|tesseract|traineddata/.test(url))).toEqual([]);
 });
 
-for (const path of ['restore/', 'help/']) {
+for (const path of ['restore/', 'help/', 'support/']) {
   test(`${path} opens and contacts only the own site`, async ({ page, network }) => {
     expect((await page.goto(path))?.status()).toBe(200);
     expect(network.strays()).toEqual([]);

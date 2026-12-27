@@ -18,6 +18,8 @@ export class RestoreState {
   key: { name: string; entries: KeyEntry[] } | null = null;
   problem: Problem | null = null;
   result: { answer: Answer; restored: Restored } | null = null;
+  /** The restored document was downloaded or copied. */
+  taken = false;
   /** Tags that stayed in the finished file. */
   left: string[] = [];
   /** Set by the screen that shows this state. */
@@ -61,6 +63,7 @@ export class RestoreState {
 
   run() {
     this.problem = null;
+    this.taken = false;
     this.left = [];
     if (!this.answer && isKey(this.text)) this.problem = (ui) => ui.keyAsAnswer;
     else if (this.entries) {
@@ -226,6 +229,7 @@ export function restoreScreen(state: RestoreState, { ui }: Texts, language: Lang
         const left = parts.flatMap((part) => restore(part, state.entries!).segments).filter((s) => s.kind === 'value').map((s) => s.found);
         state.left = [...new Set(left)];
         download(file);
+        state.taken = true;
         drawPanel();
       } catch (error) {
         failed.replaceChildren(h('p', { className: 'problem', role: 'alert' }, explain(error)(ui)));
@@ -243,12 +247,18 @@ export function restoreScreen(state: RestoreState, { ui }: Texts, language: Lang
           answer.kind === 'pdf' && h('p', {}, ui.answerPdf),
           h('div', { className: 'actions' },
             button('download', ui.downloadResult, () => void save(), { className: 'primary' }),
-            answer.kind !== 'docx' && answer.kind !== 'pdf' && button('copy-result', ui.copy, () => void navigator.clipboard.writeText(segments.map((s) => s.text).join('')).then(() => (copied.textContent = ui.copied))),
+            answer.kind !== 'docx' && answer.kind !== 'pdf' && button('copy-result', ui.copy, () => void navigator.clipboard.writeText(segments.map((s) => s.text).join('')).then(() => {
+              state.taken = true;
+              copied.textContent = ui.copied;
+              drawPanel();
+            })),
             copied),
           failed,
           state.left.length > 0 && h('div', { className: 'problem', id: 'left', role: 'alert' }, h('p', {}, ui.left), h('ul', {}, ...state.left.map((t) => h('li', {}, t)))),
           !changed.length && !endings.length && !unknown.length && values.length > 0 && h('p', { className: 'done' }, ui.nothingToCheck),
-          h('p', { className: 'problem', id: 'limits' }, ui.limits)),
+          h('p', { className: 'problem', id: 'limits' }, ui.limits),
+          // A new tab, so that the restored text here is not lost.
+          state.taken && h('p', { className: 'soft', id: 'helped' }, `${ui.helped} `, h('a', { href: `${import.meta.env.BASE_URL}support/`, target: '_blank', rel: 'noopener' }, ui.toSupport))),
         list(ui.check, 'check', endings.map((v) => ({ label: arrow(v), segment: v })), ui.checkHint),
         list(ui.unknown, 'unknown', unknown.map((s) => ({ label: s.text, segment: s }))),
         list(ui.altered, 'altered', changed.map((v) => ({ label: arrow(v), segment: v }))),
