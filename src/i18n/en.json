@@ -421,10 +421,7 @@
   },
   "support": {
     "title": "Support Outis",
-    "lead": [
-      "Outis is free for everyone, without ads or accounts. If it helped you, you can support further work on it.",
-      "It is voluntary and unlocks nothing: everybody gets the whole tool."
-    ],
+    "lead": "Outis is free for everyone, without ads or accounts. If it helped you, you can support further work on it. It is voluntary and unlocks nothing: everybody gets the whole tool.",
     "coins": {
       "lightning": {
         "name": "Lightning",

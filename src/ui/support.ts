@@ -8,7 +8,7 @@ start((root, { support, ui }) => {
   document.title = `${support.title} | Outis`;
   root.append(h('div', { className: 'help' },
     h('h1', {}, support.title),
-    h('section', {}, ...support.lead.map((t) => h('p', {}, t))),
+    h('p', {}, support.lead),
     h('ul', { className: 'tickets' }, ...COINS.map((coin) => {
       const { address, link } = ADDRESSES[coin];
       const { name, hint } = support.coins[coin];

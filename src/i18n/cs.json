@@ -422,10 +422,7 @@
   },
   "support": {
     "title": "Podpořte Outis",
-    "lead": [
-      "Outis je zdarma pro každého, bez reklam a bez účtu. Pokud vám pomohl, můžete podpořit jeho další vývoj.",
-      "Je to dobrovolné a nic se tím neodemyká: celý nástroj mají všichni."
-    ],
+    "lead": "Outis je zdarma pro každého, bez reklam a bez účtu. Pokud vám pomohl, můžete podpořit jeho další vývoj. Je to dobrovolné a nic se tím neodemyká: celý nástroj mají všichni.",
     "coins": {
       "lightning": {
         "name": "Lightning",
