@@ -49,7 +49,7 @@ jobs:
       - run: npm ci
       - run: npm run build
         env:
-          OUTIS_SITE: https://elkojo.github.io/outis/
+          OUTIS_SITE: https://outis.fit/
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
           path: dist
