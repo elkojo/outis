@@ -81,6 +81,8 @@ a { color: var(--wine); text-underline-offset: 0.2em; }
 .question { margin-top: 0.75rem; padding: 1.25rem; background: var(--paper); border: 1px solid var(--line); border-left: 5px solid var(--wine); }
 .question label { display: grid; gap: 0.25rem; justify-items: start; margin-block: 0.75rem; }
 .question .soft { margin-top: 0.75rem; }
+.steps { list-style: decimal; margin: 1.25rem 0 0; padding-left: 1.4rem; max-width: 34rem; display: grid; gap: 0.4rem; }
+.steps li::marker { font-weight: 800; color: var(--wine); }
 .start .status { min-height: 1.6em; margin-top: 0.75rem; }
 .start .promise { margin-top: 0.5rem; font-weight: 600; }
 .start .other-way { margin-top: 1.5rem; }
@@ -129,6 +131,7 @@ a { color: var(--wine); text-underline-offset: 0.2em; }
 .cover { background: rgb(90 26 58 / 0.28); border-bottom: 2px solid var(--wine); pointer-events: none; }
 .read { position: absolute; border-bottom: 1px solid rgb(0 0 0 / 0.3); pointer-events: none; }
 .here { position: absolute; outline: 3px solid var(--amber); outline-offset: 3px; pointer-events: none; }
+.lost { position: absolute; background: rgb(0 0 0 / 0.45); pointer-events: none; }
 .cover.uncertain { background: rgb(240 180 41 / 0.35); border-bottom: 2px dashed var(--amber-ink); }
 .area { background: rgb(0 0 0 / 0.78); cursor: move; touch-action: none; }
 .area button { position: absolute; top: 0; left: 0; min-height: 0; padding: 0.1rem 0.5rem; border: 0; border-radius: 0; font-size: 0.9rem; opacity: 0; }
@@ -157,6 +160,14 @@ a { color: var(--wine); text-underline-offset: 0.2em; }
 .suggestions li { display: grid; gap: 0.35rem; }
 .suggestions .actions button { min-height: 2.1rem; padding-block: 0.15rem; }
 .blind { display: grid; gap: 0.35rem; padding-left: 1.1rem; list-style: disc; }
+.kind { display: grid; gap: 0.35rem; padding: 0.75rem 1rem; background: var(--paper); border: 1px solid var(--line); border-radius: 0.3rem; overflow-wrap: anywhere; }
+.pictures { display: grid; gap: 0.9rem; }
+.pictures li { display: grid; gap: 0.35rem; }
+.pictures .preview { padding: 0.5rem; background: var(--paper); border: 1px solid var(--line); border-radius: 0.3rem; }
+.pictures img { display: block; max-width: 100%; max-height: 9rem; margin: auto; }
+.pictures .remove img { opacity: 0.15; }
+.pictures button[aria-pressed='true'] { background: var(--ink); color: var(--paper); }
+
 .check { display: flex; gap: 0.6rem; align-items: flex-start; font-weight: 600; }
 .check input { margin-top: 0.2rem; }
 .groups { display: grid; gap: 1rem; margin-top: 0.75rem; }
@@ -178,6 +189,11 @@ dialog .actions { margin-top: 1rem; }
 /* The way out stays in view, with the number of open items next to it. */
 @media (min-width: 62.01rem) and (min-height: 40rem) {
   .panel { padding-bottom: 0; }
+  /* The download stays in reach, but the checks need the room. */
+  .panel > .stuck { padding-block: 0.6rem; gap: 0.4rem; }
+  .panel > .stuck h2 { font-size: 1rem; }
+  .panel > .stuck :is(#open-items, #open-pictures) { font-size: 0.9rem; line-height: 1.3; }
+  .panel > .stuck .actions button { min-height: 2.1rem; padding-block: 0.15rem; }
   .panel > .stuck { position: sticky; bottom: 0; margin-inline: -0.25rem; padding-inline: 0.25rem; background: var(--mist); border-top: 2px solid var(--ink); }
 }
 

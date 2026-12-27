@@ -72,6 +72,8 @@ export const czsk: Rule[] = [
     /(?<![\p{L}\d])(?:\p{Lu}[\p{L}.]*|\d{1,2}\.)(?: (?!č\.)[\p{L}\d.]+){0,4} (?:č\. ?p\. ?)?\d{1,4}(?:\/\d{1,4})?[a-zA-Z]?, ?(?:PSČ:? ?)?\d{3} ?\d{2} \p{Lu}\p{L}+(?:(?: - |[ -])(?:(?:nad|pod|u|v|na|při|pri) \p{Lu}\p{L}+|\p{Lu}\p{L}+|\d{1,2}(?![\d./])))*/gu,
     () => SHAPE,
   ),
+  // "Na Výsluní 9, Kuřim 664 34"
+  pattern('ADDRESS', /(?<=\d[a-zA-Z]?, ?)\p{Lu}\p{L}+(?:[ -]\p{Lu}\p{L}+)*,? (?:PSČ:? ?)?\d{3} \d{2}(?![\d/-]|[ .,]\d| (?:Kč|€|EUR|CZK))/gu, () => SHAPE),
   pattern('ADDRESS', /(?<![\p{L}\d]|\d )(?:PSČ:? ?)?\d{3} \d{2} \p{Lu}\p{L}+(?:[ -]\p{Lu}\p{L}+)*/gu, () => GUESS),
 
   pattern(

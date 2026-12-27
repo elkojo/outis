@@ -32,9 +32,12 @@ function settle(text: string, group: Ranked[]): Candidate[] {
       pieces = pieces.flatMap((piece) => {
         if (piece.end <= strong.start || piece.start >= strong.end) return [piece];
         // The same kind of thing, only longer: "2" of "+420 777 000 142".
-        if (piece.category === strong.category && piece.start <= strong.start && piece.end >= strong.end) {
-          strong.start = piece.start;
-          strong.end = piece.end;
+        // Two halves of one address belong together too: "14 Harbour Lane, Bristol BS1" and "Bristol BS1 4QT".
+        const whole = { start: Math.min(strong.start, piece.start), end: Math.max(strong.end, piece.end) };
+        const covers = piece.start <= strong.start && piece.end >= strong.end;
+        const free = kept.every((k) => k === strong || k.end <= whole.start || k.start >= whole.end);
+        if (piece.category === strong.category && free && (covers || piece.category === 'ADDRESS')) {
+          Object.assign(strong, whole);
           return [];
         }
         return [
@@ -60,7 +63,9 @@ const KEEPS_STOP = new Set<Category>(['COMPANY', 'PERSON', 'SECRET', 'CUSTOM', '
 
 function trim(text: string, piece: Candidate): Candidate | null {
   const value = text.slice(piece.start, piece.end);
-  const lead = /^[\s,;:.()<>"„“”-]*/u.exec(value)![0].length;
+  let lead = /^[\s,;:.()<>"„“”-]*/u.exec(value)![0].length;
+  // "(01752) 496 0155": a bracket that closes inside the value belongs to it.
+  if (value[lead - 1] === '(' && /^[^()]*\)/.test(value.slice(lead))) lead--;
   const tail = (KEEPS_STOP.has(piece.category) ? /[\s,;:<>"„“”-]*$/u : /[\s.,;:<>"„“”-]*$/u).exec(value)![0].length;
   return lead + tail >= value.length ? null : { ...piece, start: piece.start + lead, end: piece.end - tail };
 }

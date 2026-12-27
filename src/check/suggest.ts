@@ -71,6 +71,12 @@ export function suggest(review: Review, { scanned = false } = {}): Suggestion[] 
     if (digitHidden(gap(end, 1)) || (digitHidden(gap(start - 1, -1)) && !/^[.,)]/.test(text.slice(end, end + 1)) && m[0].length >= 2)) add(start, end, 'partial', 'CUSTOMER_ID');
   }
 
+  // "[VEHICLE_4821] SMR"
+  for (const m of text.matchAll(/(?<=\d ?)[A-Z]{2,3}(?![\p{L}\d])/gu)) {
+    const before = text[m.index - 1] === ' ' ? m.index - 2 : m.index - 1;
+    if (state[before] === HIDDEN) add(m.index, m.index + m[0].length, 'partial', 'CUSTOMER_ID');
+  }
+
   for (const m of text.matchAll(KEYWORDS)) {
     if (!free(m.index, m.index + m[0].length)) continue;
     const from = m.index + m[0].length;
@@ -191,12 +197,11 @@ function group(found: { start: number; end: number; reason: Reason; category: Ca
 }
 
 /** What no tool can see. Which of the lines fit depends on the file. */
-export type Blind = 'pages' | 'pictures' | 'descriptions' | 'combinations' | 'ending' | 'sensitive';
-export function blindSpots(text: string, file: { pictures: number; pages?: unknown }): Blind[] {
+export type Blind = 'pages' | 'descriptions' | 'combinations' | 'ending' | 'sensitive';
+export function blindSpots(text: string, file: { pages?: unknown }): Blind[] {
   const spots: Blind[] = ['descriptions', 'combinations'];
   // In a PDF a signature can also be drawn with lines, which no count of pictures shows.
   if (file.pages) spots.unshift('pages');
-  else if (file.pictures > 0) spots.unshift('pictures');
   if (text.length > 6000) spots.push('ending');
   if (SENSITIVE.test(text)) spots.push('sensitive');
   return spots;

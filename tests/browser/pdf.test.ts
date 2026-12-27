@@ -77,7 +77,7 @@ test('a PDF: read, tagged, checked, saved, and nothing leaves the browser', asyn
   await expect(sheet(page, 1).locator('.cover')).toHaveCount(3, { timeout: 10_000 });
 
   const file = await save(page);
-  expect(file.name).toBe('outis-document.pdf');
+  expect(file.name).toMatch(/^outis-\w{4}\.pdf$/);
   for (const value of Object.values(HIDDEN_IN_PDF).flat()) expect(file.text).not.toContain(value);
   expect(file.text).toMatch(/Prodávající: \[PERSON_\d+\] Rodné číslo: \[NATIONAL_ID_\d+\]/);
   // Every worker, also the one the PDF reader starts, comes from a blob and so obeys the policy of the page.

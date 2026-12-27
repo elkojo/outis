@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import { findLeaks, render } from '../../src/core/document';
-import { KeyError, keyFileName, parseKey, writeKey } from '../../src/core/key';
+import { createCode, documentFileName, KeyError, keyFileName, parseKey, writeKey } from '../../src/core/key';
 import { normalise } from '../../src/core/normalise';
 import { restore } from '../../src/core/restore';
 import { createNumbers, findTagLike } from '../../src/core/tags';
@@ -60,7 +60,11 @@ describe('key', () => {
     expect(file).not.toContain('\u2014');
   });
   test('name says what it is', () => {
-    expect(keyFileName(options.created)).toBe('OUTIS-KEY-DO-NOT-SHARE_2026-12-25-1650.md');
+    expect(keyFileName('K7QM')).toBe('OUTIS-KEY-DO-NOT-SHARE_K7QM.md');
+    expect(keyFileName('K7QM', ' Lease / Brno ')).toBe('OUTIS-KEY-DO-NOT-SHARE_Lease-Brno_K7QM.md');
+    expect(documentFileName('K7QM', '', 'docx')).toBe('outis-K7QM.docx');
+    expect(documentFileName('K7QM', '../nájem 5', 'pdf')).toBe('outis-nájem-5-K7QM.pdf');
+    expect(createCode()).toMatch(/^[BCDFGHJKMNPQRTVWXZ2346789]{4}$/);
   });
   test('survives a text editor: Windows line endings, byte order mark, spaces, lost outer bars', () => {
     const file = writeKey(entries, options);
@@ -104,12 +108,12 @@ describe('restore (spec section 7)', () => {
     ['[4829]', name, true],
     ['[NATIONALID_5120]', '805305/1236', true],
   ])('%s', (tag, value, altered) => {
-    expect(run(`Seen ${tag}, today.`)).toEqual({ text: `Seen ${value}, today.`, altered, check: false, unknown: [] });
+    expect(run(`Seen ${tag}, today.`)).toEqual({ text: `Seen ${value}, today.`, altered, check: value.includes(name), unknown: [] });
   });
   test('an attached ending is removed and marked, other attached text stays', () => {
     expect(run('dal [PERSON_4829]ovi klíč')).toMatchObject({ text: `dal ${name} klíč`, check: true });
     expect(run('s [PERSON_4829]-ovou')).toMatchObject({ text: `s ${name}`, check: true });
-    expect(run("[PERSON_4829]'s flat")).toMatchObject({ text: `${name}'s flat`, check: false });
+    expect(run("[PERSON_4829]'s flat")).toMatchObject({ text: `${name}'s flat`, altered: false });
     expect(run('[PERSON_4829]and more')).toMatchObject({ text: `${name}and more`, check: true });
   });
   test('an unknown number is left and marked', () => {

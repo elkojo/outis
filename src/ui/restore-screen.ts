@@ -7,7 +7,7 @@ import { editsOf, openAnswer, textAnswer, type Answer } from '../formats/answer'
 import { decodeText } from '../formats/open';
 import { OpenError } from '../formats/source';
 import type { Language, Texts } from '../i18n';
-import { button, download, fill, h } from './dom';
+import { button, download, failure, fill, h } from './dom';
 
 type Problem = (ui: Texts['ui']) => string;
 
@@ -85,7 +85,7 @@ function explain(error: unknown): Problem {
   if (error instanceof Told) return error.problem;
   if (error instanceof KeyError) return (ui) => fill(ui.keyProblems[error.problem], { line: error.line ?? '' });
   if (error instanceof OpenError) return (ui) => (error.problem === 'pdf-scan' ? ui.answerPictures : ui.openProblems[error.problem]);
-  return (ui) => fill(ui.failed, { reason: (error as Error).message });
+  return (ui) => failure(ui, error);
 }
 
 export function restoreScreen(state: RestoreState, { ui }: Texts, language: Language, back?: () => void): HTMLElement {
@@ -148,7 +148,7 @@ export function restoreScreen(state: RestoreState, { ui }: Texts, language: Lang
     };
 
     const elements = segments.map((segment) => {
-      if (segment.kind === 'text') return segment.text;
+      if (segment.kind === 'text' || segment.kind === 'bracket') return segment.text;
       if (segment.kind === 'unknown') {
         const element = h('mark', { className: 'unknown', tabIndex: -1 }, segment.text);
         places.set(segment, element);
@@ -249,7 +249,7 @@ export function restoreScreen(state: RestoreState, { ui }: Texts, language: Lang
           state.left.length > 0 && h('div', { className: 'problem', id: 'left', role: 'alert' }, h('p', {}, ui.left), h('ul', {}, ...state.left.map((t) => h('li', {}, t)))),
           !changed.length && !endings.length && !unknown.length && values.length > 0 && h('p', { className: 'done' }, ui.nothingToCheck),
           h('p', { className: 'problem', id: 'limits' }, ui.limits)),
-        list(ui.check, 'check', endings.map((v) => ({ label: arrow(v), segment: v }))),
+        list(ui.check, 'check', endings.map((v) => ({ label: arrow(v), segment: v })), ui.checkHint),
         list(ui.unknown, 'unknown', unknown.map((s) => ({ label: s.text, segment: s }))),
         list(ui.altered, 'altered', changed.map((v) => ({ label: arrow(v), segment: v }))),
         list(ui.missing, 'missing', missing.map((e) => ({ label: e.value })), ui.missingHint),

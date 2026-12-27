@@ -35,7 +35,7 @@ test('the published site: out and back, offline too, and nothing is sent', async
   await page.locator('#file').setInputFiles({ name: 'photo.jpg', mimeType: 'image/jpeg', buffer: readFileSync('tests/fixtures/scans/cs-clean.jpg') });
   await page.locator('#read-pages').click({ timeout: 20_000 });
   await page.locator('#confirm').check({ timeout: 60_000 });
-  expect((await save('#download-document')).name).toBe('outis-document.pdf');
+  expect((await save('#download-document')).name).toMatch(/^outis-\w{4}\.pdf$/);
 
   const strays = requests.filter((r) => !r.url().startsWith('blob:') && (!r.url().startsWith(baseURL!) || r.url().includes('?') || r.method() !== 'GET' || r.postDataBuffer()));
   expect(strays.map((r) => `${r.method()} ${r.url()}`)).toEqual([]);

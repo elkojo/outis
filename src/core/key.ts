@@ -51,17 +51,32 @@ function split(line: string, separator: string): string[] {
 const two = (n: number) => String(n).padStart(2, '0');
 const day = (d: Date) => `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}`;
 
-export const keyFileName = (created: Date) =>
-  `OUTIS-KEY-DO-NOT-SHARE_${day(created)}-${two(created.getHours())}${two(created.getMinutes())}.md`;
+/** No letters or digits that look alike, and no vowels, so that no words come out. */
+const CODE_LETTERS = 'BCDFGHJKMNPQRTVWXZ2346789';
+/** Shared by a document and its key, so that the two can be told from others. Says nothing about the content. */
+export const createCode = (): string => {
+  let code = '';
+  const byte = new Uint8Array(1);
+  while (code.length < 4) {
+    crypto.getRandomValues(byte);
+    if (byte[0]! < 10 * CODE_LETTERS.length) code += CODE_LETTERS[byte[0]! % CODE_LETTERS.length];
+  }
+  return code;
+};
+/** What a file name can hold everywhere. */
+export const cleanLabel = (label: string) => label.normalize('NFC').replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-+|-+$/g, '').slice(0, 40);
+export const documentFileName = (code: string, label: string, extension: string) => `${['outis', cleanLabel(label), code].filter(Boolean).join('-')}.${extension}`;
+export const keyFileName = (code: string, label = '') => `${['OUTIS-KEY-DO-NOT-SHARE', cleanLabel(label), code].filter(Boolean).join('_')}.md`;
 
-export function writeKey(entries: KeyEntry[], options: { created: Date; documents: number; siteUrl: string; texts: KeyTexts }): string {
-  const { created, documents, siteUrl, texts } = options;
+export function writeKey(entries: KeyEntry[], options: { created: Date; code?: string; documents: number; siteUrl: string; texts: KeyTexts }): string {
+  const { created, code, documents, siteUrl, texts } = options;
   const row = (cells: string[]) => `| ${cells.join(' | ')} |`;
   return [
     '---',
     `outis-key: ${KEY_VERSION}`,
     `created: ${day(created)}T${two(created.getHours())}:${two(created.getMinutes())}`,
     `documents: ${documents}`,
+    ...(code ? [`code: ${code}`] : []),
     '---',
     '',
     `# ${texts.title}`,

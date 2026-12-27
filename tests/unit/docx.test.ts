@@ -149,3 +149,54 @@ test('text files in older encodings are read correctly', () => {
 test('tags survive the Markdown converter', () => {
   expect(cleanTags('Paní \\[PERSON\\_4829\\] a \\[NATIONAL\\_ID\\_1234], [odkaz](x)')).toBe('Paní [PERSON_4829] a [NATIONAL_ID_1234], [odkaz](x)');
 });
+
+describe('pictures', () => {
+  const SVG = '<svg xmlns="http://www.w3.org/2000/svg"><text>Marek Blažek</text></svg>';
+  const REL = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships';
+  /** One picture in two versions, one only in the header, and a preview of the first page. */
+  const withPictures = async () => {
+    const zip = await JSZip.loadAsync(await buildDocx());
+    const edit = async (name: string, change: (xml: string) => string) => zip.file(name, change(await zip.file(name)!.async('string')));
+    zip.file('word/media/image2.svg', SVG);
+    zip.file('word/media/image3.jpeg', 'header logo');
+    zip.file('docProps/thumbnail.jpeg', 'first page');
+    await edit('_rels/.rels', (x) => x.replace('</Relationships>', '<Relationship Id="r9" Type="http://schemas.openxmlformats.org/package/2006/relationships/metadata/thumbnail" Target="docProps/thumbnail.jpeg"/></Relationships>'));
+    await edit('[Content_Types].xml', (x) => x.replace('<Default Extension="png" ContentType="image/png"/>', '<Default Extension="png" ContentType="image/png"/><Default Extension="svg" ContentType="image/svg+xml"/><Default Extension="jpeg" ContentType="image/jpeg"/>'));
+    await edit('word/_rels/document.xml.rels', (x) => x.replace('</Relationships>', `<Relationship Id="rIdSvg" Type="${REL}/image" Target="media/image2.svg"/></Relationships>`));
+    await edit('word/document.xml', (x) => x.replace('<a:blip r:embed="rIdPic"/>', '<a:blip r:embed="rIdPic"><a:extLst><a:ext uri="{96DAC541-7B7A-43D3-8B79-37D633B846F1}"><asvg:svgBlip xmlns:asvg="http://schemas.microsoft.com/office/drawing/2016/SVG/main" r:embed="rIdSvg"/></a:ext></a:extLst></a:blip>'));
+    zip.file('word/_rels/header1.xml.rels', `<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="h1" Type="${REL}/image" Target="media/image3.jpeg"/></Relationships>`);
+    return openDocx(asFile(await zip.generateAsync({ type: 'uint8array' })));
+  };
+  const open = async (data: Blob) => JSZip.loadAsync(await data.arrayBuffer());
+
+  test('each is listed once, with all its versions', async () => {
+    const { pictures, pictureList } = await withPictures();
+    expect(pictures).toBe(2);
+    expect(pictureList!.map((p) => [...p.files].sort())).toEqual([['word/media/image1.png', 'word/media/image2.svg'], ['word/media/image3.jpeg']]);
+  });
+
+  test('a removed one leaves the file in every version, a kept one stays, and nothing points nowhere', async () => {
+    const doc = await withPictures();
+    const outcome = await anonymize(doc.text, { model: await loadModelFromDisk() });
+    const zip = await open((await doc.write(outcome, { removePictures: doc.pictureList![0]!.files })).data);
+    const names = Object.keys(zip.files).filter((f) => !zip.files[f]!.dir);
+    expect(names.filter((f) => /media/.test(f)).sort()).toEqual(['word/media/image3.jpeg', 'word/media/outis-removed.png']);
+    expect(await zip.file('word/media/image3.jpeg')!.async('string')).toBe('header logo');
+    const relations = await zip.file('word/_rels/document.xml.rels')!.async('string');
+    expect(relations.match(/Target="\/word\/media\/outis-removed\.png"/g)).toHaveLength(2);
+    for (const name of names) expect(await zip.file(name)!.async('string'), name).not.toContain('Marek');
+  });
+
+  test('without a decision to remove, pictures stay as they are', async () => {
+    const doc = await withPictures();
+    const zip = await open((await doc.write(await anonymize(doc.text, { model: await loadModelFromDisk() }))).data);
+    expect(zip.file('word/media/image2.svg')).not.toBeNull();
+    expect(zip.file('word/media/outis-removed.png')).toBeNull();
+  });
+
+  test('the preview of the first page never survives', async () => {
+    const doc = await withPictures();
+    const zip = await open((await doc.write(await anonymize(doc.text, { model: await loadModelFromDisk() }))).data);
+    expect(zip.file('docProps/thumbnail.jpeg')).toBeNull();
+  });
+});

@@ -77,3 +77,36 @@ describe('Word', () => {
     expect(decodeURIComponent(await read('word/_rels/document.xml.rels'))).toContain('mailto:jirina.dvorakova@example.cz');
   });
 });
+
+describe('findings of the user test', () => {
+  const finch = person('Oliver Finch', ['Finch']);
+  test('with the key alone, a value with several forms wants a look', () => {
+    const [first, second] = restore('Pay Marlow & [PERSON_4829]. Wishes, [PERSON_4829]', [finch]).segments.filter((s) => s.kind === 'value');
+    expect([first, second].map((s) => s!.check)).toEqual([true, true]);
+    expect(restore('Dear [PERSON_4829]', [person('Oliver Finch')]).segments.some((s) => s.kind === 'value' && s.check)).toBe(false);
+    // Another way of writing the same number is no other wording.
+    expect(restore('ID [CUSTOMER_ID_4829]', [{ ...person('BWL-00482', ['BWL 00482']), category: 'CUSTOMER_ID' }]).segments.some((s) => s.kind === 'value' && s.check)).toBe(false);
+  });
+  test('on the open page, places the AI left alone are certain, new ones are not', () => {
+    const session = { original: '', anonymized: 'Thank you for everything, [PERSON_4829], and goodbye.', tags: [{ start: 26, end: 39, form: 'Finch' }] };
+    const run = (text: string) => restore(text, [finch], session).segments.filter((s) => s.kind === 'value').map((s) => [s.text, s.check]);
+    expect(run('Hello. Thank you for everything, [PERSON_4829], and goodbye.')).toEqual([['Finch', false]]);
+    expect(run('A new sentence about [PERSON_4829] here.')).toEqual([['Oliver Finch', true]]);
+  });
+  test('words inside the brackets of a tag stay, the bracket goes', async () => {
+    const wife = person('Chidinma Okafor');
+    expect(restore('Wife: [PERSON_4829, wife]. Born: 1988.', [wife]).text).toBe('Wife: Chidinma Okafor, wife. Born: 1988.');
+    expect(restore('\\[PERSON\\_4829 (wife)\\] and [a note]', [wife]).text).toBe('Chidinma Okafor (wife) and [a note]');
+    expect(restore('PERSON_4829 wrote [sic].', [wife]).text).toBe('Chidinma Okafor wrote [sic].');
+    const { file } = await finish(textAnswer('Wife: [PERSON_4829, wife].'), [wife]);
+    expect(await file.data.text()).toBe('Wife: Chidinma Okafor, wife.');
+  });
+  test('the same in a Word file', async () => {
+    const zip = await JSZip.loadAsync(await buildDocx());
+    const xml = await zip.file('word/document.xml')!.async('string');
+    zip.file('word/document.xml', xml.replace('KUPNÍ SMLOUVA', 'Wife: [PERSON_4829, wife].'));
+    const answer = await openAnswer(new File([await zip.generateAsync({ type: 'uint8array' }) as BlobPart], 'a.docx'));
+    const { parts } = await finish(answer, [person('Chidinma Okafor')]);
+    expect(parts.join('\n')).toContain('Wife: Chidinma Okafor, wife.');
+  });
+});

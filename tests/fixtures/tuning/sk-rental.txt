@@ -14,6 +14,6 @@ telefón: ⟦PHONE:t1|0905 000 318⟧, e-mail: ⟦EMAIL:e|zuzana.horvathova@exam
 3. Kľúče odovzdá pán ⟦PERSON:kovac|Kováč⟧ pani ⟦PERSON:horvathova|Horváthovej⟧ dňa 1. februára 2026.
 4. Zmluva s ⟦PERSON:horvathova|Zuzanou Horváthovou⟧ sa uzatvára na dobu určitú. S ⟦PERSON:kovac|Petrom Kováčom⟧ bol dohodnutý depozit 1 300 €.
 
-V Košiciach dňa 20. 12. 2025
+V ⟦ADDRESS:place|Košiciach⟧ dňa 20. 12. 2025
 ⟦PERSON:kovac|PETER KOVÁČ⟧
 ⟦PERSON:horvathova|ZUZANA HORVÁTHOVÁ⟧

@@ -21,7 +21,7 @@ export interface Written {
 }
 
 export const editsOf = (segments: Segment[]): Edit[] =>
-  segments.flatMap((s) => (s.kind === 'value' ? [{ start: s.start, end: s.end, replacement: s.text }] : []));
+  segments.flatMap((s) => (s.kind === 'value' || s.kind === 'bracket' ? [{ start: s.start, end: s.end, replacement: s.text }] : []));
 
 export function textAnswer(text: string, kind: 'text' | 'markdown' = 'text'): Answer {
   return {

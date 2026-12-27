@@ -8,7 +8,7 @@ import { merge, widen } from './merge';
 import type { DetectWithModel, ModelSpan } from './model';
 import { firstNameLike, formsToSearch, genderHint, linkPeople, surnameLike, trimName, type LinkedPerson } from './names/people';
 import { common } from './rules/common';
-import { companies } from './rules/companies';
+import { companies, holdings, partners } from './rules/companies';
 import { czsk } from './rules/czsk';
 import { GUESS, MODEL, SHAPE, type Candidate, type Rule } from './rules/rule';
 
@@ -27,7 +27,7 @@ export interface DetectOptions {
   hardBreaks?: boolean;
 }
 
-const RULES: Rule[] = [...common, ...czsk, companies];
+const RULES: Rule[] = [...common, ...czsk, companies, partners, holdings];
 
 export async function detect(original: string, { model, custom = [], hardBreaks = false }: DetectOptions): Promise<Detection> {
   const { text, toOriginal } = normalise(original);
@@ -42,7 +42,7 @@ export async function detect(original: string, { model, custom = [], hardBreaks 
       .filter((c) => !isLabel(text.slice(c.start, c.end), c.category)),
     ...names(text, language),
   ];
-  const all = widen(text, merge(text, candidates)).map((c) => refine(text, c));
+  const all = alike(text, peopleNotCompanies(text, widen(text, merge(text, candidates)).map((c) => refine(text, c))));
   // Dates, amounts and offices stay visible by default, so they must not keep a name inside them from being hidden.
   const [found, content] = [all.filter((c) => CATEGORIES[c.category].on), all.filter((c) => !CATEGORIES[c.category].on)];
 
@@ -111,9 +111,11 @@ function fromModel(text: string, { start, end, label }: ModelSpan): Candidate {
 }
 
 const LABELS = /^(?:IDs?|IČO?|DIČ|IČ DPH|RČ|OP|PSČ|VAT|TIN|SSN|DOB|IBAN|BIC|SWIFT)$/u;
+/** Headings of a table. */
+const QUESTION = /^(?:Who|Whom|Whose|What|When|Where|Why|How|Kdo|Kto|Kdy|Kedy|Kde|Proč|Prečo)$/u;
 /** The model sometimes takes the label for the value: "LV", "OP", "IČO". */
 const isLabel = (value: string, category: Category) =>
-  LABELS.test(value) || category !== 'PERSON' && category !== 'COMPANY' && category !== 'SECRET' && !/\d/.test(value) && value.replace(/[^\p{L}]/gu, '').length <= 3;
+  LABELS.test(value) || QUESTION.test(value) || category !== 'PERSON' && category !== 'COMPANY' && category !== 'SECRET' && !/\d/.test(value) && value.replace(/[^\p{L}]/gu, '').length <= 3;
 
 /** The model joins a name and the street below it. Each line stands for itself, and "Lipová 482/7" is no person. */
 function splitAtBreaks(text: string, span: ModelSpan): ModelSpan[] {
@@ -150,6 +152,39 @@ function refine(text: string, c: Candidate): Candidate {
   if (c.category !== 'ADDRESS') return c;
   const before = text.slice(Math.max(0, c.start - 60), c.start);
   return SEAT.test(before) || AFTER_COMPANY.test(before) ? { ...c, category: 'COMPANY_ADDRESS' } : c;
+}
+
+/** "Okafor's previous employer": a single word the model calls a company is a person if a full name contains it. */
+function peopleNotCompanies(text: string, found: Candidate[]): Candidate[] {
+  const names = new Set(found.filter((c) => c.category === 'PERSON').map((c) => text.slice(c.start, c.end).split(/\s+/)).filter((words) => words.length > 1).flat());
+  return found.map((c) => (c.category === 'COMPANY' && names.has(text.slice(c.start, c.end).replace(/'s?$/u, '')) ? { ...c, category: 'PERSON' } : c));
+}
+
+/**
+ * The model finds some numbers of a kind and misses others: "parcel 13360", but not "parcel 61912". What stands after the
+ * same word and is equally long gets the same treatment.
+ */
+function alike(text: string, found: Candidate[]): Candidate[] {
+  const kinds = new Map<string, Candidate[]>();
+  for (const c of found) {
+    const value = text.slice(c.start, c.end);
+    const word = /(?<!\p{L})(\p{L}{3,}) $/u.exec(text.slice(Math.max(0, c.start - 30), c.start))?.[1];
+    if (!CATEGORIES[c.category].on || !word || !/^\d{4,}$/.test(value)) continue;
+    const kind = `${word} ${value.length}`;
+    kinds.get(kind)?.push(c) ?? kinds.set(kind, [c]);
+  }
+  const covered = new Coverage(text.length, found);
+  const added: Candidate[] = [];
+  for (const [kind, examples] of kinds) {
+    // One hit can be a slip of the model, two are a pattern.
+    if (new Set(examples.map((c) => text.slice(c.start, c.end))).size < 2) continue;
+    const [word, length] = kind.split(' ');
+    for (const m of text.matchAll(new RegExp(`(?<=(?<!\\p{L})${word} )\\d{${length}}(?![\\p{L}\\d.,/-]*\\d)`, 'gu'))) {
+      const place = { start: m.index, end: m.index + m[0].length };
+      if (covered.isFree(place.start, place.end)) added.push({ ...place, category: examples[0]!.category, ...MODEL });
+    }
+  }
+  return [...found, ...added].sort((a, b) => a.start - b.start);
 }
 
 const WORD = /(?<![\p{L}\d@._-])\p{Lu}[\p{L}'-]*\p{L}(?![\p{L}\d@])/gu;

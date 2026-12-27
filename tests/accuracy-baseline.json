@@ -1,7 +1,7 @@
 {
   "tuning": {
-    "found": 155,
-    "expected": 156,
+    "found": 157,
+    "expected": 158,
     "extra": 1,
     "split": 0,
     "merged": 0,
@@ -36,8 +36,8 @@
         6
       ],
       "ADDRESS": [
-        8,
-        9
+        10,
+        11
       ],
       "CONTRACT": [
         7,
@@ -105,9 +105,9 @@
       ]
     },
     "check": {
-      "pointed": 150,
-      "tried": 152,
-      "noise": 3
+      "pointed": 152,
+      "tried": 154,
+      "noise": 1
     }
   },
   "heldout": {

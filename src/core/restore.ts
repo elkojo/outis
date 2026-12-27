@@ -4,6 +4,8 @@ import type { KeyEntry } from './types';
 
 export type Segment =
   | { kind: 'text'; text: string }
+  /** What the AI left of a tag it wrote words into: the bracket of "[PERSON_4829, wife]". Taken out. */
+  | { kind: 'bracket'; text: ''; start: number; end: number }
   /** A number that is not in the key. Left as it is. */
   | { kind: 'unknown'; text: string; start: number; end: number }
   | {
@@ -17,7 +19,7 @@ export type Segment =
       found: string;
       /** The AI changed the tag, for example translated its label. */
       altered: boolean;
-      /** An ending was attached to the tag. The user should check the word form. */
+      /** The word form is not certain: an ending was attached, or the document used several forms and nothing tells which. */
       check: boolean;
       /** The ending that was removed, without a hyphen. A hint which form is meant. */
       ending: string;
@@ -56,6 +58,13 @@ const ENDINGS = new Set(
   ('a e ě i o u y á é í ú ů ou ovi ové em om ém ým ím ův ova ovo ovy ově ovu ovým ových ovou ovej ého ému ího ímu ho mu ej ú ' +
     'ie ii ií iu iou ia ka ce ku kou ky ám ách ami ům ech ích ích mi').split(' '),
 );
+
+/** The closing bracket of a tag the AI wrote words into. */
+const REST = /^[^[\]\n]{1,60}?(\\?\])/u;
+
+/** "Finch" and "Oliver Finch" are different wordings, "BWL-00482" and "BWL 00482" are not. */
+const flat = (value: string) => value.replace(/[^\p{L}\d]/gu, '').toLowerCase();
+const severalForms = ({ value, forms }: KeyEntry) => forms.some((form) => flat(form) !== flat(value));
 
 const CONTEXT = 12;
 /** Spacing and invisible characters change on the way through Word, PDF and Markdown. */
@@ -116,18 +125,26 @@ export function restore(answer: string, entries: KeyEntry[], session?: Session):
     const found = answer.slice(match.index, tagEnd);
     const removable = ENDINGS.has(ending.replace('-', ''));
     done = removable ? tagEnd + ending.length : tagEnd;
+    const exact = inOrder?.[at] ?? remembered.get(around(answer, match.index, tagEnd));
     segments.push({
       kind: 'value',
-      text: inOrder?.[at] ?? remembered.get(around(answer, match.index, tagEnd)) ?? entry.value,
+      text: exact ?? entry.value,
       start: match.index,
       end: done,
       entry,
       found: found + (removable ? ending : ''),
       altered: found.replaceAll('\\', '') !== formatTag(entry.category, number),
-      check: ending !== '',
+      check: ending !== '' || (exact == null && severalForms(entry)),
       ending: removable ? ending.replace('-', '') : '',
     });
     at++;
+    if (!found.includes('[') || found.endsWith(']')) continue;
+    const rest = REST.exec(answer.slice(done));
+    if (!rest) continue;
+    const end = done + rest[0].length;
+    text(end - rest[1]!.length);
+    segments.push({ kind: 'bracket', text: '', start: done, end });
+    done = end;
   }
   text(answer.length);
 

@@ -25,13 +25,14 @@ test('both files dropped at once, a form chosen, the choice is in the file', asy
   await expect(page.locator('#key-name')).toHaveText('Klíč: renamed.md');
   await expect(page.locator('#answer-name')).toHaveText('Odpověď: answer.md');
   await page.locator('#restore').click();
-  await expect(page.locator('#check li')).toHaveCount(1);
+  // The key knows two forms of the name, so both places want a look.
+  await expect(page.locator('#check li')).toHaveCount(2);
   await expect(page.locator('#altered li')).toHaveCount(1);
   await expect(page.locator('#unknown li')).toHaveText(['[PERSON_1111]']);
   await expect(page.locator('#missing li')).toHaveText(['19-2000145399/0800']);
 
   // By keyboard. The ending the AI wrote brings the fitting forms to the front.
-  await page.locator('#check button').focus();
+  await page.locator('#check button').first().focus();
   await page.keyboard.press('Enter');
   await expect(page.locator('.value').first()).toBeFocused();
   await page.keyboard.press('Enter');
@@ -40,10 +41,11 @@ test('both files dropped at once, a form chosen, the choice is in the file', asy
   await expect(page.locator('#forms')).toBeHidden();
   await page.locator('.value').first().click();
   await page.getByRole('button', { name: 'Jiřinou Dvořákovou', exact: true }).click();
-  await expect(page.locator('#check')).toHaveCount(0);
+  await expect(page.locator('#check li')).toHaveCount(1);
   await page.locator('.value').nth(1).click();
   await page.locator('#own-form').fill('Paní D.');
   await page.locator('#own-form').press('Enter');
+  await expect(page.locator('#check')).toHaveCount(0);
 
   // Switching the language keeps the work.
   await page.locator('#language').selectOption('en');
@@ -82,7 +84,8 @@ test('a Word file and a PDF go out and come back', async ({ page, network, brows
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto('');
   await page.locator('#file').setInputFiles(file('a.docx', await buildDocx()));
-  await page.locator('#confirm').check({ timeout: 20_000 });
+  await page.locator('#picture-keep-0').click({ timeout: 20_000 });
+  await page.locator('#confirm').check();
   const document = await save(page, '#download-document');
   await expect(page.locator('#to-restore')).toHaveCount(0);
   const saved = await save(page, '#download-key');

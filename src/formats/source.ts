@@ -90,8 +90,17 @@ export interface Pages {
   cut(pages: readonly number[], areas: readonly Area[]): Cut;
 }
 
+/** A picture inside a Word file. No tool can read a signature or a face, so a person decides about each one. */
+export interface Picture {
+  /** Every file that shows it: Word can keep a second version for older programs, or the original of an edited one. */
+  files: string[];
+  data: Blob;
+}
+
 export interface WriteOptions {
   includeUnreadable?: boolean;
+  /** Files of the pictures to take out. */
+  removePictures?: string[];
   /** The finished pictures are read once more, which takes a while. */
   onCheck?: (done: number, total: number) => void;
 }
@@ -105,7 +114,10 @@ export interface SourceDocument {
   /** Line breaks in the text are ends of paragraphs. In a text file they can be anything. */
   hardBreaks: boolean;
   unreadable: Unreadable[];
+  /** How many pictures no search can look into. */
   pictures: number;
+  /** The same pictures to show and to take out. Only in Word files, a PDF has its pages for that. */
+  pictureList?: Picture[];
   pages?: Pages;
   /** Pages whose text was read from a picture, counted from 0. */
   scanned?: number[];

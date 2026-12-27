@@ -1,7 +1,7 @@
 import type { Area, Cut, Review } from '../core/review';
 import type { Box, DrawnPage, Pages } from '../formats/source';
 import type { Texts } from '../i18n';
-import { button, fill, h } from './dom';
+import { button, failure, fill, h } from './dom';
 
 /** Smaller than this share of the page is a slip of the hand, not an area. */
 const SMALLEST = 0.006;
@@ -29,7 +29,11 @@ export function pageView(pages: Pages, review: Review, ui: Texts['ui'], signal: 
     sheet.addEventListener('pointerdown', (event) => startArea(page, event));
     sheet.addEventListener('click', (event) => clickWord(page, event));
     const addArea = button(`add-area-${page}`, ui.blackOut, () => {
-      const rect = sheets[page]!.drawn!.toRect({ left: 0.35, top: 0.45, width: 0.3, height: 0.1 });
+      // In the middle of what the user sees of the page, not of the page.
+      const seen = sheets[page]!.sheet.getBoundingClientRect();
+      const middle = (Math.max(seen.top, 0) + Math.min(seen.bottom, innerHeight)) / 2;
+      const top = Math.max(0, Math.min(0.95, (middle - seen.top) / seen.height - 0.025));
+      const rect = sheets[page]!.drawn!.toRect({ left: 0.35, top, width: 0.3, height: 0.05 });
       const at = review.cut.areas.length;
       setAreas([...review.cut.areas, { page, rect }]);
       document.getElementById(`area-${at}`)?.focus();
@@ -77,7 +81,7 @@ export function pageView(pages: Pages, review: Review, ui: Texts['ui'], signal: 
     try {
       s.drawn = await pages.draw(page, s.canvas, Math.round(s.sheet.clientWidth * Math.min(devicePixelRatio, 2)));
     } catch (error) {
-      s.marks.replaceChildren(h('p', { className: 'problem' }, fill(ui.failed, { reason: (error as Error).message })));
+      s.marks.replaceChildren(h('p', { className: 'problem' }, failure(ui, error)));
       return;
     }
     drawMarks(page);
@@ -101,6 +105,8 @@ export function pageView(pages: Pages, review: Review, ui: Texts['ui'], signal: 
     marks.replaceChildren(
       ...drawn.read.map((box) => boxed('read', box)),
       ...review.places.filter((p) => p.hidden).flatMap((place) => drawn.boxesOf(place).map((box) => boxed(`cover${place.uncertain ? ' uncertain' : ''}`, box))),
+      // A word an area only touches goes away as a whole, so it is shown.
+      ...review.cut.gone.flatMap((range) => drawn.boxesOf(range).map((box) => boxed('lost', box))),
       ...here,
       ...review.cut.areas.flatMap((area, i) => (area.page === page ? [drawArea(area, i, drawn)] : [])),
     );

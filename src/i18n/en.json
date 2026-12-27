@@ -64,7 +64,7 @@
       "Send the document.",
       "Keep the names."
     ],
-    "lead": "Outis swaps names and numbers for numbered tags, like coats in a cloakroom. Send the tagged document to any AI or website, then swap the real names back in with your key.",
+    "lead": "Outis swaps names and numbers for numbered tags, like coats in a cloakroom. Any AI or website can work with the tagged document, and you put the real names back in afterwards.",
     "demo": [
       "Ms ",
       "Margaret Whitfield",
@@ -87,9 +87,9 @@
     "failed": "Something went wrong: {reason}",
     "openProblems": {
       "unknown-type": "This file type is not supported yet. Use .docx, .pdf, .txt or .md, or paste the text.",
-      "old-word": "Open the file in Word and save it as .docx, then try again.",
+      "old-word": "Open the file in Word, LibreOffice or Google Docs, save it as .docx, then try again.",
       "encrypted": "The file is locked with a password, or it is an old Word format. Remove the password or save it as .docx.",
-      "damaged": "The file could not be read. Open it in Word, save it again as .docx and retry.",
+      "damaged": "The file could not be read. Open it in Word, LibreOffice or Google Docs, save it again as .docx and retry.",
       "too-large": "The file is too large. Split it into smaller parts.",
       "empty": "There is no text in this file.",
       "pdf-locked": "The PDF is locked with a password. Open it, save a copy without the password and try again.",
@@ -102,7 +102,7 @@
     "startOverSure": "Start over and discard this review?",
     "undo": "Undo",
     "view": "Show",
-    "viewNames": "Names",
+    "viewNames": "Your document",
     "viewTags": "What the AI sees",
     "parts": {
       "header": "Header",
@@ -113,7 +113,7 @@
     },
     "attribute": "Not visible on the page: a picture description, link or field",
     "deletions": "Tracked changes: deleted passages ({count}) are left out of the result, insertions are kept.",
-    "tagLike": "The document already contains something that looks like a tag: {tags}. Restoring may confuse them.",
+    "tagLike": "The document already contains tags such as {tags}. Restoring may confuse them.",
     "hiddenCount": "{count} places hidden",
     "step1": "Decide what is uncertain",
     "step1Done": "Nothing uncertain left.",
@@ -146,8 +146,7 @@
     "more": "Show {count} more",
     "blindTitle": "No tool can see these. Please check them yourself:",
     "blind": {
-      "pages": "Signatures, stamps, faces and handwriting. Black them out under “Pages”.",
-      "pictures": "Pictures: signatures, stamps, faces, handwriting. They stay in the Word file as they are.",
+      "pages": "Signatures, stamps, faces and handwriting. Black them out on the page:",
       "descriptions": "Descriptions that point to one person, such as \"the only dentist in the village\"",
       "combinations": "Combinations such as village, age and profession",
       "ending": "Appendices and the last pages",
@@ -173,9 +172,8 @@
     "hideSelection": "Hide “{text}” as",
     "step3": "Download",
     "confirm": "I have checked the document",
-    "openItems": "Not checked yet: uncertain places {uncertain}, suggestions {suggestions}",
     "downloadDocx": "Word document",
-    "downloadMd": "Markdown for AI",
+    "downloadMd": "Text for AI (.md)",
     "downloadTxt": "Text file",
     "includeUnreadable": "Keep the embedded parts in the Word file. They may contain names the tool cannot see.",
     "writing": "Writing and checking the file",
@@ -202,7 +200,7 @@
     },
     "wrongKey": "No tag matches. This key probably belongs to another document.",
     "altered": "Tags changed by the AI, restored by number",
-    "check": "Word endings to check",
+    "check": "Wording to check",
     "unknown": "Tags that are not in the key, left as they are",
     "missing": "In the key, but not in the answer",
     "limits": "Swapped people or names the AI made up cannot be detected.",
@@ -281,7 +279,45 @@
     "nothingToCheck": "All tags came back unchanged.",
     "gotAnswer": "When the AI answers",
     "gotAnswerHint": "Keep this page open until then. It remembers the exact word forms, the key file alone knows only the basic form.",
-    "toHelp": "How it works, what it can miss, and using it offline"
+    "toHelp": "How it works, what it can miss, and using it offline",
+    "steps": [
+      "Hide the names. You save two files: the document with tags, and a key that knows the real names.",
+      "Give only the document to the AI. The key stays with you.",
+      "Bring back the answer and your key. The real names go in again."
+    ],
+    "noConnection": "A part of the tool could not be loaded. Check your connection and reload the page. If you see this again, try later.",
+    "keyAsDocument": "This is your secret key, not a document. Never give it to an AI. Do you want to put the real names back?",
+    "startOverKey": "You have not saved the key. Without it nobody can put the real names back into the document you downloaded.",
+    "startOverWithoutKey": "Start over without the key",
+    "tagLikeMany": "This document already contains tags such as {tags}. Is it an answer from the AI?",
+    "openUncertain": "Uncertain places: {count}. They stay hidden.",
+    "openSuggestions": "Suggestions you have not looked at: {count}. They stay visible.",
+    "openPictures": "Decide about the pictures first: {count} left.",
+    "pictures": {
+      "title": "Pictures in the file",
+      "intro": "No tool can see a signature or a face in a picture. Decide about each one.",
+      "picture": "Picture {number}",
+      "noPreview": "The browser cannot show this picture. Look at it in Word, or remove it.",
+      "remove": "Remove",
+      "keep": "Keep",
+      "removeAll": "Remove all",
+      "keepAll": "Keep all",
+      "removed": "Will be removed",
+      "kept": "Stays in the file",
+      "textOnly": "The text for AI never contains pictures."
+    },
+    "savedPictures": "Checked and saved. No hidden value found in the text. The pictures that stay in the file were not checked.",
+    "staysVisible": "Stays visible: {categories}.",
+    "change": "Change",
+    "groupCount": "{reason}: {count}",
+    "groupExamples": "For example {examples}",
+    "hideGroup": "Hide all",
+    "stayGroup": "All can stay",
+    "oneByOne": "One by one",
+    "label": "Word for the file names (optional)",
+    "labelHint": "Document and key both get the code {code}, so you can see that they belong together. Example: {name}",
+    "labelHidden": "This word is hidden in your document, so it will not be used in the file names.",
+    "checkHint": "The document used more than one form here, for example a full name and only the first name. Click a place to choose."
   },
   "help": {
     "title": "How Outis works",
@@ -325,7 +361,7 @@
           "Languages other than Czech, Slovak and English: there it finds less"
         ],
         "after": [
-          "In a PDF or a scan you can black out signatures, stamps and faces on the page. A Word file keeps its pictures as they are, so check them before you share it."
+          "Pictures in a Word file are shown to you one by one, and you decide which ones are removed. In a PDF or a scan you can black out signatures, stamps and faces on the page."
         ]
       },
       {
@@ -337,7 +373,8 @@
         "list": [
           "Keep it only on your own device, never next to the anonymized document in a shared folder.",
           "If you lose it, nobody can put the names back. We have no copy.",
-          "Delete it once you no longer need it."
+          "Delete it once you no longer need it.",
+          "The document and its key carry the same code in their file names, so you can tell which key belongs to which document."
         ],
         "after": [
           "As long as the key exists, the document is legally pseudonymized, not anonymous (GDPR Art. 4(5)). The rules on personal data still apply to it."

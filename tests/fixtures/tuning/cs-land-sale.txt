@@ -27,5 +27,5 @@ III. Závěrečná ustanovení
 Za kupujícího jednal ⟦PERSON:stastny|Petr Šťastný⟧. Smlouva se řídí českým právem.
 Podpis pana ⟦PERSON:stastny|Šťastného⟧ bude úředně ověřen.
 
-V Brně dne 12. 12. 2025
+V ⟦ADDRESS:place|Brně⟧ dne 12. 12. 2025
 ⟦PERSON:dvorakova|JIŘINA DVOŘÁKOVÁ⟧                ⟦PERSON:stastny|PETR ŠŤASTNÝ⟧

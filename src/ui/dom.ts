@@ -19,6 +19,12 @@ export const button = (id: string, label: string, onclick: () => void, props: Pr
 export const fill = (text: string, values: Record<string, string | number>) =>
   text.replace(/\{(\w+)\}/g, (whole, name: string) => (name in values ? String(values[name]) : whole));
 
+/** What to tell the user when something unexpected happens. A part of the site that did not arrive is the usual case. */
+export const failure = (ui: Texts['ui'], error: unknown) => {
+  const { message } = error as Error;
+  return /dynamically imported module|importing a module script|Failed to fetch|NetworkError|Load failed/i.test(message) ? ui.noConnection : fill(ui.failed, { reason: message });
+};
+
 /** Pages counted from 0, as a reader would say it: "1-3, 5". */
 export function pageList(pages: number[]): string {
   const runs: [number, number][] = [];

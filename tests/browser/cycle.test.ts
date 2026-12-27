@@ -23,8 +23,8 @@ test('anonymize, download, restore: nothing leaves the browser', async ({ page, 
   };
   const document = await save('#download-document');
   const key = await save('#download-key');
-  expect(document.name).toBe('outis-document.txt');
-  expect(key.name).toMatch(/^OUTIS-KEY-DO-NOT-SHARE_[\d-]+\.md$/);
+  expect(document.name).toMatch(/^outis-[BCDFGHJKMNPQRTVWXZ2346789]{4}\.txt$/);
+  expect(key.name).toMatch(/^OUTIS-KEY-DO-NOT-SHARE_[BCDFGHJKMNPQRTVWXZ2346789]{4}\.md$/);
   // Without the tags, whose random numbers can contain a short value such as 817.
   const visible = document.text.replace(/\[[A-Z_]+_\d+\]/g, '[]');
   for (const { start, end } of fixture.expected) expect(visible).not.toContain(fixture.text.slice(start, end));

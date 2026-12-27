@@ -24,13 +24,14 @@ test('saved once, the tool works without a connection: Word, PDF, scan and the w
       await page.goto('');
       await page.locator('#file').setInputFiles({ name, mimeType: name.endsWith('.jpg') ? 'image/jpeg' : '', buffer });
       if (name.endsWith('.jpg')) await page.locator('#read-pages').click({ timeout: 20_000 });
+      if (name.endsWith('.docx')) await page.locator('#picture-remove-0').click({ timeout: 20_000 });
       await page.locator('#confirm').check({ timeout: 60_000 });
       const [file] = await Promise.all([page.waitForEvent('download', { timeout: 60_000 }), page.locator('#download-document').click()]);
       return file.suggestedFilename();
     };
-    expect(await open('a.docx', await buildDocx())).toBe('outis-document.docx');
-    expect(await open('a.pdf', readFileSync('tests/fixtures/pdf/contract-chrome.pdf'))).toBe('outis-document.pdf');
-    expect(await open('a.jpg', readFileSync('tests/fixtures/scans/cs-photo.jpg'))).toBe('outis-document.pdf');
+    expect(await open('a.docx', await buildDocx())).toMatch(/^outis-\w{4}\.docx$/);
+    expect(await open('a.pdf', readFileSync('tests/fixtures/pdf/contract-chrome.pdf'))).toMatch(/^outis-\w{4}\.pdf$/);
+    expect(await open('a.jpg', readFileSync('tests/fixtures/scans/cs-photo.jpg'))).toMatch(/^outis-\w{4}\.pdf$/);
     await page.goto('restore/');
     await expect(page.locator('#answer')).toBeVisible();
     await page.goto('help');
@@ -128,7 +129,7 @@ test('the whole way by keyboard, on a phone-sized page', async ({ page, browserN
   await page.keyboard.press('Space');
   await reach('download-document');
   const [file] = await Promise.all([page.waitForEvent('download'), page.keyboard.press('Enter')]);
-  expect(file.suggestedFilename()).toBe('outis-document.txt');
+  expect(file.suggestedFilename()).toMatch(/^outis-\w{4}\.txt$/);
   await reach('download-key');
   await Promise.all([page.waitForEvent('download'), page.keyboard.press('Enter')]);
   await reach('to-restore');

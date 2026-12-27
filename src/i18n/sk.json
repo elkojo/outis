@@ -65,7 +65,7 @@
       "Dokument pošlite.",
       "Mená si nechajte."
     ],
-    "lead": "Outis vymení mená a čísla za očíslované značky, ako kabáty v šatni. Dokument so značkami pošlete do ľubovoľnej AI alebo na web a pomocou svojho kľúča potom mená vrátite späť.",
+    "lead": "Outis vymení mená a čísla za očíslované značky, ako kabáty v šatni. S dokumentom so značkami môže pracovať ľubovoľná AI alebo web a skutočné mená potom vrátite späť.",
     "demo": [
       "Pani ",
       "Zuzana Horváthová",
@@ -88,9 +88,9 @@
     "failed": "Niečo sa nepodarilo: {reason}",
     "openProblems": {
       "unknown-type": "Tento typ súboru zatiaľ nevieme otvoriť. Použite .docx, .pdf, .txt alebo .md, prípadne text vložte.",
-      "old-word": "Otvorte súbor vo Worde, uložte ho ako .docx a skúste to znova.",
+      "old-word": "Otvorte súbor vo Worde, LibreOffice alebo Dokumentoch Google, uložte ho ako .docx a skúste to znova.",
       "encrypted": "Súbor je zamknutý heslom, alebo ide o starý formát Wordu. Odstráňte heslo alebo ho uložte ako .docx.",
-      "damaged": "Súbor sa nepodarilo prečítať. Otvorte ho vo Worde, znova uložte ako .docx a skúste to znova.",
+      "damaged": "Súbor sa nepodarilo prečítať. Otvorte ho vo Worde, LibreOffice alebo Dokumentoch Google, znova uložte ako .docx a skúste to znova.",
       "too-large": "Súbor je príliš veľký. Rozdeľte ho na menšie časti.",
       "empty": "V súbore nie je žiadny text.",
       "pdf-locked": "PDF je zamknuté heslom. Otvorte ho, uložte kópiu bez hesla a skúste to znova.",
@@ -103,7 +103,7 @@
     "startOverSure": "Začať znova a zahodiť túto kontrolu?",
     "undo": "Späť",
     "view": "Zobraziť",
-    "viewNames": "Mená",
+    "viewNames": "Váš dokument",
     "viewTags": "Čo uvidí AI",
     "parts": {
       "header": "Hlavička",
@@ -114,7 +114,7 @@
     },
     "attribute": "Na strane nie je vidieť: opis obrázka, odkaz alebo pole",
     "deletions": "Sledovanie zmien: vymazané pasáže ({count}) vo výsledku nebudú, vložené zostanú.",
-    "tagLike": "Dokument už obsahuje niečo, čo vyzerá ako značka: {tags}. Pri obnovení sa môžu pomýliť.",
+    "tagLike": "Dokument už obsahuje značky, napríklad {tags}. Pri obnovení sa môžu pomýliť.",
     "hiddenCount": "Skryté miesta: {count}",
     "step1": "Rozhodnite neisté miesta",
     "step1Done": "Žiadne neisté miesto nezostáva.",
@@ -147,8 +147,7 @@
     "more": "Zobraziť ďalšie ({count})",
     "blindTitle": "Toto žiadny nástroj nerozpozná. Skontrolujte prosím sami:",
     "blind": {
-      "pages": "Podpisy, pečiatky, tváre a rukopis. Začiernite ich v časti „Strany“.",
-      "pictures": "Obrázky: podpisy, pečiatky, tváre, rukopis. Vo Worde zostanú tak, ako sú.",
+      "pages": "Podpisy, pečiatky, tváre a rukopis. Začiernite ich priamo na strane:",
       "descriptions": "Opisy, ktoré ukazujú na jedného človeka, napríklad „jediný zubár v obci“",
       "combinations": "Kombinácie ako obec, vek a povolanie",
       "ending": "Prílohy a posledné strany",
@@ -174,9 +173,8 @@
     "hideSelection": "Skryť „{text}“ ako",
     "step3": "Stiahnite",
     "confirm": "Dokument som skontroloval(a)",
-    "openItems": "Zatiaľ neskontrolované: neisté miesta {uncertain}, návrhy {suggestions}",
     "downloadDocx": "Dokument Word",
-    "downloadMd": "Markdown pre AI",
+    "downloadMd": "Text pre AI (.md)",
     "downloadTxt": "Textový súbor",
     "includeUnreadable": "Nechať vo Worde vložené časti. Môžu obsahovať mená, ktoré nástroj nevidí.",
     "writing": "Zapisujem a kontrolujem súbor",
@@ -203,7 +201,7 @@
     },
     "wrongKey": "Žiadna značka nesúhlasí. Kľúč asi patrí k inému dokumentu.",
     "altered": "Značky, ktoré AI zmenila, obnovené podľa čísla",
-    "check": "Koncovky na kontrolu",
+    "check": "Tvary na kontrolu",
     "unknown": "Značky, ktoré v kľúči nie sú, ponechané bez zmeny",
     "missing": "V kľúči, ale nie v odpovedi",
     "limits": "Zamenené osoby ani mená, ktoré si AI vymyslela, sa rozpoznať nedajú.",
@@ -282,7 +280,45 @@
     "nothingToCheck": "Všetky značky sa vrátili bez zmeny.",
     "gotAnswer": "Keď AI odpovie",
     "gotAnswerHint": "Nechajte túto stránku dovtedy otvorenú. Pamätá si presné tvary slov, samotný súbor s kľúčom pozná len základný tvar.",
-    "toHelp": "Ako to funguje, čo môže prehliadnuť a práca offline"
+    "toHelp": "Ako to funguje, čo môže prehliadnuť a práca offline",
+    "steps": [
+      "Skryte mená. Uložíte dva súbory: dokument so značkami a kľúč, ktorý pozná skutočné mená.",
+      "AI dajte len dokument. Kľúč zostane u vás.",
+      "Vráťte sa s odpoveďou a kľúčom. Skutočné mená sa doplnia späť."
+    ],
+    "noConnection": "Časť nástroja sa nepodarilo načítať. Skontrolujte pripojenie a načítajte stránku znova. Ak to nepomôže, skúste to neskôr.",
+    "keyAsDocument": "Toto je váš tajný kľúč, nie dokument. Nikdy ho nedávajte AI. Chcete vrátiť skutočné mená?",
+    "startOverKey": "Kľúč ešte nie je uložený. Bez neho do stiahnutého dokumentu skutočné mená nikto nevráti.",
+    "startOverWithoutKey": "Začať znova bez kľúča",
+    "tagLikeMany": "Tento dokument už obsahuje značky, napríklad {tags}. Je to odpoveď od AI?",
+    "openUncertain": "Neisté miesta: {count}. Zostanú skryté.",
+    "openSuggestions": "Návrhy, ktoré ste neprešli: {count}. Zostanú viditeľné.",
+    "openPictures": "Najprv rozhodnite o obrázkoch, zostáva: {count}.",
+    "pictures": {
+      "title": "Obrázky v súbore",
+      "intro": "Podpis alebo tvár na obrázku žiadny nástroj nespozná. Rozhodnite o každom obrázku.",
+      "picture": "Obrázok {number}",
+      "noPreview": "Tento obrázok prehliadač nevie zobraziť. Pozrite sa naň vo Worde, alebo ho odstráňte.",
+      "remove": "Odstrániť",
+      "keep": "Ponechať",
+      "removeAll": "Odstrániť všetky",
+      "keepAll": "Ponechať všetky",
+      "removed": "Bude odstránený",
+      "kept": "Zostane v súbore",
+      "textOnly": "Text pre AI obrázky nikdy neobsahuje."
+    },
+    "savedPictures": "Skontrolované a uložené. V texte žiadna skrytá hodnota nie je. Obrázky, ktoré v súbore zostali, skontrolované nie sú.",
+    "staysVisible": "Viditeľné zostáva: {categories}.",
+    "change": "Zmeniť",
+    "groupCount": "{reason}: {count}",
+    "groupExamples": "Napríklad {examples}",
+    "hideGroup": "Skryť všetky",
+    "stayGroup": "Všetky môžu zostať",
+    "oneByOne": "Po jednom",
+    "label": "Slovo do názvov súborov (nepovinné)",
+    "labelHint": "Dokument aj kľúč dostanú rovnaký kód {code}, takže spoznáte, že patria k sebe. Príklad: {name}",
+    "labelHidden": "Toto slovo je v dokumente skryté, preto sa v názvoch súborov nepoužije.",
+    "checkHint": "V dokumente tu bolo viac tvarov, napríklad celé meno a len krstné meno. Kliknutím na miesto vyberiete správny."
   },
   "help": {
     "title": "Ako Outis funguje",
@@ -326,7 +362,7 @@
           "Iné jazyky než čeština, slovenčina a angličtina: v nich nájde menej"
         ],
         "after": [
-          "V PDF a v skene môžete podpisy, pečiatky a tváre na strane začierniť. V dokumente Word zostanú obrázky bez zmeny, pred odovzdaním ich preto skontrolujte."
+          "Obrázky zo súboru Wordu vám nástroj ukáže jeden po druhom a vy rozhodnete, ktoré sa odstránia. V PDF alebo skene môžete podpisy, pečiatky a tváre začierniť priamo na strane."
         ]
       },
       {
@@ -338,7 +374,8 @@
         "list": [
           "Majte ho len vo svojom zariadení, nikdy nie vedľa anonymizovaného dokumentu v zdieľanom priečinku.",
           "Ak ho stratíte, mená už nikto nevráti. Kópiu nemáme.",
-          "Keď ho už nebudete potrebovať, vymažte ho."
+          "Keď ho už nebudete potrebovať, vymažte ho.",
+          "Dokument a jeho kľúč majú v názve súboru rovnaký kód, takže spoznáte, ktorý kľúč patrí ku ktorému dokumentu."
         ],
         "after": [
           "Kým kľúč existuje, je dokument z právneho hľadiska pseudonymizovaný, nie anonymný (čl. 4 bod 5 GDPR). Pravidlá pre osobné údaje preň platia ďalej."

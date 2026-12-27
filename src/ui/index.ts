@@ -1,10 +1,11 @@
 import { analyse } from '../anonymize';
+import { isKey } from '../core/key';
 import { loadModel, type ModelPool } from '../detect/model-client';
 import { openFiles } from '../formats/open';
 import { OpenError, type Reading, type SourceDocument } from '../formats/source';
 import { openText } from '../formats/text';
 import { LANGUAGES, type Language, type Texts } from '../i18n';
-import { button, fill, h, LANGUAGE_NAMES, pageList, start } from './dom';
+import { button, failure, fill, h, LANGUAGE_NAMES, pageList, start } from './dom';
 import { RestoreState, restoreScreen } from './restore-screen';
 import { OpenDocument, reviewScreen } from './review-screen';
 
@@ -117,6 +118,7 @@ function showStart(root: HTMLElement, texts: Texts, language: Language) {
         }),
         aborted,
       ]);
+      if (isKey(source.text)) throw new Error('key', { cause: 'key' });
       onLoading = () => (status.textContent = fill(ui.loadingModel, { percent: loaded }));
       if (app.dataset.state === 'loading') onLoading();
       const { detect } = await Promise.race([
@@ -135,10 +137,11 @@ function showStart(root: HTMLElement, texts: Texts, language: Language) {
       return;
     } catch (error) {
       const { message, cause } = error as Error;
-      status.textContent = abort.signal.aborted ? ui.cancelled
+      if (cause === 'key') status.replaceChildren(`${ui.keyAsDocument} `, h('a', { href: 'restore/', id: 'key-to-restore' }, ui.toRestore));
+      else status.textContent = abort.signal.aborted ? ui.cancelled
         : error instanceof OpenError ? ui.openProblems[error.problem]
         : cause === 'told' ? message
-        : fill(ui.failed, { reason: message });
+        : failure(ui, error);
       if (!abort.signal.aborted) status.className = 'status problem';
     }
     onLoading = () => {};
@@ -153,6 +156,7 @@ function showStart(root: HTMLElement, texts: Texts, language: Language) {
       h('div', {},
         h('h1', {}, ...ui.headline.map((line) => h('span', {}, line))),
         h('p', { className: 'lead' }, ui.lead),
+        h('ol', { className: 'steps' }, ...ui.steps.map((s) => h('li', {}, s))),
         demo(ui.demo)),
       h('div', {},
         h('div', { className: 'hand-in' }, input, h('div', { className: 'actions' }, run, choose, cancel, picker)),

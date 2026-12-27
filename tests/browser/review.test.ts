@@ -40,9 +40,13 @@ test('a Word file: review, download, key, and nothing leaves the browser', async
   // The embedded sheet needs a decision of its own.
   await expect(page.locator('#download-document')).toBeDisabled();
   await page.locator('#include-unreadable').check();
+  // So does the picture of a signature.
+  await expect(page.locator('#download-document')).toBeDisabled();
+  await page.locator('#picture-remove-0').click();
+  await page.locator('#confirm').check();
 
   const word = await save(page, '#download-document');
-  expect(word.name).toBe('outis-document.docx');
+  expect(word.name).toMatch(/^outis-\w{4}\.docx$/);
   const zip = await JSZip.loadAsync(word.data);
   for (const name of Object.keys(zip.files).filter((n) => /\.(xml|rels)$/.test(n))) {
     const content = await zip.file(name)!.async('string');
@@ -129,7 +133,7 @@ test('suggestions can be hidden or left, and a typed word is hidden', async ({ p
   const items = page.locator('.suggestions > li');
   const item = (text: string) => items.filter({ has: page.locator('b', { hasText: text }) });
   await expect(items).toHaveCount(2);
-  await expect(page.locator('#open-items')).toContainText('návrhy 2');
+  await expect(page.locator('#open-items')).toContainText('neprošli: 2');
   await expect(item('Brně')).toContainText('2krát');
   await item('Brně').getByRole('button', { name: 'Skrýt' }).click();
   await expect(place(page, 'Brně')).toHaveCount(2);

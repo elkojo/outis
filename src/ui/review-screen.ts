@@ -1,16 +1,19 @@
 import type { Analysis } from '../anonymize';
-import { blindSpots, suggest, type Suggestion } from '../check/suggest';
+import { blindSpots, suggest, type Reason, type Suggestion } from '../check/suggest';
 import { CATEGORIES, type Category, type Group } from '../core/categories';
-import { keyFileName, writeKey } from '../core/key';
+import { findLeaks } from '../core/document';
+import { cleanLabel, createCode, documentFileName, keyFileName, writeKey } from '../core/key';
 import type { Place } from '../core/review';
 import type { Session } from '../core/restore';
 import type { KeyEntry } from '../core/types';
-import { LeakError, type Block, type PartName, type SourceDocument } from '../formats/source';
+import { LeakError, type Block, type PartName, type Picture, type SourceDocument } from '../formats/source';
 import type { Texts } from '../i18n';
-import { button, download, fill, h, pageList, textBlob } from './dom';
+import { button, download, failure, fill, h, pageList, textBlob } from './dom';
 import { pageView } from './page-view';
 
 const FIRST_SUGGESTIONS = 10;
+/** From this many on, suggestions of one kind can be decided together. */
+const MANY = 5;
 /** Order on the screen, as on a page. In the file the header comes last. */
 const PARTS: PartName[] = ['header', 'body', 'footnotes', 'footer', 'comments', 'other'];
 const ALL_CATEGORIES = Object.keys(CATEGORIES) as Category[];
@@ -22,17 +25,25 @@ export class OpenDocument {
   allSuggestions = false;
   confirmed = false;
   includeUnreadable = false;
+  /** What the user decided about each picture. A picture without a decision keeps the Word file from being saved. */
+  readonly pictures = new Map<Picture, 'remove' | 'keep'>();
+  /** Kinds of suggestions the user wants to see one by one. */
+  readonly openReasons = new Set<Reason>();
+  /** In the names of document and key, so that everybody sees which belong together. */
+  readonly code = createCode();
+  label = '';
   /** Text range shown to the user right now. */
   current: { start: number; end: number } | null = null;
   readonly openCategories = new Set<Category>();
   overviewOpen = false;
   documentSaved = false;
+  savedFormat: 'own' | 'markdown' = 'own';
   keySaved = false;
   /** Something changed after the document was saved, so document and key no longer fit together. */
   outdated = false;
   /** What the last saved key belongs to. Later changes on the page do not touch it. */
   saved: { entries: KeyEntry[]; session: Session } | null = null;
-  problem: { places: { where: string; text: string }[] } | { reason: string } | null = null;
+  problem: { places: { where: string; text: string }[] } | { reason: unknown } | null = null;
   listeners = new AbortController();
 
   constructor(
@@ -270,7 +281,7 @@ export function reviewScreen(state: OpenDocument, { ui, key }: Texts, close: () 
     return { start: offsets[0]!.start, end: offsets.at(-1)!.end, box: range.getBoundingClientRect() };
   }
 
-  const guessCategory = (text: string): Category => (/\d/.test(text) || !/\p{Lu}/u.test(text) ? 'CUSTOM' : 'PERSON');
+  const guessCategory = (text: string): Category => (/\d/.test(text) || !/\p{Lu}/u.test(text) || /^\p{Lu}{1,4}$/u.test(text) ? 'CUSTOM' : 'PERSON');
 
   function offerSelection() {
     const range = selectedRange();
@@ -363,14 +374,18 @@ export function reviewScreen(state: OpenDocument, { ui, key }: Texts, close: () 
   const suggestionStep = h('section', { id: 'suggestions' });
   function drawSuggestions() {
     // Never marked as done: an empty list does not mean that nothing was missed.
-    const shown = state.allSuggestions ? suggestions : suggestions.slice(0, FIRST_SUGGESTIONS);
-    const rest = suggestions.length - shown.length;
+    const kinds = Map.groupBy(suggestions, (s) => s.reason);
+    const together = [...kinds].filter(([reason, all]) => all.length >= MANY && !state.openReasons.has(reason));
+    const single = suggestions.map((s, i) => ({ s, i })).filter(({ s }) => !together.some(([reason]) => reason === s.reason));
+    const shown = state.allSuggestions ? single : single.slice(0, FIRST_SUGGESTIONS);
+    const rest = single.length - shown.length;
     const spots = blindSpots(review.remaining, source);
     suggestionStep.replaceChildren(
       step(2, ui.step2),
       h('p', {}, suggestions.length ? ui.step2Intro : ui.step2None),
       ...doubts().map((d) => h('p', { className: 'problem doubt' }, fill(ui.doubts[d.kind], { page: d.page + 1 }))),
-      ...(shown.length ? [h('ul', { className: 'suggestions' }, ...shown.map((s, i) =>
+      ...together.map(([reason, all]) => drawKind(reason, all)),
+      ...(shown.length ? [h('ul', { className: 'suggestions' }, ...shown.map(({ s, i }) =>
         h('li', {},
           context(s.places[0]!, `suggestion-${i}`),
           h('p', { className: 'soft' }, ui.reasons[s.reason], s.places.length > 1 && `, ${fill(ui.times, { count: s.places.length })}`),
@@ -393,6 +408,64 @@ export function reviewScreen(state: OpenDocument, { ui, key }: Texts, close: () 
         setView('pages');
         pagesView!.element.scrollIntoView({ behavior: smooth });
       }, { className: 'quiet' })))),
+    );
+  }
+
+  /** Hundreds of parcel numbers are one question, not hundreds. */
+  function drawKind(reason: Reason, all: Suggestion[]): HTMLElement {
+    const decide = (change: (s: Suggestion) => void) => () => {
+      review.together(() => all.forEach(change));
+      changed();
+    };
+    return h('div', { className: 'kind', id: `kind-${reason}` },
+      h('b', {}, fill(ui.groupCount, { reason: ui.reasons[reason], count: all.length })),
+      h('p', { className: 'soft' }, fill(ui.groupExamples, { examples: all.slice(0, 3).map((s) => s.text).join(', ') })),
+      h('div', { className: 'actions' },
+        // Names have other forms to look for, a number has not.
+        button(`kind-hide-${reason}`, ui.hideGroup, decide((s) => (/\d/.test(s.text) ? review.hidePlaces(s.places, s.category) : void review.hide(s.places[0]!.start, s.places[0]!.end, s.category)))),
+        button(`kind-stay-${reason}`, ui.stayGroup, decide((s) => review.leaveVisible(s.places, s.category))),
+        button(`kind-open-${reason}`, ui.oneByOne, () => {
+          state.openReasons.add(reason);
+          drawSuggestions();
+        }, { className: 'quiet' })));
+  }
+
+  // ---------------------------------------------------------------- pictures in a Word file
+
+  const pictures = source.pictureList ?? [];
+  const undecided = () => pictures.filter((p) => !state.pictures.has(p)).length;
+  const kept = () => pictures.some((p) => state.pictures.get(p) !== 'remove');
+  const pictureStep = h('section', { id: 'pictures' });
+  const previews = pictures.map((picture, i) => {
+    const name = fill(ui.pictures.picture, { number: i + 1 });
+    const missing = () => h('p', { className: 'soft' }, ui.pictures.noPreview);
+    if (!picture.data.type.startsWith('image/')) return missing();
+    const url = URL.createObjectURL(picture.data);
+    signal.addEventListener('abort', () => URL.revokeObjectURL(url));
+    const image: HTMLImageElement = h('img', { src: url, alt: name, onerror: () => image.replaceWith((previews[i] = missing())) });
+    return image as HTMLElement;
+  });
+  const decidePictures = (which: Picture[], what: 'remove' | 'keep') => () => {
+    for (const p of which) state.pictures.set(p, what);
+    changed();
+  };
+  function drawPictures() {
+    pictureStep.hidden = !pictures.length;
+    if (!pictures.length) return;
+    const choice = (id: string, label: string, which: Picture[], what: 'remove' | 'keep') =>
+      button(id, label, decidePictures(which, what), which.length === 1 ? { ariaPressed: String(state.pictures.get(which[0]!) === what) } : {});
+    pictureStep.replaceChildren(
+      h('h3', {}, ui.pictures.title),
+      h('p', {}, ui.pictures.intro),
+      ...(pictures.length > 1 ? [h('div', { className: 'actions' },
+        choice('pictures-remove', ui.pictures.removeAll, pictures, 'remove'), choice('pictures-keep', ui.pictures.keepAll, pictures, 'keep'))] : []),
+      h('ul', { className: 'pictures' }, ...pictures.map((p, i) => {
+        const decision = state.pictures.get(p);
+        return h('li', { className: decision ?? '' },
+          h('div', { className: 'preview' }, previews[i]!),
+          h('p', { className: 'soft' }, fill(ui.pictures.picture, { number: i + 1 }), decision && `. ${decision === 'remove' ? ui.pictures.removed : ui.pictures.kept}`),
+          h('div', { className: 'actions' }, choice(`picture-remove-${i}`, ui.pictures.remove, [p], 'remove'), choice(`picture-keep-${i}`, ui.pictures.keep, [p], 'keep')));
+      })),
     );
   }
 
@@ -455,6 +528,31 @@ export function reviewScreen(state: OpenDocument, { ui, key }: Texts, close: () 
       })));
   }
 
+  // ---------------------------------------------------------------- names of the files
+
+  /** A file name is read by everybody, so it must not say what the document hides. */
+  function hiddenInLabel(): boolean {
+    const words = new Set(state.label.toLowerCase().match(/[\p{L}\d]{3,}/gu));
+    if (!words.size) return false;
+    const { entries } = review.outcome();
+    return findLeaks(state.label, entries).length > 0 ||
+      entries.some((e) => [e.value, ...e.forms].some((v) => v.toLowerCase().match(/[\p{L}\d]{3,}/gu)?.some((w) => words.has(w))));
+  }
+  const usedLabel = () => (hiddenInLabel() ? '' : state.label);
+  const labelNote = h('p', { className: 'soft', id: 'label-note', role: 'status' });
+  const labelField: HTMLInputElement = h('input', { id: 'label', className: 'field', autocomplete: 'off', maxLength: 40, value: state.label, oninput: () => {
+    state.label = labelField.value;
+    drawLabel();
+  } });
+  const labelStep = h('section', {}, h('label', { htmlFor: 'label' }, h('b', {}, ui.label)), labelField, labelNote);
+  const EXTENSION = { docx: 'docx', pdf: 'pdf', markdown: 'md', text: 'txt' };
+  function drawLabel() {
+    const hidden = hiddenInLabel();
+    labelNote.className = hidden ? 'problem' : 'soft';
+    labelNote.textContent = hidden && cleanLabel(state.label) ? ui.labelHidden
+      : fill(ui.labelHint, { code: state.code, name: documentFileName(state.code, state.label, EXTENSION[source.kind]) });
+  }
+
   const downloadStep = h('section', { id: 'download' });
   let writing = false;
   let checking = '';
@@ -465,16 +563,18 @@ export function reviewScreen(state: OpenDocument, { ui, key }: Texts, close: () 
     state.problem = null;
     redraw();
     try {
-      download(format === 'own' ? await source.write(outcome, { includeUnreadable: state.includeUnreadable, onCheck: (done, total) => {
+      const file = format === 'own' ? await source.write(outcome, { includeUnreadable: state.includeUnreadable, removePictures: pictures.filter((p) => state.pictures.get(p) === 'remove').flatMap((p) => p.files), onCheck: (done, total) => {
         checking = fill(ui.checkingPictures, { done, total });
         const line = document.getElementById('writing');
         if (line) line.textContent = checking;
-      } }) : await source.writeMarkdown(outcome));
+      } }) : await source.writeMarkdown(outcome);
+      download({ ...file, name: documentFileName(state.code, usedLabel(), file.name.split('.').at(-1)!) });
+      state.savedFormat = format;
       state.documentSaved = true;
       if (state.outdated) state.keySaved = false;
       state.outdated = false;
     } catch (error) {
-      state.problem = error instanceof LeakError ? { places: error.places } : { reason: (error as Error).message };
+      state.problem = error instanceof LeakError ? { places: error.places } : { reason: error };
     }
     writing = false;
     redraw();
@@ -484,8 +584,8 @@ export function reviewScreen(state: OpenDocument, { ui, key }: Texts, close: () 
     const created = new Date();
     const { entries, session } = review.outcome();
     state.saved = { entries, session };
-    const content = writeKey(entries, { created, documents: 1, siteUrl: __SITE_URL__, texts: key });
-    download({ name: keyFileName(created), data: textBlob(content, 'text/markdown') });
+    const content = writeKey(entries, { created, code: state.code, documents: 1, siteUrl: __SITE_URL__, texts: key });
+    download({ name: keyFileName(state.code, usedLabel()), data: textBlob(content, 'text/markdown') });
     state.keySaved = true;
     redraw();
   }
@@ -503,11 +603,13 @@ export function reviewScreen(state: OpenDocument, { ui, key }: Texts, close: () 
     } });
     const own = { docx: ui.downloadDocx, pdf: ui.downloadPdf, markdown: ui.downloadMd, text: ui.downloadTxt }[source.kind];
     const unread = unreadable().length > 0;
-    const needsDecision = unread && !state.includeUnreadable;
+    const needsDecision = (unread && !state.includeUnreadable) || undecided() > 0;
+    const unseenPictures = state.savedFormat === 'own' && (source.pictureList ? kept() && pictures.length > 0 : source.pictures > (source.scanned?.length ?? 0));
     downloadStep.classList.toggle('stuck', !state.documentSaved);
     downloadStep.replaceChildren(
       step(3, ui.step3),
-      ...(uncertain + suggestions.length ? [h('p', { id: 'open-items' }, fill(ui.openItems, { uncertain, suggestions: suggestions.length }))] : []),
+      ...(uncertain + suggestions.length ? [h('p', { id: 'open-items' }, [uncertain && fill(ui.openUncertain, { count: uncertain }), suggestions.length && fill(ui.openSuggestions, { count: suggestions.length })].filter(Boolean).join(' '))] : []),
+      ...(undecided() ? [h('p', { id: 'open-pictures' }, button('to-pictures', fill(ui.openPictures, { count: undecided() }), () => pictureStep.scrollIntoView({ behavior: smooth }), { className: 'quiet' }))] : []),
       h('label', { className: 'check' }, confirm, ui.confirm),
       ...(unread ? [h('label', { className: 'check' }, include, source.kind === 'pdf' ? ui.includePages : ui.includeUnreadable)] : []),
       h('div', { className: 'actions' },
@@ -516,12 +618,12 @@ export function reviewScreen(state: OpenDocument, { ui, key }: Texts, close: () 
       ...(writing ? [h('p', { id: 'writing', role: 'status' }, checking || ui.writing)] : []),
       ...drawProblem(),
       ...(state.outdated ? [h('p', { className: 'problem' }, ui.keyOutdated)] : []),
-      ...(state.documentSaved && !state.outdated && !state.problem ? [h('p', { className: 'done', role: 'status' }, unread ? ui.savedPartly : ui.saved), drawAfter()] : []),
+      ...(state.documentSaved && !state.outdated && !state.problem ? [h('p', { className: 'done', role: 'status' }, unread ? ui.savedPartly : unseenPictures ? ui.savedPictures : ui.saved), drawAfter()] : []),
     );
   }
   function drawProblem(): HTMLElement[] {
     if (!state.problem) return [];
-    if ('reason' in state.problem) return [h('p', { className: 'problem', role: 'alert' }, fill(ui.failed, { reason: state.problem.reason }))];
+    if ('reason' in state.problem) return [h('p', { className: 'problem', role: 'alert' }, failure(ui, state.problem.reason))];
     return [h('div', { className: 'problem', id: 'leaks', role: 'alert' }, h('p', {}, ui.leaks), h('ul', {}, ...state.problem.places.map((p) => h('li', {}, `${p.text} (${p.where.replace(/^(?:page )?(\d+)$/, (_, number: string) => fill(ui.page, { number }))})`))), Boolean(source.scanned?.length) && h('p', {}, ui.leaksOnPicture))];
   }
   function drawAfter(): HTMLElement {
@@ -569,12 +671,25 @@ export function reviewScreen(state: OpenDocument, { ui, key }: Texts, close: () 
   const labels = { names: ui.viewNames, tags: ui.viewTags, ...(pagesView && { pages: ui.viewPages }) };
   const views = h('div', { className: 'views', role: 'group', ariaLabel: ui.view }, ...(Object.keys(labels) as OpenDocument['view'][]).map((view) =>
     button(`view-${view}`, labels[view]!, () => setView(view))));
-  const sure: HTMLDialogElement = h('dialog', {}, h('p', {}, ui.startOverSure), h('div', { className: 'actions' },
-    button('start-over-yes', ui.startOver, () => {
+  const sure: HTMLDialogElement = h('dialog', {});
+  function askStartOver() {
+    const leave = () => {
       state.listeners.abort();
       close();
-    }, { className: 'primary' }),
-    button('start-over-no', ui.cancel, () => sure.close())));
+    };
+    // Whoever has the document but not the key has lost the names for good.
+    const keyMissing = state.documentSaved && !state.keySaved;
+    sure.replaceChildren(
+      h('p', {}, keyMissing ? ui.startOverKey : ui.startOverSure),
+      h('div', { className: 'actions' },
+        ...(keyMissing ? [button('start-over-key', ui.downloadKey, () => {
+          saveKey();
+          askStartOver();
+        }, { className: 'primary' })] : []),
+        button('start-over-yes', keyMissing ? ui.startOverWithoutKey : ui.startOver, leave, { className: keyMissing ? '' : 'primary' }),
+        button('start-over-no', ui.cancel, () => sure.close())));
+    if (!sure.open) sure.showModal();
+  }
 
   /** After any decision. The confirmation counts only for what the user has seen. */
   function changed() {
@@ -591,8 +706,11 @@ export function reviewScreen(state: OpenDocument, { ui, key }: Texts, close: () 
     drawDocument();
     pagesView?.draw();
     drawUncertain();
+    drawPictures();
     drawSuggestions();
     drawOverview();
+    drawVisible();
+    drawLabel();
     drawDownload();
     count.textContent = fill(ui.hiddenCount, { count: review.places.filter((p) => p.hidden).length });
     undo.disabled = !review.canUndo;
@@ -600,19 +718,31 @@ export function reviewScreen(state: OpenDocument, { ui, key }: Texts, close: () 
     if (focused && document.activeElement?.id !== focused) document.getElementById(focused)?.focus({ preventScroll: true });
   }
 
+  const visibleNote = h('p', { className: 'soft', id: 'stays-visible' });
+  function drawVisible() {
+    const categories = [...new Set(review.places.filter((p) => !p.hidden).map((p) => review.subject(p.entity).category))].filter((c) => !CATEGORIES[c].on);
+    visibleNote.hidden = !categories.length;
+    visibleNote.replaceChildren(fill(ui.staysVisible, { categories: categories.map((c) => key.categories[c]).join(', ') }), ' ', button('change-visible', ui.change, () => {
+      state.overviewOpen = overview.open = true;
+      overview.scrollIntoView({ behavior: smooth });
+    }, { className: 'quiet' }));
+  }
+
+  const tags = [...new Set(analysis.tagLike.map((t) => review.text.slice(t.start, t.end)))];
   const notes = [
     source.scanned?.length && h('p', { className: 'problem', id: 'scanned' }, fill(ui.scanned, { pages: pageList(source.scanned) })),
     source.deletions > 0 && h('p', { className: 'problem' }, fill(ui.deletions, { count: source.deletions })),
     source.dropped.length > 0 && h('p', { className: 'problem', id: 'dropped' }, fill(ui.dropped, { parts: source.dropped.map((d) => ui.droppedKinds[d]).join(', ') }), source.dropped.includes('form-fields') && ` ${ui.keepForm}`),
-    analysis.tagLike.length > 0 && h('p', { className: 'problem', id: 'tag-like' }, fill(ui.tagLike, { tags: analysis.tagLike.map((t) => review.text.slice(t.start, t.end)).join(', ') })),
+    tags.length > 0 && h('p', { className: 'problem', id: 'tag-like' }, `${fill(tags.length > 2 ? ui.tagLikeMany : ui.tagLike, { tags: tags.slice(0, 3).join(', ') })} `, tags.length > 2 && h('a', { href: 'restore/' }, ui.toRestore)),
     analysis.language === 'other' && review.text.length > 200 && h('p', { className: 'problem', id: 'other-language' }, ui.otherLanguage),
   ].filter((n): n is HTMLParagraphElement => n instanceof HTMLElement);
 
   redraw();
   return h('div', { className: 'review', id: 'output' },
-    h('div', { className: 'toolbar' }, views, count, h('a', { className: 'to-panel', href: '#panel' }, ui.toChecks), undo, button('start-over', ui.startOver, () => sure.showModal())),
+    h('div', { className: 'toolbar' }, views, count, h('a', { className: 'to-panel', href: '#panel' }, ui.toChecks), undo, button('start-over', ui.startOver, askStartOver)),
     ...notes,
+    visibleNote,
     h('div', { className: 'document' }, paper, pagesView?.element),
-    h('aside', { className: 'panel', id: 'panel' }, uncertainStep, suggestionStep, wordStep, overview, downloadStep),
+    h('aside', { className: 'panel', id: 'panel' }, uncertainStep, pictureStep, suggestionStep, wordStep, overview, labelStep, downloadStep),
     sure);
 }

@@ -1,6 +1,8 @@
 import { describe, expect, test } from 'vitest';
 import { analyse } from '../../src/anonymize';
 import { blindSpots, suggest } from '../../src/check/suggest';
+import { Review } from '../../src/core/review';
+import { findEverywhere } from '../../src/detect';
 
 const open = async (text: string) => (await analyse(text, { model: async () => [] })).review;
 const shape = (text: string) => text.replace(/\[([A-Z_]+)_\d+\]/g, '[$1]');
@@ -118,7 +120,21 @@ describe('suggested human check', () => {
   });
 
   test('the lines about blind spots depend on the file', () => {
-    expect(blindSpots('Krátký text.', { pictures: 0 })).toEqual(['descriptions', 'combinations']);
-    expect(blindSpots('Pacient má diagnózu. '.repeat(400), { pictures: 2 })).toEqual(['pictures', 'descriptions', 'combinations', 'ending', 'sensitive']);
+    expect(blindSpots('Krátký text.', {})).toEqual(['descriptions', 'combinations']);
+    expect(blindSpots('Pacient má diagnózu. '.repeat(400), { pages: {} })).toEqual(['pages', 'descriptions', 'combinations', 'ending', 'sensitive']);
   });
+});
+
+test('many decisions together are one step back', () => {
+  const text = 'parcel 48280, parcel 61912, parcel 39088';
+  const review = new Review(text, { entities: [], occurrences: [] }, findEverywhere);
+  const places = [...text.matchAll(/\d+/g)].map((m) => ({ start: m.index, end: m.index + 5 }));
+  review.together(() => places.forEach((p) => review.hidePlaces([p], 'CUSTOMER_ID')));
+  expect(review.places.filter((p) => p.hidden)).toHaveLength(3);
+  expect(review.outcome().session.anonymized).toMatch(/^parcel \[CUSTOMER_ID_\d+\], parcel \[CUSTOMER_ID_\d+\], parcel \[CUSTOMER_ID_\d+\]$/);
+  review.undo();
+  expect(review.places).toHaveLength(0);
+  expect(review.canUndo).toBe(false);
+  review.together(() => {});
+  expect(review.canUndo).toBe(false);
 });

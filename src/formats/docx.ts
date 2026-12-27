@@ -2,8 +2,9 @@ import { isUnsupportedDocumentError, readDocx, writeAnonymizedDocxWithReport, wr
 import type { Outcome } from '../core/review';
 import type { Answer } from './answer';
 import { checkDocx, wordParts } from './docx-check';
+import { picturesOf, removePictures } from './docx-pictures';
 import { toMarkdown } from './markdown';
-import { LeakError, OpenError, valuesToReplace, type Block, type PartName, type SourceDocument } from './source';
+import { LeakError, OpenError, valuesToReplace, type Block, type PartName, type SourceDocument, type WriteOptions } from './source';
 
 const DOCX = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
 
@@ -102,13 +103,15 @@ export async function openDocxAnswer(file: File): Promise<Answer> {
 
 export async function openDocx(file: File): Promise<SourceDocument> {
   const { first, read } = await readFresh(file);
+  const pictureList = await picturesOf(first.zip);
 
-  const write = async (outcome: Outcome, options: { includeUnreadable?: boolean } = {}): Promise<Blob> => {
+  const write = async (outcome: Outcome, options: WriteOptions = {}): Promise<Blob> => {
     if (outcome.leaks.length) throw new LeakError(outcome.leaks.map((l) => ({ where: 'text', text: l.text })));
-    const { blob } = await writeAnonymizedDocxWithReport(await read(), outcome.replacements, valuesToReplace(outcome), {
+    const { blob: written } = await writeAnonymizedDocxWithReport(await read(), outcome.replacements, valuesToReplace(outcome), {
       acceptTrackedChanges: true,
       allowUnredactable: options.includeUnreadable ?? false,
     });
+    const blob = await removePictures(written, options.removePictures ?? []);
     const problems = await checkDocx(await blob.arrayBuffer(), outcome.entries, outcome.visible);
     if (problems.length) throw new LeakError(problems);
     return blob;
@@ -120,7 +123,8 @@ export async function openDocx(file: File): Promise<SourceDocument> {
     dropped: [],
     ...describe(first),
     unreadable: first.unredactable.map(({ part, kind }) => ({ part, kind })),
-    pictures: Object.keys(first.zip.files).filter((f) => /^word\/media\/.+\.(png|jpe?g|gif|bmp|tiff?|webp|emf|wmf|svg)$/i.test(f)).length,
+    pictures: pictureList.length,
+    pictureList,
     write: async (outcome, options) => ({ name: 'outis-document.docx', type: DOCX, data: await write(outcome, options) }),
     // Markdown never contains the embedded parts, so they do not stand in its way.
     writeMarkdown: async (outcome) => toMarkdown(await write(outcome, { includeUnreadable: true }), 'docx', outcome),

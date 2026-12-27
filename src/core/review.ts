@@ -165,11 +165,27 @@ export class Review {
 
   /** Remembers places the user looked at and wants to keep, so that nothing asks about them again. */
   leaveVisible(places: { start: number; end: number }[], category: Category): void {
+    this.decide(places, category, false);
+  }
+  /** Hides exactly these places. For numbers and codes, which have no other forms to look for. */
+  hidePlaces(places: { start: number; end: number }[], category: Category): void {
+    this.decide(places, category, true);
+  }
+  /** Many changes, one decision: one step back undoes all of it. */
+  together(changes: () => void): void {
+    const before = this.state;
+    const steps = this.history.length;
+    changes();
+    if (this.history.length === steps) return;
+    this.history.length = steps;
+    this.history.push(before);
+  }
+  private decide(places: { start: number; end: number }[], category: Category, hidden: boolean): void {
     const [first] = places;
     if (!first) return;
     const value = this.flat(first);
     const subject = this.sameSubject(value, value, category) ?? { id: this.nextId++, number: this.nextNumber(), category, value };
-    const added = places.map(({ start, end }) => ({ id: this.nextId++, start, end, entity: subject.id, hidden: false, uncertain: false }));
+    const added = places.map(({ start, end }) => ({ id: this.nextId++, start, end, entity: subject.id, hidden, uncertain: false }));
     // A smaller place inside, already visible, becomes part of the larger one.
     const kept = this.state.places.filter((p) => p.hidden || !places.some((q) => p.start < q.end && p.end > q.start));
     this.change([...kept, ...added], new Map(this.state.subjects).set(subject.id, subject));
