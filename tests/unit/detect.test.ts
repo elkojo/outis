@@ -104,7 +104,7 @@ describe('with the model, on all test texts', () => {
   });
 
   test('the round trip gives back the exact original', () => {
-    expect(all()).toHaveLength(28);
+    expect(all()).toHaveLength(32);
     for (const { fixture, result } of all()) {
       expect(restore(result.session.anonymized, result.entries, result.session).text).toBe(fixture.text);
     }

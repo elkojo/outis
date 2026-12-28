@@ -1,0 +1,20 @@
+KAUFVERTRAG
+
+Artikel I
+Vertragsparteien
+Verkäufer: ⟦PERSON:roh|Eckhard Rohwedder⟧, ⟦ADDRESS:a1|Mühlenweg 22, 24937 Flensburg⟧
+Käuferin: ⟦PERSON:ste|Gerlinde Steinhilber⟧, ⟦ADDRESS:a2|Kirchgasse 5, 72072 Tübingen⟧
+
+Artikel II
+Kaufgegenstand
+Der Verkäufer verkauft der Käuferin einen gebrauchten Traktor. Die Käuferin hat ihn besichtigt.
+
+Artikel III
+Kaufpreis
+Position | Menge | Gesamtpreis
+Traktor | 1 Stück | 9.800 EUR
+Anhänger | 2 Stück | 1.600 EUR
+
+Name und Vorname | Unterschrift | Datum
+⟦PERSON:roh|Eckhard Rohwedder⟧ | |
+⟦PERSON:ste|Gerlinde Steinhilber⟧ | |

@@ -1,0 +1,20 @@
+ZMLUVA O DIELO
+
+Článok I
+Zmluvné strany
+Objednávateľ: ⟦PERSON:hud|Vendelín Hudcovič⟧, bytom ⟦ADDRESS:a1|Jarná 14, 036 01 Martin⟧
+Zhotoviteľ: ⟦PERSON:bel|Želmíra Belanská⟧, bytom ⟦ADDRESS:a2|Školská 9, 010 01 Žilina⟧
+
+Článok II
+Predmet diela
+Zhotoviteľ opraví strechu a objednávateľ mu zaplatí. Objednávateľ dielo prevezme, objednávateľ skontroluje aj odkvapy.
+
+Článok III
+Cena a splatnosť
+Položka | Množstvo | Cena spolu
+Krytina | 120 m2 | 2 400 EUR
+Práca | 40 hodín | 1 200 EUR
+
+Meno a priezvisko | Podpis | Dátum
+⟦PERSON:hud|Vendelín Hudcovič⟧ | |
+⟦PERSON:bel|Želmíra Belanská⟧ | |

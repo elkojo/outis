@@ -25,6 +25,27 @@ describe('decisions of the user', () => {
     expect(shape(review.outcome().session.anonymized)).toBe(start);
   });
 
+  test('a word on the "never hide" list stays visible, and comes back when it is taken off', async () => {
+    const review = await open('Alfa Stavby s.r.o. a Alfa Stavby prodávají. Alfa Stavby Brno s.r.o. ne. Kupuje Jiřina Dvořáková, s Dvořákovou jednal Vrzal.');
+    const start = review.outcome().session.anonymized;
+    expect(review.neverHide('Nikde')).toBe(0);
+    expect(review.neverHide('alfa stavby')).toBe(2);
+    expect(shape(review.outcome().session.anonymized)).toMatch(/^Alfa Stavby s\.r\.o\. a Alfa Stavby prodávají\. \[COMPANY\] ne\./);
+    // One form of a name stands for itself, the full name for all of them.
+    // A part of a name is not the name: "Alfa" must not uncover any of them.
+    expect(review.neverHide('Alfa')).toBe(0);
+    expect(review.neverHide('Dvořákovou')).toBe(1);
+    expect(shape(review.outcome().session.anonymized)).toContain('Kupuje [PERSON], s Dvořákovou jednal');
+    expect(review.neverHide('Jiřina Dvořáková')).toBe(1);
+    expect(review.never).toEqual(['alfa stavby', 'Dvořákovou', 'Jiřina Dvořáková']);
+    expect(review.outcome().leaks).toEqual([]);
+    review.undo();
+    expect(review.never).toEqual(['alfa stavby', 'Dvořákovou']);
+    for (const word of review.never) review.hideAgain(word);
+    expect(review.never).toEqual([]);
+    expect(review.outcome().session.anonymized).toBe(start);
+  });
+
   test('a selection is hidden everywhere, in all its forms, under one tag', async () => {
     const review = await open(TEXT);
     const at = TEXT.indexOf('Vrzal');

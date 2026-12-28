@@ -45,10 +45,10 @@ export async function detect(original: string, { model, custom = [], hardBreaks 
       .flatMap((span) => (hardBreaks ? splitAtBreaks(text, span) : splitPeople(text, span)))
       .map((span) => fromModel(text, span))
       .map((c) => withoutListNumber(text, c))
-      .filter((c) => !isReference(text, c) && !isLabel(text.slice(c.start, c.end), c.category)),
+      .filter((c) => !isReference(text, c) && !isOrdinary(text, c, language) && !isLabel(text.slice(c.start, c.end), c.category)),
     ...names(text, language),
   ];
-  const all = alike(text, peopleNotCompanies(text, widen(text, merge(text, candidates)).map((c) => refine(text, c))));
+  const all = alike(text, peopleNotCompanies(text, language, widen(text, merge(text, candidates)).map((c) => refine(text, c))));
   // Dates, amounts and offices stay visible by default, so they must not keep a name inside them from being hidden.
   const [found, content] = [all.filter((c) => CATEGORIES[c.category].on), all.filter((c) => !CATEGORIES[c.category].on)];
 
@@ -133,6 +133,22 @@ const isReference = (text: string, { start, end }: Candidate) =>
   (/^\d{1,2}[.)]?$/.test(text.slice(start, end)) && /(?:^|\n)[^\S\n]*$/u.test(text.slice(0, start)) && /^[.)]\s/.test(text.slice(/[.)]/.test(text[end - 1]!) ? end - 1 : end, end + 2))) ||
   (/^\d{1,4}\/\d{2,4}$/.test(text.slice(start, end)) && /(?:Ley(?: Orgánica)?|Decreto(?:-ley| Legislativo)?|Orden|\((?:EU|UE|ES|EÚ|EG|CE)\))(?: (?:Nr\.|n\.?º|núm\.))? $/u.test(text.slice(Math.max(0, start - 40), start)));
 
+/** "Článek II", "Artikel 5": a heading, whatever the model takes it for. */
+const HEADING = /^(?:Článe?k|Článok|Čl\.|Oddíl|Příloha|Príloha|Bod|Article|Section|Clause|Schedule|Annex|Appendix|Artikel|Abschnitt|Anlage|Anhang|Ziffer|Artículo|Cláusula|Anexo|Apartado|Capítulo) (?:[IVXLC]+|\d{1,3})\.?$/iu;
+/**
+ * "kupující", "Zhotoviteľ": the role in a contract is no name. A miss is worse than an extra tag, and nothing would point to
+ * this one. So the text has to show that it is an ordinary word: the same word with a small letter, or a colon behind it ("Kupující:").
+ * English has too many surnames among its words (Price, Law), so there it stays hidden.
+ */
+const isOrdinary = (text: string, { start, end, category }: Candidate, language: TextLanguage) => {
+  const value = text.slice(start, end);
+  const words = value.match(/[\p{L}\d]+/gu) ?? [];
+  const small = new Set(text.match(/(?<![\p{L}\d])\p{Ll}+(?![\p{L}\d])/gu));
+  const plain = text.includes(`${value}:`) || words.every((word) => small.has(word.toLowerCase()));
+  return HEADING.test(value) || (category === 'PERSON' && language !== 'en' && language !== 'other' && plain && genderHint(text.slice(Math.max(0, start - 30), start)) === null &&
+    words.every((word) => isCommonCapital(word, language) && !surnameLike(word, language) && !firstNameLike(word, language)));
+};
+
 /** The model joins a name and the street below it. Each line stands for itself, and "Lipová 482/7" is no person. */
 function splitAtBreaks(text: string, span: ModelSpan): ModelSpan[] {
   if (!span.label.startsWith('PERSON')) return [span];
@@ -170,13 +186,20 @@ function refine(text: string, c: Candidate): Candidate {
   return SEAT.test(before) || AFTER_COMPANY.test(before) ? { ...c, category: 'COMPANY_ADDRESS' } : c;
 }
 
+const LIVES = /^,? (?:trvale )?(?:bytem|bytom|nar\.|narozen|naroden|wohnhaft|geb\.|geboren|con domicilio|domiciliad|nacid|residing|born)/u;
+
 /** "Okafor's previous employer": a single word the model calls a company is a person if a full name contains it. */
-function peopleNotCompanies(text: string, found: Candidate[]): Candidate[] {
+function peopleNotCompanies(text: string, language: TextLanguage, all: Candidate[]): Candidate[] {
+  // "Käuferin: Gerlinde Steinhilber": a first name and one more word, without a legal form.
+  const fullName = (value: string) => /^\p{Lu}[\p{L}'-]+ \p{Lu}[\p{L}'-]+$/u.test(value) && (language === 'de' || language === 'es') && firstNameLike(value.split(' ')[0]!, language) && !isCommonCapital(value.split(' ')[1]!, language);
+  const found = all.map((c) => (c.category === 'COMPANY' && fullName(text.slice(c.start, c.end)) ? { ...c, category: 'PERSON' as const } : c));
   const names = new Set(found.filter((c) => c.category === 'PERSON').map((c) => text.slice(c.start, c.end).split(/\s+/)).filter((words) => words.length > 1).flat());
   // "JOAQUÍN PEÑALVER SOTO" below a contract, whose first lines have the name in small letters.
   const lower = new Set([...names].map((word) => word.toLowerCase()));
   const signature = (value: string) => value === value.toUpperCase() && /\p{L}{2}/u.test(value) && value.toLowerCase().split(/\s+/).every((word) => lower.has(word));
-  const people = found.map((c) => (c.category === 'COMPANY' && (names.has(text.slice(c.start, c.end).replace(/'s?$/u, '')) || signature(text.slice(c.start, c.end))) ? { ...c, category: 'PERSON' as const } : c));
+  // "Želmíra Belanská, bytom Školská 9": a place without a number in front of an address is the person who lives there.
+  const resident = new Set(found.filter((c) => c.category === 'ADDRESS' && !/\d/.test(text.slice(c.start, c.end)) && LIVES.test(text.slice(c.end, c.end + 30))).map((c) => text.slice(c.start, c.end)));
+  const people = found.map((c) => (c.category === 'ADDRESS' && (resident.has(text.slice(c.start, c.end)) || (names.has(text.slice(c.start, c.end)) && firstNameLike(/(\p{L}+) $/u.exec(text.slice(Math.max(0, c.start - 30), c.start))?.[1] ?? '', language))) ? { ...c, category: 'PERSON' as const } : c)).map((c) => (c.category === 'COMPANY' && (names.has(text.slice(c.start, c.end).replace(/'s?$/u, '')) || signature(text.slice(c.start, c.end))) ? { ...c, category: 'PERSON' as const } : c));
   // The same name can arrive in two pieces.
   return people.reduce<Candidate[]>((joined, c) => {
     const last = joined.at(-1);
@@ -223,7 +246,8 @@ function names(text: string, language: TextLanguage): Candidate[] {
   const words = [...text.matchAll(WORD)].filter((m) => !LABELS.test(m[0])).map((m) => ({ word: m[0], start: m.index, end: m.index + m[0].length }));
   words.forEach(({ word, start, end }, i) => {
     const next = words[i + 1];
-    const follows = next && /^\s$/u.test(text.slice(end, next.start)) && !((language === 'de' || language === 'es') && isCommonCapital(next.word, language));
+    // "036 01 Martin", and "Zhotoviteľ" on the next line: the town is no first name of the contractor.
+    const follows = next && /^\s$/u.test(text.slice(end, next.start)) && !((language === 'de' || language === 'es' || text[end] === '\n') && isCommonCapital(next.word, language) && !surnameLike(next.word, language));
     // "Frau Vermieterin", "Señor Juez": the word behind the title is not always a name.
     const office = (language === 'de' || language === 'es') && isCommonCapital(word, language);
     const titled = !office && genderHint(text.slice(Math.max(0, start - 30), start)) !== null;
@@ -254,6 +278,14 @@ function findPeople(text: string, language: TextLanguage, found: Candidate[]): {
     covered.add(place);
   };
   places.forEach(extend);
+  // "Baltasar Arizmendi" is only a part of "Baltasar Arizmendi Coll".
+  if (language === 'es') for (const place of places) {
+    const right = /^ (?:(?:de la|de los|de|del|y) )?(\p{Lu}[\p{L}'-]*\p{L})(?![\p{L}\d@])/u.exec(text.slice(place.end, place.end + 40));
+    const words = text.slice(place.start, place.end).split(/\s+/).length;
+    if (!right || words < 2 || words > 4 || isCommonCapital(right[1]!, language) || !covered.isFree(place.end, place.end + right[0].length)) continue;
+    place.end += right[0].length;
+    covered.add(place);
+  }
 
   const link = () =>
     linkPeople(

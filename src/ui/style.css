@@ -276,3 +276,16 @@ dialog .actions { margin-top: 1rem; }
 /* Every page ends with what anyone can check */
 .bottom { display: flex; flex-wrap: wrap; gap: 0.4rem 2rem; max-width: 84rem; margin: 0 auto; padding: 1.25rem 1.5rem 2rem; border-top: 1px solid var(--line); font-size: 0.95rem; }
 @media (max-width: 40rem) { .bottom { padding-inline: 1rem; } }
+
+/* Words that stay visible */
+.never { display: grid; gap: 0.3rem; }
+.never li { display: flex; justify-content: space-between; gap: 0.5rem; align-items: center; }
+.never span { overflow-wrap: anywhere; }
+
+/* The check of a blacked-out PDF */
+.inspect { display: grid; justify-items: center; gap: 0.75rem; padding: 2.5rem 1.25rem; text-align: center; }
+.inspect .actions { padding: 0; border: 0; }
+#outcome { display: grid; gap: 1.5rem; }
+#outcome:empty { display: none; }
+#outcome .points { max-height: 20rem; overflow: auto; overflow-wrap: anywhere; }
+.verdict:not(.problem) { padding: 0.75rem 1rem; border-left: 5px solid var(--sea); background: var(--paper); }

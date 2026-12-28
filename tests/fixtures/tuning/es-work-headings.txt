@@ -1,0 +1,20 @@
+CONTRATO DE OBRA
+
+Artículo I
+Partes del contrato
+Comitente: ⟦PERSON:arz|Baltasar Arizmendi Coll⟧, ⟦ADDRESS:a1|Calle del Horno 14, 31001 Pamplona⟧
+Contratista: ⟦PERSON:lle|Eulalia Lledó Prats⟧, ⟦ADDRESS:a2|Plaza Nueva 3, 07001 Palma⟧
+
+Artículo II
+Objeto
+El contratista repara el tejado y el comitente paga el precio. El comitente revisa la obra.
+
+Artículo III
+Precio y plazos
+Concepto | Cantidad | Precio total
+Tejas | 120 m2 | 2.400 EUR
+Mano de obra | 40 horas | 1.200 EUR
+
+Nombre y apellidos | Firma | Fecha
+⟦PERSON:arz|Baltasar Arizmendi Coll⟧ | |
+⟦PERSON:lle|Eulalia Lledó Prats⟧ | |

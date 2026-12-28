@@ -37,7 +37,14 @@ export interface Cut {
   gone: readonly { start: number; end: number }[];
 }
 
+/** A word the user wants to stay visible, and the places that were hidden because of it before. */
+interface Never {
+  word: string;
+  places: readonly number[];
+}
+
 interface State {
+  never: readonly Never[];
   cut: Cut;
   places: readonly Place[];
   subjects: ReadonlyMap<number, Subject>;
@@ -57,6 +64,9 @@ export interface Outcome {
 /** Finds the base form and all places of a value. Comes from the detection, so that this file needs no language rules. */
 export type FindEverywhere = (text: string, value: string, category: Category) => { value: string; places: { start: number; end: number }[] };
 
+/** What follows the name of a company: ", s.r.o.", " GmbH & Co. KG", " Ltd". Any other word makes it another company: "Alfa Brno s.r.o.". */
+const LEGAL_FORM = /^,? ?(?:s\. ?r\. ?o\.|spol\. s ?r\. ?o\.|a\. ?s\.|k\. ?s\.|v\. ?o\. ?s\.|z\. ?s\.|o\. ?z\.|n\. ?o\.|j\. ?s\. ?a\.|(?:ltd|inc|corp|co)\.?|limited|llc|llp|plc|gmbh(?: & co\.? kg)?|ag|kg|ohg|og|ug|gbr|se|e\. ?[vku]\.|s\. ?[al]\.(?: ?u\.)?|s\. ?r\. ?l\.|s\. ?a\. de c\. ?v\.|sl|slu|sa|sau|sas|srl|spa|ltda\.?)$/u;
+
 /** What is hidden in one document, and every decision the user makes about it. */
 export class Review {
   private state: State;
@@ -74,6 +84,7 @@ export class Review {
     const subjects = new Map(detection.entities.map((e, id) => [id, { id, number: this.nextNumber(), category: e.category, value: e.value }]));
     this.nextId = detection.entities.length;
     this.state = {
+      never: [],
       cut: { pages: [], areas: [], gone: [] },
       subjects,
       places: detection.occurrences.map((o) => {
@@ -161,6 +172,37 @@ export class Review {
   /** Hides a word typed by the user wherever it occurs, in all its forms. */
   hideWord(word: string, category: Category): number {
     return word.trim() ? this.hideAll(word.trim(), category) : 0;
+  }
+
+  /** Words that stay visible in this document. Not stored anywhere else. */
+  get never(): readonly string[] {
+    return this.state.never.map((n) => n.word);
+  }
+  /**
+   * Leaves a word visible wherever it is hidden. The full name of a person or company stands for all its forms, a part of
+   * a longer value only for itself. Returns how many places were uncovered.
+   */
+  neverHide(word: string): number {
+    const plain = (value: string) => normalise(value).text.replace(/\s+/g, ' ').trim().toLowerCase();
+    const wanted = plain(word);
+    if (!wanted) return 0;
+    const names = ({ category, value }: Subject) => plain(value) === wanted || (category === 'COMPANY' && plain(value).startsWith(wanted) && LEGAL_FORM.test(plain(value).slice(wanted.length)));
+    const places = this.places.filter((p) => p.hidden && (names(this.subject(p.entity)) || plain(this.textOf(p)) === wanted)).map((p) => p.id);
+    if (!places.length) return 0;
+    this.together(() => {
+      this.setPlaces(places, false);
+      this.state = { ...this.state, never: [...this.state.never.filter((n) => plain(n.word) !== wanted), { word: word.trim(), places }] };
+    });
+    return places.length;
+  }
+  /** Takes the word off the list and hides its places again. */
+  hideAgain(word: string): void {
+    const entry = this.state.never.find((n) => n.word === word);
+    if (!entry) return;
+    this.together(() => {
+      this.setPlaces(entry.places, true);
+      this.state = { ...this.state, never: this.state.never.filter((n) => n !== entry) };
+    });
   }
 
   /** Remembers places the user looked at and wants to keep, so that nothing asks about them again. */

@@ -320,7 +320,12 @@
     "checkHint": "The document used more than one form here, for example a full name and only the first name. Click a place to choose.",
     "toSupport": "Support Outis",
     "helped": "Did Outis help you?",
-    "trySample": "Try a sample"
+    "trySample": "Try a sample",
+    "neverHide": "Never hide this word",
+    "neverHideHint": "For example your own company. It stays visible in this document only, and nothing is saved.",
+    "neverHideAdd": "Leave visible",
+    "neverHideNone": "“{word}” is not hidden anywhere.",
+    "neverHideUndo": "Hide again"
   },
   "help": {
     "title": "How Outis works",
@@ -526,5 +531,34 @@
       "limits": "What it can miss",
       "issues": "Report a problem"
     }
+  },
+  "inspect": {
+    "title": "Check a blacked-out PDF",
+    "lead": "Many black boxes only lie on top. The text below them can still be copied. Give Outis a PDF that somebody has already blacked out, and it shows what is still in it.",
+    "drop": "Drop the PDF here",
+    "choose": "Choose a PDF",
+    "promise": "The file never leaves this browser.",
+    "working": "Checking the pages: {done} of {total}",
+    "only": "Only PDF files can be checked here.",
+    "found": "This file still contains hidden text",
+    "foundLead": "Do not share it like this. Anybody can read the following:",
+    "clean": "No hidden text found",
+    "cleanLead": "Every word in the file is also visible on its pages. This is no proof that the file is safe: look at it yourself once more.",
+    "covered": "Below a dark area",
+    "invisible": "In the file, but not visible on the page",
+    "pictures": "A picture goes on below a dark area (page {pages}). Whoever removes the area sees all of it.",
+    "older": "An earlier version is still stored in the file. It says:",
+    "beside": "The file also says, next to its pages:",
+    "where": {
+      "properties": "Properties",
+      "notes": "Notes",
+      "bookmarks": "Bookmarks",
+      "attachments": "Attachments"
+    },
+    "unread": "Only a picture, so there is no text to check: page {pages}. Look at these pages yourself.",
+    "limits": "This check does not see what is still readable on the pages, for example a name somebody forgot. It also cannot tell whether a pixelated or blurred place could be read again, or whether a picture goes on below a light area.",
+    "fix": "Black it out properly",
+    "another": "Check another file",
+    "link": "Check a PDF that is already blacked out"
   }
 }

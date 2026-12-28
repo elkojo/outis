@@ -21,6 +21,7 @@ secretary premises property payment confidential information intellectual delive
 );
 /** Matched as whole words only. */
 const WORDS = new Set(`
+článek článok množství množstvo položka celkem spolu quantity item total subtotal ii iii iv vi vii viii ix xi xii
 firma firmy firmě firmou firmu bod věc vec den deň dne dňa cena cenu ceny rok úřad úrad soud súd eu čr sr usa sb zb kč czk eur ičo dič dph psč iban
 swift bic tel fax gsm web pdf op rz spz ečv vin lv pátek piatok středa středu středy máj jún júl bůh boh vy vás vám váš vaš vaši vaše vaší vašeho vašej pan paní
 pán pani ing mgr judr mudr bc phd csc ahoj čech čechy čechách česká české českou český českého českém slovenská slovenskej slovenskú slovenské morava moravě moravy slezsko
@@ -58,6 +59,7 @@ sendung paket empfänger absender betreff bezug anrede kopie original fassung au
 const GERMAN_WORDS = new Set(`
 der die das den dem des ein eine einer eines einem einen er sie es wir ihr ihre ihrer ihren ihrem ich mein meine unser unsere sein seine zu zum zur im in am an auf aus bei bis
 für gegen mit nach ohne über um unter von vom vor während wegen wenn wer wie wird wo zwischen als also alle auch bitte da danke dann dies diese dieser dieses falls hier
+menge stück gesamtpreis position name vorname nachname unterschrift artikel
 ist jede jeder kein keine nach nicht nur ob oder seit sofern soweit sollte und vielen weitere abs art nr ggf bzw usw gmbh ag kg bgb stgb zpo abgb or zgb hgb dsgvo mwst ust iban bic
 direktor direktorin professor doktor präsident präsidentin bürgermeister eu eg brd ddr usa ahv uid fn hrb plz mag dr prof dipl ing sv kfz iv i ii iii v vi
 `.trim().split(/\s+/));
@@ -78,7 +80,7 @@ condicion general particular objeto duración firma fecha lugar parte presente e
 const SPANISH_WORDS = new Set(`
 el la los las un una unos unas lo al del de en y o a con por para sin sobre según entre hasta desde si no se su sus mi mis nuestro nuestra que quien como cuando donde
 este esta estos estas ese esa todo toda todos cada otro otra ambos ambas ley iva dni nie nif cif rfc ruc nit rut curp cuit iban clabe ue rgpd boe sl sa sr sra srta d dª dña don doña lic ing dr dra
-n nº núm art asimismo además también juez jueza notario notaria secretario secretaria presidente presidenta alcalde alcaldesa profesor profesora mañana hoy ayer le les nos yo usted ustedes él ella
+n nº núm art asimismo además también juez jueza notario notaria secretario secretaria presidente presidenta alcalde alcaldesa profesor profesora cantidad concepto total nombre apellidos firma fecha comitente contratista mañana hoy ayer le les nos yo usted ustedes él ella
 `.trim().split(/\s+/));
 
 /** Whether a capitalised word is ordinary in Czech, Slovak or English documents, or in those of the given language. */

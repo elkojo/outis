@@ -321,7 +321,12 @@
     "checkHint": "Im Dokument standen hier mehrere Formen, zum Beispiel der volle Name und nur der Vorname. Klicken Sie eine Stelle an, um zu wählen.",
     "toSupport": "Outis unterstützen",
     "helped": "Hat Outis Ihnen geholfen?",
-    "trySample": "Beispiel ausprobieren"
+    "trySample": "Beispiel ausprobieren",
+    "neverHide": "Diesen Begriff nie verbergen",
+    "neverHideHint": "Zum Beispiel Ihre eigene Firma. Das gilt nur für dieses Dokument, gespeichert wird nichts.",
+    "neverHideAdd": "Sichtbar lassen",
+    "neverHideNone": "„{word}“ ist nirgends verborgen.",
+    "neverHideUndo": "Wieder verbergen"
   },
   "help": {
     "title": "So funktioniert Outis",
@@ -527,5 +532,34 @@
       "limits": "Was es übersehen kann",
       "issues": "Ein Problem melden"
     }
+  },
+  "inspect": {
+    "title": "Geschwärztes PDF prüfen",
+    "lead": "Viele schwarze Balken liegen nur obenauf, und der Text darunter lässt sich weiterhin kopieren. Geben Sie Outis ein PDF, das schon jemand geschwärzt hat, und es zeigt Ihnen, was noch darin steht.",
+    "drop": "PDF hierher ziehen",
+    "choose": "PDF auswählen",
+    "promise": "Die Datei verlässt diesen Browser nie.",
+    "working": "Seiten werden geprüft: {done} von {total}",
+    "only": "Hier lassen sich nur PDF-Dateien prüfen.",
+    "found": "Diese Datei enthält noch verborgenen Text",
+    "foundLead": "Geben Sie sie so nicht weiter. Jeder kann Folgendes lesen:",
+    "clean": "Kein verborgener Text gefunden",
+    "cleanLead": "Jedes Wort in der Datei ist auch auf den Seiten zu sehen. Das beweist nicht, dass die Datei sicher ist: Sehen Sie sie selbst noch einmal durch.",
+    "covered": "Unter einer dunklen Fläche",
+    "invisible": "In der Datei, aber auf der Seite nicht sichtbar",
+    "pictures": "Unter einer dunklen Fläche geht ein Bild weiter (Seite {pages}). Wer die Fläche entfernt, sieht es ganz.",
+    "older": "In der Datei ist noch eine frühere Version gespeichert. Darin steht:",
+    "beside": "Neben den Seiten steht in der Datei außerdem:",
+    "where": {
+      "properties": "Eigenschaften",
+      "notes": "Notizen",
+      "bookmarks": "Lesezeichen",
+      "attachments": "Anhänge"
+    },
+    "unread": "Nur ein Bild, es gibt also keinen Text zu prüfen: Seite {pages}. Sehen Sie sich diese Seiten selbst an.",
+    "limits": "Diese Prüfung meldet nicht, was auf den Seiten noch lesbar ist, zum Beispiel einen vergessenen Namen. Sie erkennt auch nicht, ob sich eine verpixelte oder unscharfe Stelle wieder lesbar machen ließe oder ob unter einer hellen Fläche ein Bild weitergeht.",
+    "fix": "Richtig schwärzen",
+    "another": "Andere Datei prüfen",
+    "link": "Ein bereits geschwärztes PDF prüfen"
   }
 }

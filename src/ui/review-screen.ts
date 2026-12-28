@@ -491,9 +491,39 @@ export function reviewScreen(state: OpenDocument, { ui, key }: Texts, close: () 
     wordStatus,
     h('p', { className: 'soft' }, ui.hideWordHint));
 
+  const never: HTMLInputElement = h('input', { id: 'never', className: 'field', autocomplete: 'off', onkeydown: (e) => {
+    if (e.key === 'Enter') neverHide();
+  } });
+  const neverStatus = h('p', { className: 'soft', role: 'status' });
+  const neverList = h('ul', { className: 'never' });
+  const neverHide = () => {
+    const value = never.value.trim();
+    if (!value) return;
+    const count = review.neverHide(value);
+    neverStatus.textContent = count ? '' : fill(ui.neverHideNone, { word: value });
+    if (count) {
+      never.value = '';
+      changed();
+    }
+  };
+  function drawNever() {
+    neverList.replaceChildren(...review.never.map((entry, i) => h('li', {}, h('span', {}, entry), button(`never-undo-${i}`, ui.neverHideUndo, () => {
+      review.hideAgain(entry);
+      changed();
+      never.focus();
+    }, { className: 'quiet' }))));
+  }
+  const neverStep = h('section', {},
+    h('label', { htmlFor: 'never' }, h('b', {}, ui.neverHide)),
+    h('div', { className: 'word' }, never, button('never-hide', ui.neverHideAdd, neverHide)),
+    neverStatus,
+    neverList,
+    h('p', { className: 'soft' }, ui.neverHideHint));
+
   const groupsBox = h('div', { className: 'groups' });
   const overview: HTMLDetailsElement = h('details', { id: 'overview', open: state.overviewOpen, ontoggle: () => (state.overviewOpen = overview.open) }, h('summary', {}, ui.whatIsHidden), groupsBox);
   function drawOverview() {
+    drawNever();
     const byCategory = Map.groupBy(review.subjects(), (s) => s.subject.category);
     const groups = Object.keys(ui.groups) as Group[];
     groupsBox.replaceChildren(...groups.flatMap((group) => {
@@ -743,6 +773,6 @@ export function reviewScreen(state: OpenDocument, { ui, key }: Texts, close: () 
     ...notes,
     visibleNote,
     h('div', { className: 'document' }, paper, pagesView?.element),
-    h('aside', { className: 'panel', id: 'panel' }, uncertainStep, pictureStep, suggestionStep, wordStep, overview, labelStep, downloadStep),
+    h('aside', { className: 'panel', id: 'panel' }, uncertainStep, pictureStep, suggestionStep, wordStep, neverStep, overview, labelStep, downloadStep),
     sure);
 }

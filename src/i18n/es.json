@@ -321,7 +321,12 @@
     "checkHint": "El documento usaba aquí más de una forma, por ejemplo el nombre completo y solo el nombre de pila. Haga clic en un lugar para elegir.",
     "toSupport": "Apoyar Outis",
     "helped": "¿Le ha ayudado Outis?",
-    "trySample": "Probar un ejemplo"
+    "trySample": "Probar un ejemplo",
+    "neverHide": "No ocultar nunca esta palabra",
+    "neverHideHint": "Por ejemplo, su propia empresa. Vale solo para este documento y no se guarda nada.",
+    "neverHideAdd": "Dejar visible",
+    "neverHideNone": "«{word}» no está oculto en ningún lugar.",
+    "neverHideUndo": "Volver a ocultar"
   },
   "help": {
     "title": "Cómo funciona Outis",
@@ -527,5 +532,34 @@
       "limits": "Qué puede pasar por alto",
       "issues": "Comunicar un problema"
     }
+  },
+  "inspect": {
+    "title": "Comprobar un PDF tachado",
+    "lead": "Muchos recuadros negros solo están encima, y el texto de debajo todavía se puede copiar. Dé a Outis un PDF que alguien ya haya tachado y le mostrará lo que sigue dentro.",
+    "drop": "Arrastre el PDF aquí",
+    "choose": "Elegir un PDF",
+    "promise": "El archivo nunca sale de este navegador.",
+    "working": "Comprobando las páginas: {done} de {total}",
+    "only": "Aquí solo se pueden comprobar archivos PDF.",
+    "found": "Este archivo todavía contiene texto oculto",
+    "foundLead": "No lo comparta así. Cualquiera puede leer lo siguiente:",
+    "clean": "No se encontró texto oculto",
+    "cleanLead": "Todas las palabras del archivo se ven también en sus páginas. Esto no demuestra que el archivo sea seguro: revíselo usted una vez más.",
+    "covered": "Debajo de una zona oscura",
+    "invisible": "Está en el archivo, pero no se ve en la página",
+    "pictures": "Una imagen continúa debajo de una zona oscura (página {pages}). Quien quite la zona la verá entera.",
+    "older": "El archivo todavía guarda una versión anterior, que dice:",
+    "beside": "Además de las páginas, el archivo contiene:",
+    "where": {
+      "properties": "Propiedades",
+      "notes": "Notas",
+      "bookmarks": "Marcadores",
+      "attachments": "Archivos adjuntos"
+    },
+    "unread": "Solo una imagen, así que no hay texto que comprobar: página {pages}. Mire usted estas páginas.",
+    "limits": "Esta comprobación no avisa de lo que aún se puede leer en las páginas, por ejemplo un nombre olvidado. Tampoco sabe si un lugar pixelado o borroso se podría volver a leer, ni si una imagen continúa debajo de una zona clara.",
+    "fix": "Tacharlo bien",
+    "another": "Comprobar otro archivo",
+    "link": "Comprobar un PDF que ya está tachado"
   }
 }

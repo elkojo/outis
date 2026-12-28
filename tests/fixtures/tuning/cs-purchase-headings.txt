@@ -1,0 +1,24 @@
+KUPNÍ SMLOUVA
+
+Článek I
+Smluvní strany
+Prodávající: ⟦PERSON:hol|Vlastimil Holubář⟧, bytem ⟦ADDRESS:a1|Polní 318, 592 31 Nové Město na Moravě⟧
+Kupující: ⟦PERSON:mar|Drahomíra Maršounová⟧, bytem ⟦ADDRESS:a2|Lesní 7, 591 01 Žďár nad Sázavou⟧
+
+Článek II
+Předmět koupě
+Prodávající prodává kupujícímu ojetý traktor. Kupující ho přijímá a kupující zároveň potvrzuje, že si ho prohlédl.
+
+Článek III
+Kupní cena
+Položka | Množství | Cena celkem
+Traktor | 1 kus | 180 000 Kč
+Vlečka | 2 kusy | 40 000 Kč
+Celkem | | 220 000 Kč
+
+Článek IV
+Kupující zaplatí cenu na účet ⟦ACCOUNT:u|51-9912340257/0100⟧ do deseti dnů. Pokud kupující nezaplatí, může prodávající odstoupit. ⟦PERSON:hol|Holubář⟧ předá doklady při podpisu.
+
+Jméno a příjmení | Podpis | Datum
+⟦PERSON:hol|Vlastimil Holubář⟧ | |
+⟦PERSON:mar|Drahomíra Maršounová⟧ | |

@@ -67,7 +67,7 @@ function showRestore(root: HTMLElement, texts: Texts, language: Language) {
 }
 
 function showStart(root: HTMLElement, texts: Texts, language: Language) {
-  const { ui } = texts;
+  const { ui, inspect } = texts;
   const status = h('p', { role: 'status', className: 'status' });
   const question = h('div', { id: 'question', className: 'question', hidden: true });
   const input: HTMLTextAreaElement = h('textarea', { id: 'input', value: text, placeholder: ui.paste, ariaLabel: ui.paste, oninput: () => {
@@ -170,6 +170,7 @@ function showStart(root: HTMLElement, texts: Texts, language: Language) {
         status,
         h('p', { className: 'promise' }, ui.promise),
         h('p', { className: 'other-way' }, `${ui.haveAnswer} `, h('a', { href: 'restore/' }, ui.toRestore)),
+        h('p', {}, h('a', { href: 'check/', id: 'to-check' }, inspect.link)),
         h('p', {}, h('a', { href: 'help/', id: 'to-help' }, ui.toHelp)),
         h('p', {}, h('a', { href: 'support/', id: 'to-support' }, ui.toSupport))),
       offlinePanel(texts)),

@@ -23,6 +23,7 @@ import { needsReading, readAgain, readScan } from '../ocr/scan';
 import { blocksToMarkdown, markdownFile } from './markdown-file';
 import { siteAssets } from './pdf-assets';
 import { checkPdf, checkPictures } from './pdf-check';
+import { openProblem } from './pdf-problem';
 import { back, isScan, layOut, measure, upright, type Glyphs } from './pdf-layout';
 import { everyValue, LeakError, OpenError, valuesToReplace, type Box, type Doubt, type DrawnPage, type Pages, type Reading, type SourceDocument, type Unreadable, type WriteOptions } from './source';
 
@@ -44,8 +45,7 @@ const NOT_READ = 60;
 export async function openPdf(file: File, reading: Reading, { startReaders, ...host }: PdfHost = site()): Promise<SourceDocument> {
   const { assets } = host;
   let read = await readPdf(file, host).catch((error: unknown) => {
-    const code = (error as { code?: string }).code;
-    throw new OpenError(code === 'encrypted' ? 'pdf-locked' : code === 'too-large' ? 'too-large' : 'pdf-damaged');
+    throw new OpenError(openProblem(error));
   });
   let gibberish: number[] = [];
   let doubts: Doubt[] = needsReading(read).map((page) => ({ page, kind: 'picture-unread' }));

@@ -321,7 +321,12 @@
     "checkHint": "V dokumente tu bolo viac tvarov, napríklad celé meno a len krstné meno. Kliknutím na miesto vyberiete správny.",
     "toSupport": "Podporiť Outis",
     "helped": "Pomohol vám Outis?",
-    "trySample": "Vyskúšať na ukážke"
+    "trySample": "Vyskúšať na ukážke",
+    "neverHide": "Tento výraz nikdy neskrývať",
+    "neverHideHint": "Napríklad vašu vlastnú firmu. Platí iba pre tento dokument, nič sa neukladá.",
+    "neverHideAdd": "Nechať viditeľné",
+    "neverHideNone": "„{word}“ nie je nikde skryté.",
+    "neverHideUndo": "Znova skryť"
   },
   "help": {
     "title": "Ako Outis funguje",
@@ -527,5 +532,34 @@
       "limits": "Čo môže prehliadnuť",
       "issues": "Nahlásiť chybu"
     }
+  },
+  "inspect": {
+    "title": "Skontrolovať začiernené PDF",
+    "lead": "Mnohé čierne plochy ležia iba navrchu a text pod nimi sa stále dá skopírovať. Dajte Outisu PDF, ktoré už niekto začiernil, a ukáže vám, čo v ňom zostalo.",
+    "drop": "Presuňte PDF sem",
+    "choose": "Vybrať PDF",
+    "promise": "Súbor neopustí tento prehliadač.",
+    "working": "Kontrolujem strany: {done} z {total}",
+    "only": "Tu sa dá skontrolovať iba súbor PDF.",
+    "found": "V súbore je stále skrytý text",
+    "foundLead": "Takto ho nezdieľajte. Ktokoľvek si prečíta:",
+    "clean": "Žiadny skrytý text sme nenašli",
+    "cleanLead": "Každé slovo v súbore je vidieť aj na stranách. Nie je to dôkaz, že je súbor bezpečný: ešte raz si ho sami prejdite.",
+    "covered": "Pod tmavou plochou",
+    "invisible": "V súbore je, ale na strane ho nevidno",
+    "pictures": "Pod tmavou plochou pokračuje obrázok (strana {pages}). Kto plochu odstráni, uvidí ho celý.",
+    "older": "V súbore je stále uložená staršia verzia. Je v nej:",
+    "beside": "Okrem strán je v súbore aj:",
+    "where": {
+      "properties": "Vlastnosti",
+      "notes": "Poznámky",
+      "bookmarks": "Záložky",
+      "attachments": "Prílohy"
+    },
+    "unread": "Iba obrázok, takže nie je aký text kontrolovať: strana {pages}. Tieto strany si prejdite sami.",
+    "limits": "Táto kontrola nehlási, čo je na stranách stále čitateľné, napríklad meno, na ktoré niekto zabudol. Nespozná ani, či by sa dalo znova prečítať rozmazané alebo rozpixelované miesto a či pod svetlou plochou nepokračuje obrázok.",
+    "fix": "Začierniť poriadne",
+    "another": "Skontrolovať iný súbor",
+    "link": "Skontrolovať už začiernené PDF"
   }
 }

@@ -16,7 +16,10 @@ const RELATED = new RegExp(whole('le|les|et|est|du|dans|pour|avec|une|il|di|che|
 export function guessLanguage(text: string): TextLanguage {
   const sample = text.slice(0, 20_000);
   const count = (l: keyof typeof COMMON) => sample.match(COMMON[l])?.length ?? 0;
-  const [cs, sk, en, de, es] = [count('cs'), count('sk'), count('en'), count('de'), count('es')];
+  const [cs, sk, en, es] = [count('cs'), count('sk'), count('en'), count('es')];
+  // Swedish, Finnish, Hungarian and Turkish have the same letters, so they only count next to several German words.
+  const german = new Set((sample.match(COMMON.de) ?? []).map((word) => word.toLowerCase()));
+  const de = count('de') + (german.size >= 3 ? (sample.match(/[äöü]/giu)?.length ?? 0) : 0);
   const slavic = Math.max(cs, sk);
   // French, Italian, Portuguese and Dutch share many short words with the languages we know.
   const best = Math.max(slavic, en, de, es);

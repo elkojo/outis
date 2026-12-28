@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { expect, test } from './site';
 
 test.use({ locale: 'cs-CZ' });
-const PAGES = ['', 'restore/', 'help/', 'support/', 'trust/'];
+const PAGES = ['', 'restore/', 'help/', 'support/', 'trust/', 'check/'];
 
 test('every page says that the code is open, and names the version it was built from', async ({ page, network }) => {
   const { version } = JSON.parse(readFileSync('package.json', 'utf8'));
