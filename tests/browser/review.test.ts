@@ -133,7 +133,7 @@ test('suggestions can be hidden or left, and a typed word is hidden', async ({ p
   const items = page.locator('.suggestions > li');
   const item = (text: string) => items.filter({ has: page.locator('b', { hasText: text }) });
   await expect(items).toHaveCount(2);
-  await expect(page.locator('#open-items')).toContainText('neprošli: 2');
+  await expect(page.locator('#open-items')).toContainText('neprohlédli: 2');
   await expect(item('Brně')).toContainText('2krát');
   await item('Brně').getByRole('button', { name: 'Skrýt' }).click();
   await expect(place(page, 'Brně')).toHaveCount(2);

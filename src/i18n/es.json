@@ -440,7 +440,7 @@
     "code": "Código QR",
     "after": [
       "Usted paga en su propio monedero. Esta página no envía nada y no sabe si ha pagado.",
-      "Los pagos no se pueden recuperar. Después de pegar la dirección, compare sus primeros y últimos caracteres."
+      "Los pagos no se pueden deshacer. Después de pegar la dirección, compare sus primeros y últimos caracteres."
     ],
     "toStart": "Ocultar los nombres de un documento"
   },

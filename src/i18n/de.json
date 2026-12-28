@@ -440,7 +440,7 @@
     "code": "QR-Code",
     "after": [
       "Sie zahlen in Ihrer eigenen Wallet. Diese Seite sendet nichts und erfährt nicht, ob Sie gezahlt haben.",
-      "Zahlungen lassen sich nicht zurückholen. Vergleichen Sie nach dem Einfügen die ersten und letzten Zeichen der Adresse."
+      "Zahlungen lassen sich nicht rückgängig machen. Vergleichen Sie nach dem Einfügen die ersten und letzten Zeichen der Adresse."
     ],
     "toStart": "Namen in einem Dokument verbergen"
   },
