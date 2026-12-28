@@ -358,7 +358,7 @@
         "id": "languages",
         "title": "Idiomas de los documentos",
         "text": [
-          "Outis reconoce por sí mismo el idioma del documento. No depende del idioma de esta página. Si se equivoca, elija el idioma correcto encima del documento.",
+          "Outis reconoce por sí mismo el idioma del documento. No depende del idioma de esta página. Si Outis se equivoca, elija el idioma correcto encima del documento.",
           "En todos los idiomas busca nombres, correos electrónicos, teléfonos internacionales, IBAN y tarjetas de pago. En cinco idiomas conoce además los datos locales:"
         ],
         "list": [],

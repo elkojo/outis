@@ -358,7 +358,7 @@
         "id": "languages",
         "title": "Jazyky dokumentov",
         "text": [
-          "Outis rozpozná jazyk dokumentu sám. Nezáleží na tom, v akom jazyku je táto stránka. Keď sa pomýli, vyberte správny jazyk nad dokumentom.",
+          "Outis rozpozná jazyk dokumentu sám. Nezáleží na tom, v akom jazyku je táto stránka. Keď sa Outis pomýli, vyberte správny jazyk nad dokumentom.",
           "V každom jazyku hľadá mená, e-maily, medzinárodné telefónne čísla, IBAN a platobné karty. V piatich jazykoch pozná navyše miestne údaje:"
         ],
         "list": [],
@@ -452,12 +452,12 @@
         ],
         [
           "Angličtina",
-          "Britské čísla National Insurance a NHS, poštové smerovacie čísla a značky áut, americké čísla Social Security",
+          "Britské čísla National Insurance a NHS, poštové smerovacie čísla a evidenčné čísla vozidiel, americké čísla Social Security",
           "Áno"
         ],
         [
           "Nemčina",
-          "Nemecko, Rakúsko a Švajčiarsko: daňové čísla a čísla sociálneho poistenia, obchodné registre, adresy, značky áut",
+          "Nemecko, Rakúsko a Švajčiarsko: daňové čísla a čísla sociálneho poistenia, obchodné registre, adresy, evidenčné čísla vozidiel",
           "Áno"
         ],
         [

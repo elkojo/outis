@@ -358,7 +358,7 @@
         "id": "languages",
         "title": "Sprachen der Dokumente",
         "text": [
-          "Outis erkennt die Sprache eines Dokuments selbst. Die Sprache dieser Seite spielt dabei keine Rolle. Hat es sich geirrt, wählen Sie über dem Dokument die richtige Sprache.",
+          "Outis erkennt die Sprache eines Dokuments selbst. Die Sprache dieser Seite spielt dabei keine Rolle. Hat Outis sich geirrt, wählen Sie über dem Dokument die richtige Sprache.",
           "In jeder Sprache sucht es Namen, E-Mail-Adressen, internationale Telefonnummern, IBAN und Zahlungskarten. In fünf Sprachen kennt es auch örtliche Angaben:"
         ],
         "list": [],
