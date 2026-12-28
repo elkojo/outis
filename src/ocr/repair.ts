@@ -1,5 +1,5 @@
 /** Abbreviations that are never followed by a comma, but whose full stop is often read as one. */
-const STOP = /(?<=(?<![\p{L}\d])(?:r|č|čp|čj|parc|nar|tel|ul|nám|odd|vl|sp|zn|k|ú|Ing|Mgr|Bc|JUDr|MUDr|PhDr|RNDr|PaedDr|Mr|Mrs|Ms|Dr|No)),(?= )/gu;
+const STOP = /(?<=(?<![\p{L}\d])(?:r|č|čp|čj|parc|nar|tel|ul|nám|odd|vl|sp|zn|k|ú|Ing|Mgr|Bc|JUDr|MUDr|PhDr|RNDr|PaedDr|Mr|Mrs|Ms|Dr|No|Nr|Tel|Abs|Str|Sr|Sra|Srta|Dra|Av|núm|Lic|Mag)),(?= )/gu;
 /** "$ 2079 a násl." is a section sign. */
 const SECTION = /\$(?= ?\d+[a-z]? (?:a násl|odst|ods\.|písm|až|zák|obč))/gu;
 

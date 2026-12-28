@@ -1,0 +1,8 @@
+Rechtsanwältin Dr. ⟦PERSON:hut|Friederike Hutterer⟧
+An das Landgericht Salzburg
+Geschäftszahl: ⟦CASE:gz|14 Cg 38/26p⟧
+
+In der Sache ⟦PERSON:mos|Leopold Moosbrugger⟧ gegen ⟦COMPANY:tau|Tauernblick Hotelbetriebs GmbH⟧ (⟦COMPANY_ID:fn|FN 991733d⟧) teile ich mit:
+Mein Mandant, geboren am ⟦BIRTHDATE:b|9. Juni 1969⟧, Sozialversicherungsnummer ⟦INSURANCE_ID:sv|3181 090669⟧, hat den Vergleich angenommen. ⟦PERSON:mos|Moosbruggers⟧ Forderung von 4.200 Euro ist auf das Kanzleikonto ⟦ACCOUNT:ib|AT77 2040 4000 9912 3456⟧ zu überweisen.
+Die Zeugin ⟦PERSON:sch|Walburga Schiestl⟧ wohnt nun in ⟦ADDRESS:a|Dorfstraße 17, 5630 Bad Hofgastein⟧. Frau ⟦PERSON:sch|Schiestl⟧ ist unter ⟦PHONE:t|0676 5550188⟧ erreichbar.
+Kundennummer beim Hotel: ⟦CUSTOMER_ID:kn|KD-77120⟧. E-Mail: ⟦EMAIL:e|kanzlei.hutterer@example.at⟧

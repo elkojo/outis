@@ -47,7 +47,7 @@ export function pattern(category: Category, regex: RegExp, judge: (value: string
   };
 }
 
-const GAP = /[\s:.#=-]*(?:(?:č(?:ísl\p{L})?|no|nr|number|id|je|is)(?![\p{L}\d])[\s:.#=-]*)*/iuy;
+const GAP = /[\s:.#=-]*(?:(?:č(?:ísl\p{L})?|no|nr|nummer|number|id|je|is|ist|lautet|n[ºo°]|n\.? ?[ºo°]|núm|número|es)(?![\p{L}\d])[\s:.#=-]*)*/iuy;
 
 /**
  * Finds a keyword, skips "č.", "number", ":" and the like, and takes the value behind it.

@@ -25,5 +25,12 @@ P
   convert "$p" \( -size "${w}x$h" gradient:white-gray45 \) -compose multiply -composite -virtual-pixel gray \
     -distort Perspective "0,0 60,40 $w,0 $((w - 20)),10 0,$h 10,$((h - 30)) $w,$h $((w - 70)),$((h - 60))" -blur 0x0.9 "${end[@]}" "$1-photo.jpg"
 }
-page cs Carlito & page sk Caladea & page en 'Liberation Sans' &
+# Without arguments all of them, or only the languages named: make.sh de es
+wanted() { [ -z "$all" ] && [[ " $chosen " != *" $1 "* ]] && return 1; return 0; }
+chosen="$*" all=$([ $# = 0 ] && echo yes || true)
+wanted cs && page cs Carlito &
+wanted sk && page sk Caladea &
+wanted en && page en 'Liberation Sans' &
+wanted de && page de 'Liberation Serif' &
+wanted es && page es Carlito &
 wait

@@ -1,0 +1,9 @@
+CONTRATO DE PRESTACIÓN DE SERVICIOS
+
+El prestador, ⟦PERSON:qui|Ulises Quintanar Bravo⟧, con CURP ⟦NATIONAL_ID:curp|QUBU850612HDFNRL08⟧ y RFC ⟦TAX_ID:rfc|QUBU850612AB1⟧, con domicilio en ⟦ADDRESS:a|Av. Insurgentes Sur 1450, Col. Del Valle, 03100 Ciudad de México⟧,
+y el cliente, ⟦COMPANY:caf|Café Serranía S.A.S.⟧, NIT ⟦TAX_ID:nit|990.123.456-5⟧, con sede en la ⟦COMPANY_ADDRESS:s|Carrera 15 # 93-47, Bogotá⟧, representado por ⟦PERSON:res|Luz Marina Restrepo⟧, cédula de ciudadanía ⟦NATIONAL_ID:cc|52.998.417⟧.
+
+1. El Lic. ⟦PERSON:qui|Quintanar⟧ entregará el informe antes del 15 de mayo de 2026.
+2. El pago de $25,000.00 se hará a la CLABE ⟦ACCOUNT:cl|012180009988776653⟧.
+3. Avisos al celular ⟦PHONE:t|55 5550 0142⟧ o a ⟦EMAIL:e|ulises.quintanar@example.mx⟧.
+4. La señora ⟦PERSON:res|Restrepo⟧ aprueba los gastos. Pasaporte ⟦DOCUMENT_ID:p|AX998417⟧.

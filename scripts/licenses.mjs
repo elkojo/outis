@@ -54,7 +54,7 @@ Data files:
   Powered by [newmean.ai](https://newmean.ai). The notice of the package @newmean-ai/pii below also covers the model.
 - Fonts Liberation Sans (GPL-2.0 with font exception, source at https://github.com/liberationfonts/liberation-fonts) and Foxit (BSD-3-Clause),
   and the picture decoders OpenJPEG, JBIG2 and qcms: unchanged files from the package pdfjs-dist below, with their license texts.
-- Text recognition data for English, Czech and Slovak: tessdata_fast 4.1.0, Apache-2.0, https://github.com/tesseract-ocr/tessdata_fast
+- Text recognition data for English, Czech, Slovak, German and Spanish: tessdata_fast 4.1.0, Apache-2.0, https://github.com/tesseract-ocr/tessdata_fast
 
 ${sections.join('\n\n')}
 `;

@@ -1,8 +1,8 @@
 import { createWorker, type Worker, type WorkerOptions } from 'tesseract.js';
 import type { Language } from '../i18n';
 
-/** English helps with the other two: foreign company names, e-mail addresses, IBANs. Measured, not assumed. */
-const DATA: Record<Language, string[]> = { en: ['eng'], cs: ['ces', 'eng'], sk: ['slk', 'eng'] };
+/** English helps with the others: foreign company names, e-mail addresses, IBANs. Measured, not assumed. */
+const DATA: Record<Language, string[]> = { en: ['eng'], cs: ['ces', 'eng'], sk: ['slk', 'eng'], de: ['deu', 'eng'], es: ['spa', 'eng'] };
 
 /** Starts Tesseract. The browser caches the data files like any other file of our site, so nothing goes into its database. */
 export function startLetters(language: Language, options: Partial<WorkerOptions>): Promise<Worker> {

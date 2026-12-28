@@ -23,7 +23,10 @@ export interface Suggestion {
 const WEIGHT: Record<Reason, number> = { copy: 100, similar: 95, partial: 90, keyword: 80, name: 75, capital: 60, code: 50, number: 45, initials: 40 };
 const LAW = /^ ?(?:Sb|Zb|Z\. ?z)/u;
 /** Page 3, § 2079, Art. 5, 14 days, version 3.2: numbers that count or refer, not identify. */
-const COUNTING = /(?:§§?|čl\.|článe?k\p{L}*|odst\.|ods\.|písm\.|bod\p{L}*|str\.|strana|verz\p{L}*|section|clause|article|art\.|page|version|step|zákon\p{L}* č\.) ?$/iu;
+const COUNTING = /(?:§§?|čl\.|článe?k\p{L}*|odst\.|ods\.|písm\.|bod\p{L}*|str\.|strana|verz\p{L}*|section|clause|article|art\.|page|version|step|Abs\.|Absatz|Artikel|Ziff(?:er|\.)|Seite|S\.|Buchstabe|artículo|apartado|párrafo|página|pág\.|ley(?: orgánica)?|decreto|\((?:EU|UE|ES|EÚ|EG|CE)\)(?: (?:Nr\.|č\.|n\.?º|No))?|zákon\p{L}* č\.) ?$/iu;
+
+const TITLE = /(?<!\p{L})(?:Lic|Ing|Dra?|Mag|Sra?|Srta|Prof|Dipl)\. $/u;
+const ARTICLE = /(?<!\p{L})(?:der|die|das|den|dem|des|(?:ein|kein|mein|dein|sein|ihr|unser|euer|dies|jed|jen|welch|all)(?:e[mnrs]?)?|zum|zur|im|am|ins|ans|beim|vom|aufs?|und|oder|ohne|per|pro) $/iu;
 
 /** Rules, not the model: they look at everything that stays visible and ask whether it should. */
 export function suggest(review: Review, { scanned = false } = {}): Suggestion[] {
@@ -94,14 +97,16 @@ export function suggest(review: Review, { scanned = false } = {}): Suggestion[] 
 
   // Capitalised words. What also appears in small letters is an ordinary word.
   const small = new Set([...text.matchAll(/(?<![\p{L}\d.@/_-])\p{Ll}{4,}(?![\p{L}\d@/_]|[.-]\p{L})/gu)].map((m) => m[0].slice(0, Math.max(4, m[0].length - 3))));
-  const ordinary = (word: string) => (isCommonCapital(word) && !surnameLike(word, language)) || (word.length >= 4 && small.has(word.toLowerCase().slice(0, Math.max(4, word.length - 3))));
+  const ordinary = (word: string) => (isCommonCapital(word, language) && !surnameLike(word, language)) || (word.length >= 4 && small.has(word.toLowerCase().slice(0, Math.max(4, word.length - 3))));
   for (const m of text.matchAll(/(?<![\p{L}\d@._-])\p{Lu}[\p{L}'-]*\p{L}(?: \p{Lu}[\p{L}'-]*\p{L})*(?![\p{L}\d@])/gu)) {
     const lineBreak = text.lastIndexOf('\n', m.index) + 1;
     const lineStart = lineBreak + /^\s*/.exec(text.slice(lineBreak, m.index))![0].length;
     const lineEnd = text.indexOf('\n', m.index) < 0 ? text.length : text.indexOf('\n', m.index);
     const line = text.slice(lineStart, lineEnd);
     const heading = line === line.toUpperCase();
-    const opens = /(?:^|[.!?:•*]["“”„)]*\s+|["“”„(-]\s*|^\s*(?:\d+\.)+\s*|^\s*\p{Lu}{1,3}\.\s*)$/u.test(text.slice(lineStart, m.index)) || m.index === lineStart;
+    const opens = !TITLE.test(text.slice(lineStart, m.index)) && /(?:^|[.!?:•*]["“”„)]*\s+|["“”„(-]\s*|^\s*(?:\d+\.)+\s*|^\s*§+ ?\d+[a-z]?\.? |^\s*\p{Lu}{1,3}\.\s*)$/u.test(text.slice(lineStart, m.index)) || m.index === lineStart;
+    // German writes every noun like this. Names seldom have an article.
+    const noun = language === 'de' && !opens && ARTICLE.test(text.slice(lineStart, m.index));
     let at = m.index;
     const words = m[0].split(' ').map((word) => {
       const place = { word, start: at, end: at + word.length };
@@ -116,6 +121,7 @@ export function suggest(review: Review, { scanned = false } = {}): Suggestion[] 
     const caps = words.every((w) => w.word === w.word.toUpperCase());
     const name = words.some((w) => likelyName(w.word));
     const shouting = heading || (line.match(/(?<!\p{L})\p{Lu}{4,}(?!\p{L})/gu)?.length ?? 0) >= 2;
+    if (noun && !name && words.length === 1 && words[0]!.start === m.index) continue;
     if (caps && !name && (shouting || words.every((w) => w.word.length <= 4))) continue;
     if (opens && words.length === 1 && !name && words[0]!.start === m.index) continue;
     add(words[0]!.start, words.at(-1)!.end, name ? 'name' : 'capital', 'PERSON');
@@ -131,6 +137,9 @@ export function suggest(review: Review, { scanned = false } = {}): Suggestion[] 
   // "7B4 9921", "TT 914 KL", then e-mail and network addresses, user_names.
   const shapes = [
     /(?<![\p{L}\d])(?:(?=\d*[A-Z])[A-Z\d]{2,4}[ -]\d{3,4}(?:[ -]?[A-Z]{2})?|[A-Z]{2}[ -]?\d{3}[ -]?[A-Z]{2})(?![\p{L}\d])/gu,
+    // An AHV number that lost its rule, and a Spanish plate.
+    /(?<![\d.])756(?:\.\d{2,4}){3}(?!\d)/gu,
+    ...(language === 'es' ? [/(?<![\p{L}\d])\d{4}[ -]?[B-DF-HJ-NPR-TV-Z]{3}(?![\p{L}\d])/gu] : []),
     /[^\s<>()]+@[^\s<>()]+\.\p{L}{2,}/gu,
     /(?<![\d.])\d{1,3}(?:\.\d{1,3}){3}(?![\d.])|(?:[\dA-F]{2}[:-]){5}[\dA-F]{2}/giu,
     /(?<![\p{L}\d])\p{L}+(?:_[\p{L}\d]+)+/gu,
@@ -140,7 +149,7 @@ export function suggest(review: Review, { scanned = false } = {}): Suggestion[] 
     const digits = m[0].replace(/\D/g, '').length;
     const after = text.slice(m.index + m[0].length, m.index + m[0].length + 12);
     if (digits < 5 && !(/\//.test(m[0]) && digits >= 3)) continue;
-    if (LAW.test(after) || COUNTING.test(text.slice(Math.max(0, m.index - 16), m.index)) || /^ ?(?:Kč|€|EUR|CZK|£|\$|%|km|kg|ks|m2|m²)/u.test(after)) continue;
+    if (LAW.test(after) || COUNTING.test(text.slice(Math.max(0, m.index - 16), m.index)) || /^ ?(?:Kč|€|EUR|Euros?|CHF|Franken|pesos|euros|soles|CZK|£|\$|%|km|kg|ks|m2|m²)/u.test(after)) continue;
     add(m.index, m.index + m[0].length, 'number', 'CUSTOMER_ID');
   }
   for (const m of text.matchAll(/(?<![\p{L}\d.])\p{Lu}\. ?\p{Lu}\.(?! ?\p{L}\.)|(?<!\p{L})(?:p|pí|sl)\. \p{Lu}\.(?!\p{L})/gu)) {

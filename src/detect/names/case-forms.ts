@@ -2,6 +2,7 @@ import type { KeyEntry } from '../../core/types';
 import { declines, type TextLanguage } from '../language';
 import { decline, type Case, type Gender, type Part } from './decline';
 import { FEMALE, MALE } from './lists';
+import { germanForms } from './people';
 
 /** Genitive, dative, accusative, instrumental. The locative of names looks like the dative. */
 const CASES: Case[] = [1, 2, 3, 6];
@@ -28,10 +29,11 @@ function usual(name: string, part: Part, gender: Gender, at: Case, language: Tex
   return options[0]!;
 }
 
-/** Forms of a name for the user to choose from: those of the key first, then the usual ones in Czech or Slovak. */
+/** Forms of a name for the user to choose from: those of the key first, then the usual ones in Czech, Slovak or German. */
 export function caseForms({ category, value, forms }: KeyEntry, language: TextLanguage): string[] {
   const all = new Set([value, ...forms]);
   const parts = value.split(' ');
+  if (category === 'PERSON' && language === 'de') germanForms(value).forEach((form) => all.add(form));
   if (category === 'PERSON' && declines(language) && parts.length <= 3 && parts.every((p) => /^\p{Lu}\p{Ll}+$/u.test(p))) {
     const [first, last] = [parts[0]!, parts.at(-1)!];
     const lone = parts.length === 1;

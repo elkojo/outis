@@ -1,0 +1,16 @@
+CONTRATO DE ARRENDAMIENTO n.º ⟦CONTRACT:c|AR-2026/031⟧
+
+Entre doña ⟦PERSON:olm|María Fernanda Olmedo Ruiz⟧, nacida el ⟦BIRTHDATE:b1|14 de marzo de 1978⟧, con DNI ⟦NATIONAL_ID:d|99887766P⟧ y domicilio en ⟦ADDRESS:a1|Calle de los Olivos 12, 3.º B, 28012 Madrid⟧ (arrendadora),
+y don ⟦PERSON:pen|Joaquín Peñalver Soto⟧, con NIE ⟦NATIONAL_ID:n|X9988776Z⟧, domiciliado en ⟦ADDRESS:a2|Avenida del Puerto 45, 46023 Valencia⟧ (arrendatario).
+
+PRIMERA. La arrendadora alquila la vivienda desde el 1 de abril de 2026.
+SEGUNDA. La renta es de 850,00 EUR y se paga en la cuenta ⟦ACCOUNT:ib|ES07 2100 0418 4502 9988 7766⟧.
+TERCERA. El señor ⟦PERSON:pen|Peñalver⟧ atiende en el ⟦PHONE:t|612 555 019⟧ o en ⟦EMAIL:e|joaquin.penalver@example.es⟧.
+CUARTA. La gestión corresponde a ⟦COMPANY:cc|Inmobiliaria Costa Clara, S.L.⟧, con CIF ⟦TAX_ID:cif|B99123457⟧.
+QUINTA. La plaza de garaje es para el vehículo con matrícula ⟦VEHICLE:m|4821 KLM⟧. Número de la Seguridad Social del arrendatario: ⟦INSURANCE_ID:ss|28 99887766 16⟧.
+SEXTA. Referencia catastral: ⟦PARCEL:rc|9872023VH5797S0001WX⟧.
+SÉPTIMA. La señora ⟦PERSON:olm|Olmedo⟧ entrega las llaves el primer día. ⟦PERSON:olm|María Olmedo⟧ autoriza las obras menores.
+
+En ⟦ADDRESS:town|Madrid⟧, a 3 de marzo de 2026
+⟦PERSON:olm|MARÍA FERNANDA OLMEDO RUIZ⟧
+⟦PERSON:pen|JOAQUÍN PEÑALVER SOTO⟧

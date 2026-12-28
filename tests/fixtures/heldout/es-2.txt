@@ -1,0 +1,7 @@
+Señor Juez:
+
+⟦PERSON:hui|Milagros Huamán Quispe⟧, identificada con DNI N.º ⟦NATIONAL_ID:d|40998417⟧, con domicilio en ⟦ADDRESS:a|Jirón Ayacucho 512, Cusco⟧, presenta demanda contra ⟦COMPANY:and|Transportes Andino Real S.A.C.⟧, RUC ⟦TAX_ID:ruc|20991234565⟧.
+El 9 de junio de 2025 la empresa despidió a mi representada. La gerente, ⟦PERSON:tor|Brenda Torrealba⟧, firmó la carta. Según ⟦PERSON:tor|Torrealba⟧, faltaban documentos.
+La señora ⟦PERSON:hui|Huamán⟧ nació el ⟦BIRTHDATE:b|3 de octubre de 1987⟧ y su número de empleada era ⟦CUSTOMER_ID:n|E-20417⟧. La póliza n.º ⟦INSURANCE_ID:p|PZ-998-417⟧ sigue vigente.
+Expediente anterior: ⟦CASE:x|00417-2024⟧. Celular: ⟦PHONE:t|984 555 014⟧
+Abogado: ⟦PERSON:wil|Wilmer Paucar Ríos⟧

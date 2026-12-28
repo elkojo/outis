@@ -1,0 +1,12 @@
+Von: ⟦EMAIL:e1|r.zurbriggen@example.ch⟧
+Betreff: Schadenfall ⟦INSURANCE_ID:sf|SF-2026-0417⟧
+
+Sehr geehrte Frau ⟦PERSON:ams|Amstutz⟧
+
+Vielen Dank für Ihre Nachricht. Herr ⟦PERSON:zur|Reto Zurbriggen⟧ aus unserer Abteilung kümmert sich um den Wasserschaden an der ⟦ADDRESS:a|Seefeldstrasse 88, 8008 Zürich⟧.
+Für die Auszahlung brauchen wir noch Ihre AHV-Nummer. In den Akten steht ⟦INSURANCE_ID:ahv|756.9988.7766.57⟧, stimmt das? Das Geld geht auf ⟦ACCOUNT:ib|CH93 0076 2011 6238 5295 7⟧.
+Der Handwerker ist die ⟦COMPANY:r|Rohrwerk Limmat AG⟧ (UID ⟦COMPANY_ID:u|CHE-991.122.334⟧). Den Termin hat ⟦PERSON:zur|Zurbriggen⟧ mit ⟦PERSON:odermatt|Beat Odermatt⟧ vereinbart.
+Sie erreichen uns unter ⟦PHONE:t|044 555 01 42⟧ oder mobil unter ⟦PHONE:t2|079 555 01 77⟧. Benutzername für das Portal: ⟦USERNAME:un|amstutz_v⟧, Passwort: ⟦SECRET:pw|Gletscher!77⟧
+
+Freundliche Grüsse
+⟦PERSON:zur|Reto Zurbriggen⟧

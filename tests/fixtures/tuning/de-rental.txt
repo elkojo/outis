@@ -1,0 +1,16 @@
+MIETVERTRAG Nr. ⟦CONTRACT:c|MV-2026/118⟧
+
+zwischen Frau ⟦PERSON:holz|Annegret Holzapfel⟧, geboren am ⟦BIRTHDATE:b1|14. März 1978⟧, wohnhaft ⟦ADDRESS:a1|Lindenstraße 12a, 50674 Köln⟧ (Vermieterin)
+und Herrn ⟦PERSON:weiss|Jürgen Weißmüller⟧, geb. ⟦BIRTHDATE:b2|02.11.1985⟧, ⟦ADDRESS:a2|Am Alten Markt 7, 04109 Leipzig⟧ (Mieter).
+
+§ 1 Die Vermieterin vermietet dem Mieter die Wohnung im zweiten Obergeschoss, ⟦ADDRESS:a3|Gartenweg 3, 50968 Köln⟧, zum 1. April 2026.
+§ 2 Die Miete beträgt 850,00 EUR und ist auf das Konto ⟦ACCOUNT:ib|DE53 3704 0044 0099 8877 66⟧ zu zahlen.
+§ 3 Steuer-ID der Vermieterin: ⟦NATIONAL_ID:st|86 123 450 794⟧. Personalausweis Nr. ⟦DOCUMENT_ID:pa|L01X00T47⟧ des Mieters.
+§ 4 Rückfragen beantwortet ⟦PERSON:weiss|Weißmüllers⟧ Büro unter ⟦PHONE:t1|0341 5550199⟧ oder ⟦EMAIL:e1|juergen.weissmueller@example.de⟧.
+§ 5 Die Hausverwaltung übernimmt die ⟦COMPANY:rh|Rheinblick Immobilien GmbH⟧, Handelsregister ⟦COMPANY_ID:hr|HRB 99213⟧, USt-IdNr. ⟦TAX_ID:ust|DE996695970⟧.
+§ 6 Der Stellplatz ist für das Fahrzeug mit dem Kennzeichen ⟦VEHICLE:kz|L-JW 4821⟧ bestimmt.
+§ 7 Frau ⟦PERSON:holz|Holzapfel⟧ übergibt die Schlüssel bei Einzug. ⟦PERSON:holz|Holzapfels⟧ Zustimmung ist für jede Untervermietung nötig. Die Kündigungsfrist beträgt drei Monate.
+
+⟦ADDRESS:town|Köln⟧, den 3. März 2026
+⟦PERSON:holz|Annegret Holzapfel⟧
+⟦PERSON:weiss|Jürgen Weißmüller⟧

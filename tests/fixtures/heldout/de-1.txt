@@ -1,0 +1,12 @@
+Kaufvertrag über ein gebrauchtes Kraftfahrzeug
+
+Verkäufer: ⟦PERSON:gro|Thorsten Großkreutz⟧, ⟦ADDRESS:a1|Bahnhofstraße 41, 26122 Oldenburg⟧, Telefon ⟦PHONE:t1|0441 5550173⟧
+Käuferin: ⟦PERSON:yil|Selin Yıldırım-Brandt⟧, geboren am ⟦BIRTHDATE:b|27.08.1992⟧, ⟦ADDRESS:a2|Kleiner Sandweg 5, 28203 Bremen⟧
+Ausweisnummer der Käuferin: ⟦DOCUMENT_ID:pa|T22998417⟧
+
+Das Fahrzeug mit dem amtlichen Kennzeichen ⟦VEHICLE:kz|OL-TG 318⟧ und der Fahrgestellnummer ⟦VEHICLE:vin|WVWZZZ1KZ9W998417⟧ wird für 7.900 Euro verkauft.
+Der Kaufpreis geht auf das Konto von Herrn ⟦PERSON:gro|Großkreutz⟧, IBAN ⟦ACCOUNT:ib|DE39 2805 0100 0099 1234 56⟧.
+Die Probefahrt fand am 12. Februar 2026 statt. ⟦PERSON:gro|Großkreutz'⟧ Angaben zum Unfallschaden hat Frau ⟦PERSON:yil|Yıldırım-Brandt⟧ zur Kenntnis genommen.
+Als Zeuge war ⟦PERSON:ost|Fiete Ostermann⟧ anwesend.
+
+⟦ADDRESS:town|Bremen⟧, den 14. Februar 2026

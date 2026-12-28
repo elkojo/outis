@@ -190,7 +190,7 @@
     "copy": "Copy",
     "copied": "Copied",
     "lastTest": "One last test: open the downloaded file and search it for a surname from your document.",
-    "otherLanguage": "This does not look like Czech, Slovak or English. Names are found by the model alone, without rules for national numbers. Please check more carefully.",
+    "otherLanguage": "This does not look like English, Czech, Slovak, German or Spanish. Names are found by the model alone, without rules for national numbers. Please check more carefully.",
     "answer": "Answer from the AI",
     "keyProblems": {
       "not-a-key": "This is not an Outis key.",
@@ -339,7 +339,7 @@
           "Add the AI's answer and your key. The real names go back in."
         ],
         "after": [
-          "Scans and photos work too. Outis reads the text in the picture (OCR) in Czech, Slovak or English, right in your browser. Several photos become one document, in the order of their names. You can save the text as Markdown, or the pages as a PDF with the hidden values painted over. Photos work best when taken straight from above, in good light and in focus."
+          "Scans and photos work too. Outis reads the text in the picture (OCR) in English, Czech, Slovak, German or Spanish, right in your browser. Several photos become one document, in the order of their names. You can save the text as Markdown, or the pages as a PDF with the hidden values painted over. Photos work best when taken straight from above, in good light and in focus."
         ]
       },
       {
@@ -352,7 +352,7 @@
           "Handwriting, stamps, faint print and pictures inside documents",
           "Descriptions that point to one person, such as \"the only dentist in the village\"",
           "Rare names, and names that are also ordinary words",
-          "Languages other than Czech, Slovak and English: there it finds less"
+          "Languages other than English, Czech, Slovak, German and Spanish: there it finds less"
         ],
         "after": [
           "Pictures in a Word file are shown to you one by one, and you decide which ones are removed. In a PDF or a scan you can black out signatures, stamps and faces on the page."
@@ -447,7 +447,7 @@
       "Work with your document as usual. You can even close the page and open it again."
     ],
     "off": "Not saved in this browser.",
-    "save": "Save for offline use (about 55 MB)",
+    "save": "Save for offline use (about 60 MB)",
     "saving": "Saving: {percent} %",
     "saved": "Saved. Outis now opens without a connection in this browser.",
     "remove": "Remove it from this browser",

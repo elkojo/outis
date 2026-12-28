@@ -191,7 +191,7 @@
     "copy": "Kopírovať",
     "copied": "Skopírované",
     "lastTest": "Posledná skúška: otvorte stiahnutý súbor a vyhľadajte v ňom priezvisko z vášho dokumentu.",
-    "otherLanguage": "Text nevyzerá ako slovenčina, čeština ani angličtina. Mená hľadá len model, bez pravidiel pre miestne čísla. Kontrolujte prosím dôkladnejšie.",
+    "otherLanguage": "Text nevyzerá ako slovenčina, čeština, angličtina, nemčina ani španielčina. Mená hľadá len model, bez pravidiel pre miestne čísla. Kontrolujte prosím dôkladnejšie.",
     "answer": "Odpoveď od AI",
     "keyProblems": {
       "not-a-key": "Toto nie je kľúč z Outis.",
@@ -340,7 +340,7 @@
           "Pridajte odpoveď od AI a svoj kľúč. Skutočné mená sa vrátia na svoje miesta."
         ],
         "after": [
-          "Môžete pridať aj skeny a fotky. Outis prečíta text z obrázka (OCR) v češtine, slovenčine alebo angličtine, priamo vo vašom prehliadači. Z viacerých fotiek vznikne jeden dokument, zoradený podľa názvov súborov. Text si uložíte ako Markdown, alebo strany ako PDF, v ktorom sú skryté hodnoty premaľované. Najlepšie sa čítajú ostré fotky odfotené kolmo zhora pri dobrom svetle."
+          "Môžete pridať aj skeny a fotky. Outis prečíta text z obrázka (OCR) v slovenčine, češtine, angličtine, nemčine alebo španielčine, priamo vo vašom prehliadači. Z viacerých fotiek vznikne jeden dokument, zoradený podľa názvov súborov. Text si uložíte ako Markdown, alebo strany ako PDF, v ktorom sú skryté hodnoty premaľované. Najlepšie sa čítajú ostré fotky odfotené kolmo zhora pri dobrom svetle."
         ]
       },
       {
@@ -353,7 +353,7 @@
           "Rukopis, pečiatky, slabá tlač a obrázky vnútri dokumentov",
           "Opisy, ktoré ukazujú na jedného človeka, napríklad „jediný zubár v obci“",
           "Vzácne mená a mená, ktoré sú zároveň bežnými slovami",
-          "Iné jazyky než čeština, slovenčina a angličtina: v nich nájde menej"
+          "Iné jazyky než slovenčina, čeština, angličtina, nemčina a španielčina: v nich nájde menej"
         ],
         "after": [
           "Obrázky zo súboru Wordu vám nástroj ukáže jeden po druhom a vy rozhodnete, ktoré sa odstránia. V PDF alebo skene môžete podpisy, pečiatky a tváre začierniť priamo na strane."
@@ -448,7 +448,7 @@
       "Pracujte s dokumentom ako zvyčajne. Stránku môžete aj zavrieť a znova otvoriť."
     ],
     "off": "V tomto prehliadači nie je uložené.",
-    "save": "Uložiť na prácu offline (asi 55 MB)",
+    "save": "Uložiť na prácu offline (asi 60 MB)",
     "saving": "Ukladám: {percent} %",
     "saved": "Uložené. Outis sa teraz v tomto prehliadači otvorí aj bez pripojenia.",
     "remove": "Odstrániť z tohto prehliadača",

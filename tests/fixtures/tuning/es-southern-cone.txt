@@ -1,0 +1,10 @@
+Estimada doctora ⟦PERSON:ber|Berrueta⟧:
+
+Le escribo por el expediente n.º ⟦CASE:x|4417/2025⟧. Mi cliente, el señor ⟦PERSON:iri|Facundo Iriarte⟧ (DNI ⟦NATIONAL_ID:d|29.998.417⟧, CUIT ⟦TAX_ID:cu|20-29998417-7⟧), vive en ⟦ADDRESS:a|Calle Gorriti 4820, 1414 Buenos Aires⟧.
+La vendedora es ⟦PERSON:hue|Catalina Huenchumán Vera⟧, RUT ⟦NATIONAL_ID:rut|9.988.776-1⟧, de Valparaíso. El auto tiene la patente ⟦VEHICLE:pt|AF 482 KD⟧.
+Los testigos son ⟦PERSON:ayl|Nahuel Ayllón⟧ y la hermana de ⟦PERSON:iri|Iriarte⟧. Usuario del portal: ⟦USERNAME:u|f_iriarte⟧, contraseña: ⟦SECRET:pw|Mate#2026⟧
+Mañana hablo con ⟦PERSON:hue|Huenchumán⟧ y le confirmo la fecha.
+
+Un cordial saludo,
+⟦PERSON:sol|Soledad Etcheverry⟧
+Teléfono: ⟦PHONE:t|+54 11 5555 0142⟧

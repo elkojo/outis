@@ -1,12 +1,14 @@
-import { iban, luhn } from '../checks';
+import { iban, luhn, swissCompany, swissInsurance } from '../checks';
 import { CODE, DOUBT, GUESS, KEYWORD, labelled, pattern, SHAPE, VALID, WEAK, type Rule } from './rule';
 
 const MONTHS =
   'ledna|února|března|dubna|května|června|července|srpna|září|října|listopadu|prosince|' +
   'januára|februára|marca|apríla|mája|júna|júla|augusta|septembra|októbra|novembra|decembra';
+const MONTHS_DE = 'Januar|Jänner|Jan\\.|Februar|Feber|Feb\\.|März|April|Apr\\.|Mai|Juni|Juli|August|Aug\\.|September|Sept?\\.|Oktober|Okt\\.|November|Nov\\.|Dezember|Dez\\.';
+const MONTHS_ES = 'enero|febrero|marzo|abril|mayo|junio|julio|agosto|sep?tiembre|octubre|noviembre|diciembre';
 const MONTHS_EN = 'January|February|March|April|May|June|July|August|September|October|November|December';
-const DATE = new RegExp(
-  `(?<![\\d./-])(?:\\d{1,2}\\. ?\\d{1,2}\\. ?\\d{4}|\\d{1,2}\\. ?(?:${MONTHS})(?: \\d{4})?|\\d{4}-\\d{2}-\\d{2}|\\d{1,2}[/-]\\d{1,2}[/-]\\d{4}|` +
+export const DATE = new RegExp(
+  `(?<![\\d./-])(?:\\d{1,2}\\. ?\\d{1,2}\\. ?\\d{4}|\\d{1,2}\\. ?(?:${MONTHS}|${MONTHS_DE})(?: \\d{4})?|\\d{1,2}(?:\\.?º)? de (?:${MONTHS_ES})(?:,? del? (?:año )?\\d{4})?|\\d{4}-\\d{2}-\\d{2}|\\d{1,2}[/-]\\d{1,2}[/-]\\d{4}|` +
     `\\d{1,2}(?:st|nd|rd|th)? (?:${MONTHS_EN}),? \\d{4}|(?:${MONTHS_EN}) \\d{1,2}(?:st|nd|rd|th)?,? \\d{4})(?![\\d/-])`,
   'gu',
 );
@@ -83,6 +85,10 @@ export const common: Rule[] = [
   labelled('COMPANY_ID', 'company(?= (?:no|number))|company registration|registered number|CRN|registered in [\\p{L} ]+ under', /[A-Z]{0,2}\d{6,9}/u),
   labelled('TAX_ID', 'VAT(?: reg(?:istration)?)?|tax id|EIN|TIN', /(?:[A-Z]{2} ?)?\d[\d -]{6,}\d/u),
   labelled('PARCEL', 'title(?= (?:no|number))|parcel(?= (?:no|number|id))', CODE),
+  // VAT numbers and personal numbers that say themselves which country they come from.
+  pattern('TAX_ID', /(?<![\p{L}\d])(?:ATU ?\d{8}|DE ?\d{9}|DE \d{3} \d{3} \d{3})(?![\p{L}\d])/gu, () => SHAPE),
+  pattern('COMPANY_ID', /(?<![\p{L}\d])CHE-?\d{3}\.\d{3}\.\d{3}(?![\p{L}\d])/gu, (v) => (swissCompany(v) ? VALID : SHAPE)),
+  pattern('INSURANCE_ID', /(?<![\d.])756\.\d{4}\.\d{4}\.\d{2}(?![\d.]*\d)/gu, (v) => (swissInsurance(v) ? VALID : DOUBT)),
   pattern('NATIONAL_ID', /(?<![\d-])\d{3}-\d{2}-\d{4}(?![\d-])/gu, () => SHAPE),
 
   // A British postcode, with the town in front of it.
@@ -91,7 +97,7 @@ export const common: Rule[] = [
   town,
 
   // Off by default, but they keep other rules from hiding prices and ordinary dates.
-  pattern('AMOUNT', /(?<![\d.,/-])\d{1,3}(?:[ .,]?\d{3})*(?:[.,]\d{1,2})?(?:,-)? ?(?:Kč|CZK|EUR|USD|GBP|€|\$|£|korun\p{L}*|eur\p{L}*)(?![\p{L}])/gu, () => KEYWORD),
+  pattern('AMOUNT', /(?<![\d.,/-])\d{1,3}(?:[ .,]?\d{3})*(?:[.,]\d{1,2})?(?:,-)? ?(?:Kč|CZK|EUR|USD|GBP|CHF|€|\$|£|korun\p{L}*|[Ee]ur\p{L}*|Franken|Fr\.|pesos|soles|dólares)(?![\p{L}])/gu, () => KEYWORD),
   pattern('AMOUNT', /[£$€] ?\d+(?:[ .,]\d{3})*(?:[.,]\d{1,2})?/gu, () => KEYWORD),
   pattern('DATE', DATE, () => WEAK),
 ];

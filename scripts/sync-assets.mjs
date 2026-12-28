@@ -27,7 +27,7 @@ const PDF_FONTS = [
 const files = [
   { to: 'model/tokenizer.web.json', url: `${MODEL}tokenizer.web.json` },
   { to: 'model/onnx/model_q4e.onnx', url: `${MODEL}onnx/model_q4e.onnx` },
-  ...['eng', 'ces', 'slk'].map((l) => ({ to: `ocr/lang/${l}.traineddata`, url: `${TESSDATA}${l}.traineddata` })),
+  ...['eng', 'ces', 'slk', 'deu', 'spa'].map((l) => ({ to: `ocr/lang/${l}.traineddata`, url: `${TESSDATA}${l}.traineddata` })),
   { to: 'ocr/engine/worker.min.js', copy: packageFile('tesseract.js/dist/worker.min.js') },
   // The browser loads one of these three, depending on what it supports.
   engine('tesseract-core-lstm.wasm.js'),

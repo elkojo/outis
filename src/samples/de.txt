@@ -1,0 +1,13 @@
+ERFUNDENES BEISPIEL: MIETVERTRAG
+
+Dieser Vertrag wird am 3. März 2026 geschlossen zwischen Frau Annegret Holzapfel, geboren am 12. Mai 1984, wohnhaft Lindenstraße 12a, 50674 Köln (Vermieterin), und Herrn Jürgen Weißmüller, geboren am 21. Juni 1990, wohnhaft Am Alten Markt 7, 04109 Leipzig (Mieter).
+
+1. Frau Holzapfel vermietet Herrn Weißmüller ab dem 1. April 2026 die Wohnung Gartenweg 3, 50968 Köln.
+2. Die Miete beträgt 850 Euro im Monat und geht auf das Konto DE89 3704 0044 0532 0130 00.
+3. Mitteilungen an den Mieter gehen an juergen.weissmueller@example.de oder telefonisch an 0341 5550199.
+4. Die Wohnung verwaltet die Rheinblick Immobilien GmbH, HRB 99213.
+5. Der Mieter ist der einzige Zahnarzt im Dorf. Mit Weißmüllers Praxisschild an der Tür ist die Vermieterin einverstanden.
+
+Köln, den 3. März 2026
+Annegret Holzapfel
+Jürgen Weißmüller

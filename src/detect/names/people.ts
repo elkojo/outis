@@ -1,7 +1,8 @@
 import type { Entity } from '../../core/types';
 import { declines, type TextLanguage } from '../language';
 import { baseForms, decline, type Case, type Gender } from './decline';
-import { ENGLISH, FEMALE, MALE, MALE_SHORT, SURNAMES } from './lists';
+import { ENGLISH, FEMALE, GERMAN_FEMALE, GERMAN_MALE, MALE, MALE_SHORT, SPANISH_FEMALE, SPANISH_MALE, SURNAMES } from './lists';
+import { linkSpanish, spanishForms } from './spanish';
 
 export interface Mention {
   /** Text of the mention in the normalised copy, without titles. */
@@ -33,12 +34,12 @@ export interface LinkedPerson {
 }
 
 export const TITLES =
-  /^(?:(?:pan[aeu]?|panem|panovi|paní|pán[aeu]?|pánom|pánovi|pani|paniou|slečn\p{L}+|Ing|Mgr|JUDr|MUDr|MVDr|Bc|BcA|PhDr|RNDr|PaedDr|ThDr|doc|prof|Mr|Mrs|Ms|Miss|Dr|Prof|Sir)(?:\.|(?![\p{L}]))[ ,]*(?:arch\.? )?)+/iu;
+  /^(?:(?:pan[aeu]?|panem|panovi|paní|pán[aeu]?|pánom|pánovi|pani|paniou|slečn\p{L}+|Ing|Mgr|JUDr|MUDr|MVDr|Bc|BcA|PhDr|RNDr|PaedDr|ThDr|doc|prof|Mr|Mrs|Ms|Miss|Dr|Prof|Sir|Herrn?|Frau|Fräulein|Familie|Dipl|Mag|DI|Univ|med|jur|rer|nat|phil|señor(?:a|ita)?|Sra|Srta|Sr|don|doña|D|D\.?ª|Dª|Dña|Dra|Lic|Licda|Abg|Arq)(?:\.|(?![\p{L}]))[ ,]*(?:arch\.? )?|Dipl\.-\p{L}+\.? )+/iu;
 const DEGREES = /,? (?:Ph\.? ?D|CSc|DrSc|MBA|LL\.M|DiS|BSc|MSc|MA|BA|Jr|Sr|Esq)\.?$/u;
 
 export function genderHint(before: string): Gender | null {
-  if (/(?:^|[^\p{L}])(?:paní|pani|paniou|slečn\p{L}+|Mrs|Ms|Miss)\.? *(?:\p{L}+\. *)*$/iu.test(before)) return 'f';
-  if (/(?:^|[^\p{L}])(?:pan|pan[aeu]|panem|panovi|pán|pán[aeu]|pánom|pánovi|Mr|Sir)\.? *(?:\p{L}+\. *)*$/iu.test(before)) return 'm';
+  if (/(?:^|[^\p{L}])(?:paní|pani|paniou|slečn\p{L}+|Mrs|Ms|Miss|Frau|Fräulein|señora|señorita|doña|Sra|Srta|Dña|Dª|D\.ª|doctora|Dra)\.? *(?:\p{L}+\. *)*$/iu.test(before)) return 'f';
+  if (/(?:^|[^\p{L}])(?:pan|pan[aeu]|panem|panovi|pán|pán[aeu]|pánom|pánovi|Mr|Sir|Herrn?|señor|don|Sr|doctor)\.? *(?:\p{L}+\. *)*$/iu.test(before)) return 'm';
   return null;
 }
 
@@ -60,12 +61,19 @@ const titleCase = (word: string) => word.replace(/\p{L}+/gu, (w) => w[0]!.toUppe
 const tokens = (text: string) => text.split(/\s+/).map((t) => (capitals(t) ? titleCase(t) : t));
 const isInitial = (token: string) => /^\p{Lu}\.$/u.test(token);
 
+/** Holzapfels, Großkreutz', and nothing for a name that already is a genitive. */
+export const germanForms = (name: string) => (/[sßxz]$/u.test(name) ? [name, `${name}'`] : [name, `${name}s`]);
+/** Takes the ending off, if the text also has the name without it. */
+const germanBase = (word: string, words: Set<string>) => (/\p{L}{3}s$/u.test(word) && words.has(word.slice(0, -1)) ? word.slice(0, -1) : word);
+const germanGender = (first: string): Gender | null => (GERMAN_MALE.has(first) ? 'm' : GERMAN_FEMALE.has(first) ? 'f' : null);
+
 /** Forms of one word that belong to the same name. Without declension only the name itself. */
 const wordForms = (name: string, part: 'first' | 'last', gender: Gender, language: TextLanguage) =>
-  !declines(language) ? [name] : [...new Set(decline(name, part, gender).flat())];
+  language === 'de' ? germanForms(name) : !declines(language) ? [name] : [...new Set(decline(name, part, gender).flat())];
 
 const isFirstName = (word: string, language: TextLanguage) =>
-  MALE.has(word) || FEMALE.has(word) || ENGLISH.has(word) || MALE_SHORT.has(word) ||
+  (language === 'de' ? GERMAN_MALE.has(word) || GERMAN_FEMALE.has(word) : language === 'es' ? SPANISH_MALE.has(word) || SPANISH_FEMALE.has(word) : MALE.has(word) || FEMALE.has(word) || MALE_SHORT.has(word)) ||
+  (ENGLISH.has(word) && !(language === 'de' && word === 'Mark')) ||
   (declines(language) && (baseForms(word, 'first', 'm').some((b) => MALE.has(b.base)) || baseForms(word, 'first', 'f').some((b) => FEMALE.has(b.base))));
 
 export function firstNameLike(word: string, language: TextLanguage): boolean {
@@ -81,6 +89,7 @@ export function surnameLike(word: string, language: TextLanguage): boolean {
 }
 
 export function linkPeople(mentions: Mention[], text: string, language: TextLanguage): LinkedPerson[] {
+  if (language === 'es') return linkSpanish(mentions);
   const wordsInText = new Set(text.match(/\p{Lu}[\p{L}'-]+/gu)?.map((w) => (capitals(w) ? titleCase(w) : w)));
 
   const scoreFirst = (base: string, gender: Gender) => ((gender === 'm' ? MALE : FEMALE).has(base) ? 4 : ENGLISH.has(base) || MALE_SHORT.has(base) ? 2 : 0) + (wordsInText.has(base) ? 1 : 0);
@@ -91,6 +100,11 @@ export function linkPeople(mentions: Mention[], text: string, language: TextLang
     (/[eěiou]$/u.test(base) ? 1.5 : /a$/u.test(base) && !SURNAMES.has(base) ? 1 : 0);
 
   function readFull(first: string, last: string, hint: Gender | null): Reading[] {
+    if (language === 'de') {
+      const gender = germanGender(first) ?? hint;
+      last = germanBase(last, wordsInText);
+      return (gender ? [gender] : (['m', 'f'] as const)).map((g) => ({ first, last, gender: g, score: 0 }));
+    }
     if (!declines(language)) {
       return (hint ? [hint] : (['m', 'f'] as const)).map((gender) => ({ first, last, gender, score: 0 }));
     }
@@ -145,7 +159,7 @@ export function linkPeople(mentions: Mention[], text: string, language: TextLang
   const known = [...people];
   const fitsPerson = (person: Person, word: string, part: 'first' | 'last', hint: Gender | null, initial: string | null) =>
     person.readings.some(
-      (r) => (!hint || !declines(language) || r.gender === hint) && r[part] && (!initial || r.first?.startsWith(initial)) &&
+      (r) => (!hint || (!declines(language) && language !== 'de') || r.gender === hint) && r[part] && (!initial || r.first?.startsWith(initial)) &&
         wordForms(r[part], part, r.gender, language).includes(word),
     );
   const rest: { index: number; word: string; initial: string | null; ambiguous: boolean }[] = [];
@@ -163,6 +177,7 @@ export function linkPeople(mentions: Mention[], text: string, language: TextLang
   // 3. What is left: lone names nobody introduced in full. Same word, same tag.
   const lone: (Person & { initial: string | null })[] = [];
   const readSingle = (word: string, hint: Gender | null): Reading[] => {
+    if (language === 'de') return (hint ? [hint] : (['m', 'f'] as const)).map((gender) => ({ first: null, last: germanBase(word, wordsInText), gender, score: 0 }));
     if (!declines(language)) return [{ first: null, last: word, gender: hint ?? 'm', score: 0 }];
     const readings: Reading[] = [];
     for (const gender of ['m', 'f'] as const) {
@@ -203,6 +218,7 @@ export function linkPeople(mentions: Mention[], text: string, language: TextLang
 
 /** Words to look for in the rest of the text once a person is known. */
 export function formsToSearch(entity: Entity, language: TextLanguage): { full: string[]; surname: string[] } {
+  if (language === 'es') return spanishForms(entity);
   const parts = entity.value.split(' ');
   const last = parts.at(-1)!;
   const known = [entity.value, ...entity.forms];
@@ -218,6 +234,7 @@ export function formsToSearch(entity: Entity, language: TextLanguage): { full: s
   const genders: Gender[] = MALE.has(first) ? ['m'] : FEMALE.has(first) || /ová$/u.test(last) ? ['f'] : !declines(language) ? ['m'] : ['m', 'f'];
   for (const gender of genders) {
     wordForms(last, 'last', gender, language).forEach((f) => surname.add(f));
+    if (language === 'de') germanForms(last).forEach((l) => full.add([...parts.slice(0, -1), l].join(' ')));
     if (declines(language) && !isInitial(first)) {
       const [firsts, lasts] = [decline(first, 'first', gender), decline(last, 'last', gender)];
       firsts.forEach((fs, c) => fs.forEach((f) => lasts[c]!.forEach((l) => full.add([f, ...parts.slice(1, -1), l].join(' ')))));

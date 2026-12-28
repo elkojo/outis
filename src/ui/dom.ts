@@ -44,7 +44,7 @@ export function download({ name, data }: { name: string; data: Blob }) {
 }
 export const textBlob = (content: string, type: string) => new Blob([content], { type: `${type};charset=utf-8` });
 
-export const LANGUAGE_NAMES: Record<Language, string> = { en: 'English', cs: 'Čeština', sk: 'Slovenčina' };
+export const LANGUAGE_NAMES: Record<Language, string> = { en: 'English', cs: 'Čeština', sk: 'Slovenčina', de: 'Deutsch', es: 'Español' };
 
 /** The only thing kept between visits. Browsers may forbid storage, then the language of the browser counts again. */
 const CHOICE = 'outis-language';

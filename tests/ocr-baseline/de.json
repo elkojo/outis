@@ -1,0 +1,38 @@
+{
+  "clean": {
+    "wrong": 2,
+    "characters": 1280,
+    "accentsRight": 8,
+    "accents": 8,
+    "values": 30,
+    "valuesMisread": 2,
+    "stillVisible": 1
+  },
+  "skewed": {
+    "wrong": 1,
+    "characters": 1280,
+    "accentsRight": 8,
+    "accents": 8,
+    "values": 30,
+    "valuesMisread": 1,
+    "stillVisible": 1
+  },
+  "pale": {
+    "wrong": 2,
+    "characters": 1280,
+    "accentsRight": 8,
+    "accents": 8,
+    "values": 30,
+    "valuesMisread": 1,
+    "stillVisible": 1
+  },
+  "photo": {
+    "wrong": 1,
+    "characters": 1280,
+    "accentsRight": 8,
+    "accents": 8,
+    "values": 30,
+    "valuesMisread": 1,
+    "stillVisible": 1
+  }
+}

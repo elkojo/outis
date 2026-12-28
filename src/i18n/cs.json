@@ -191,7 +191,7 @@
     "copy": "Kopírovat",
     "copied": "Zkopírováno",
     "lastTest": "Poslední zkouška: otevřete stažený soubor a vyhledejte v něm příjmení z vašeho dokumentu.",
-    "otherLanguage": "Text nevypadá jako čeština, slovenština ani angličtina. Jména hledá jen model, bez pravidel pro místní čísla. Kontrolujte prosím pečlivěji.",
+    "otherLanguage": "Text nevypadá jako čeština, slovenština, angličtina, němčina ani španělština. Jména hledá jen model, bez pravidel pro místní čísla. Kontrolujte prosím pečlivěji.",
     "answer": "Odpověď od AI",
     "keyProblems": {
       "not-a-key": "Tohle není klíč z Outis.",
@@ -340,7 +340,7 @@
           "Přidejte odpověď od AI a svůj klíč. Skutečná jména se vrátí na svá místa."
         ],
         "after": [
-          "Můžete přidat i skeny a fotky. Outis přečte text z obrázku (OCR) v češtině, slovenštině nebo angličtině, přímo ve vašem prohlížeči. Z více fotek vznikne jeden dokument, seřazený podle názvů souborů. Text si uložíte jako Markdown, nebo stránky jako PDF, ve kterém jsou skryté hodnoty přemalované. Nejlépe se čtou ostré fotky pořízené kolmo shora za dobrého světla."
+          "Můžete přidat i skeny a fotky. Outis přečte text z obrázku (OCR) v češtině, slovenštině, angličtině, němčině nebo španělštině, přímo ve vašem prohlížeči. Z více fotek vznikne jeden dokument, seřazený podle názvů souborů. Text si uložíte jako Markdown, nebo stránky jako PDF, ve kterém jsou skryté hodnoty přemalované. Nejlépe se čtou ostré fotky pořízené kolmo shora za dobrého světla."
         ]
       },
       {
@@ -353,7 +353,7 @@
           "Rukopis, razítka, slabý tisk a obrázky uvnitř dokumentů",
           "Popisy, které ukazují na jednoho člověka, třeba „jediný zubař v obci“",
           "Vzácná jména a jména, která jsou zároveň běžnými slovy",
-          "Jiné jazyky než čeština, slovenština a angličtina: v nich najde méně"
+          "Jiné jazyky než čeština, slovenština, angličtina, němčina a španělština: v nich najde méně"
         ],
         "after": [
           "Obrázky ze souboru Wordu vám nástroj ukáže jeden po druhém a vy rozhodnete, které se odstraní. V PDF nebo skenu můžete podpisy, razítka a obličeje začernit přímo na stránce."
@@ -448,7 +448,7 @@
       "Pracujte s dokumentem jako obvykle. Stránku můžete i zavřít a znovu otevřít."
     ],
     "off": "V tomto prohlížeči není uloženo.",
-    "save": "Uložit pro práci offline (asi 55 MB)",
+    "save": "Uložit pro práci offline (asi 60 MB)",
     "saving": "Ukládám: {percent} %",
     "saved": "Uloženo. Outis se teď v tomto prohlížeči otevře i bez připojení.",
     "remove": "Odstranit z tohoto prohlížeče",

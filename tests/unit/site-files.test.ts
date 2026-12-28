@@ -27,8 +27,8 @@ describe('files of the site (needs a finished build)', () => {
     expect(list.map(([path]) => path).sort()).toEqual(walk('dist').map((f) => f.replace('dist/', '')).filter((f) => f !== 'sw.js').sort());
     for (const [path, hash] of list) expect(sha256(`dist/${path}`), path).toBe(hash);
     const total = list.reduce((sum, [, , bytes]) => sum + bytes, 0) / MB;
-    expect(total).toBeGreaterThan(45);
-    expect(total).toBeLessThan(55);
+    expect(total).toBeGreaterThan(54);
+    expect(total).toBeLessThan(65);
   });
 
   test('ONNX Runtime is not in the build', () => {

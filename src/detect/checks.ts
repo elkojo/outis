@@ -55,3 +55,86 @@ export function luhn(value: string): boolean {
   }
   return d.length >= 13 && d.length <= 19 && sum % 10 === 0;
 }
+
+/** ISO 7064 MOD 11,10: German tax id and VAT number. */
+function iso11(digits: string): boolean {
+  let rest = 10;
+  for (const d of digits.slice(0, -1)) rest = (((Number(d) + rest) % 10 || 10) * 2) % 11;
+  return (11 - rest) % 10 === Number(digits.at(-1));
+}
+export function germanTaxId(value: string): boolean {
+  const d = digitsOf(value);
+  return d.length === 11 && d[0] !== '0' && iso11(d);
+}
+export function germanVat(value: string): boolean {
+  const d = digitsOf(value);
+  return d.length === 9 && d[0] !== '0' && iso11(d);
+}
+
+/** German pension insurance number, "65 021185 W 008": the letter counts as its place in the alphabet. */
+export function germanInsurance(value: string): boolean {
+  const v = value.replace(/\s/g, '').toUpperCase();
+  if (!/^\d{8}[A-Z]\d{3}$/.test(v)) return false;
+  const d = v.replace(/[A-Z]/, (c) => String(c.charCodeAt(0) - 64).padStart(2, '0'));
+  const sum = [2, 1, 2, 5, 7, 1, 2, 1, 2, 1, 2, 1].reduce((s, w, i) => s + [...String(w * Number(d[i]))].reduce((a, b) => a + Number(b), 0), 0);
+  return sum % 10 === Number(d.at(-1));
+}
+
+/** Austrian social insurance number, "1237 010180": the fourth digit checks the others. */
+export function austrianInsurance(value: string): boolean {
+  const d = digitsOf(value);
+  return d.length === 10 && d[0] !== '0' && weighted(d, [3, 7, 9, 0, 5, 8, 4, 2, 1, 6]) % 11 === Number(d[3]);
+}
+
+/** Swiss AHV number, a bar code number that starts with 756. */
+export function swissInsurance(value: string): boolean {
+  const d = digitsOf(value);
+  return /^756\d{10}$/.test(d) && weighted(d, [1, 3, 1, 3, 1, 3, 1, 3, 1, 3, 1, 3, 1]) % 10 === 0;
+}
+export function swissCompany(value: string): boolean {
+  const d = digitsOf(value);
+  return d.length === 9 && (11 - (weighted(d, [5, 4, 3, 2, 7, 6, 5, 4]) % 11)) % 11 === Number(d[8]);
+}
+
+/** Spanish DNI and NIE: the letter follows from the number. */
+export function spanishId(value: string): boolean {
+  const v = value.replace(/[^\dA-Z]/gi, '').toUpperCase().replace(/^[XYZ]/, (c) => String('XYZ'.indexOf(c)));
+  return /^\d{8}[A-Z]$/.test(v) && 'TRWAGMYFPDXBNJZSQVHLCKE'[Number(v.slice(0, 8)) % 23] === v[8];
+}
+export function spanishCompany(value: string): boolean {
+  const v = value.replace(/[^\dA-Z]/gi, '').toUpperCase();
+  if (!/^[A-HJNP-SUVW]\d{7}[\dA-J]$/.test(v)) return false;
+  let sum = 0;
+  for (let i = 1; i <= 7; i++) {
+    const n = Number(v[i]) * (i % 2 ? 2 : 1);
+    sum += n > 9 ? n - 9 : n;
+  }
+  const check = (10 - (sum % 10)) % 10;
+  return v[8] === String(check) || v[8] === 'JABCDEFGHI'[check];
+}
+export function spanishInsurance(value: string): boolean {
+  const d = digitsOf(value);
+  return d.length === 12 && Number(d.slice(0, 10)) % 97 === Number(d.slice(10));
+}
+
+/** Chilean RUT, "9.988.776-1", with K for ten. */
+export function chileanId(value: string): boolean {
+  const v = value.replace(/[^\dK]/gi, '').toUpperCase();
+  if (!/^\d{7,8}[\dK]$/.test(v)) return false;
+  const sum = [...v.slice(0, -1)].reverse().reduce((s, d, i) => s + Number(d) * (2 + (i % 6)), 0);
+  return '0K987654321'[sum % 11] === v.at(-1);
+}
+export function argentineTaxId(value: string): boolean {
+  const d = digitsOf(value);
+  return /^(?:2[03457]|3[034])\d{9}$/.test(d) && (11 - (weighted(d, [5, 4, 3, 2, 7, 6, 5, 4, 3, 2]) % 11)) % 11 === Number(d[10]);
+}
+export function colombianTaxId(value: string): boolean {
+  const d = digitsOf(value);
+  if (d.length !== 10) return false;
+  const rest = weighted(d, [41, 37, 29, 23, 19, 17, 13, 7, 3]) % 11;
+  return (rest < 2 ? rest : 11 - rest) === Number(d[9]);
+}
+export function mexicanAccount(value: string): boolean {
+  const d = digitsOf(value);
+  return d.length === 18 && [...d.slice(0, 17)].reduce((s, c, i) => s + ((Number(c) * [3, 7, 1][i % 3]!) % 10), Number(d[17])) % 10 === 0;
+}

@@ -1,4 +1,5 @@
 import { CATEGORIES, type Category } from '../core/categories';
+import { isCommonCapital } from '../check/words';
 import { isDistinctive } from '../core/document';
 import { normalise } from '../core/normalise';
 import type { Entity, Occurrence } from '../core/types';
@@ -10,6 +11,8 @@ import { firstNameLike, formsToSearch, genderHint, linkPeople, surnameLike, trim
 import { common } from './rules/common';
 import { companies, holdings, partners } from './rules/companies';
 import { czsk } from './rules/czsk';
+import { german } from './rules/german';
+import { spanish } from './rules/spanish';
 import { GUESS, MODEL, SHAPE, type Candidate, type Rule } from './rules/rule';
 
 export interface Detection {
@@ -27,7 +30,9 @@ export interface DetectOptions {
   hardBreaks?: boolean;
 }
 
-const RULES: Rule[] = [...common, ...czsk, companies, partners, holdings];
+const RULES: Rule[] = [...common, partners, holdings];
+/** The Czech and Slovak rules also run on English and unknown texts, because documents from both countries come in every language. */
+const rulesFor = (language: TextLanguage): Rule[] => [...RULES, companies(language), ...(language === 'de' ? german : language === 'es' ? spanish : czsk)];
 
 export async function detect(original: string, { model, custom = [], hardBreaks = false }: DetectOptions): Promise<Detection> {
   const { text, toOriginal } = normalise(original);
@@ -35,11 +40,12 @@ export async function detect(original: string, { model, custom = [], hardBreaks 
 
   const candidates = [
     ...custom.flatMap((word) => search(text, word).map((r) => ({ ...r, category: 'CUSTOM' as const, trust: 9, uncertain: false }))),
-    ...RULES.flatMap((rule) => rule(text)),
+    ...rulesFor(language).flatMap((rule) => rule(text)),
     ...(await model(text))
       .flatMap((span) => (hardBreaks ? splitAtBreaks(text, span) : splitPeople(text, span)))
       .map((span) => fromModel(text, span))
-      .filter((c) => !isLabel(text.slice(c.start, c.end), c.category)),
+      .map((c) => withoutListNumber(text, c))
+      .filter((c) => !isReference(text, c) && !isLabel(text.slice(c.start, c.end), c.category)),
     ...names(text, language),
   ];
   const all = alike(text, peopleNotCompanies(text, widen(text, merge(text, candidates)).map((c) => refine(text, c))));
@@ -88,7 +94,7 @@ class Coverage {
   }
 }
 
-const OFFICE = /(?<!\p{L})(?:soud|súd|úřad|úrad|ministerstv|polici|polícia|správ[ay] (?:sociáln|daň)|court|ministry|police|council|tribunal|HMRC|IRS)/iu;
+const OFFICE = /(?<!\p{L})(?:soud|súd|úřad|úrad|ministerstv|polici|polícia|správ[ay] (?:sociáln|daň)|\p{L}*gericht|\p{L}{3,}amt(?!\p{L})|\p{L}*behörde|ministerium|polizei|juzgado|tribunal|ministerio|ayuntamiento|agencia tributaria|audiencia|policía|fiscalía|seguridad social|court|ministry|police|council|tribunal|HMRC|IRS)/iu;
 
 function fromModel(text: string, { start, end, label }: ModelSpan): Candidate {
   const value = text.slice(start, end);
@@ -110,12 +116,22 @@ function fromModel(text: string, { start, end, label }: ModelSpan): Candidate {
   return { start, end, category, ...MODEL };
 }
 
-const LABELS = /^(?:IDs?|IČO?|DIČ|IČ DPH|RČ|OP|PSČ|VAT|TIN|SSN|DOB|IBAN|BIC|SWIFT)$/u;
+const LABELS = /^(?:IDs?|IČO?|DIČ|IČ DPH|RČ|OP|PSČ|VAT|TIN|SSN|DOB|IBAN|BIC|SWIFT|AHV|UID|USt|HRB|BLZ|IVA|DNI|NIE|NIF|CIF|RUT|RFC|RUC|NIT|CUIT|CUIL|CURP|CLABE|CBU|Ley)$/u;
 /** Headings of a table. */
 const QUESTION = /^(?:Who|Whom|Whose|What|When|Where|Why|How|Kdo|Kto|Kdy|Kedy|Kde|Proč|Prečo)$/u;
 /** The model sometimes takes the label for the value: "LV", "OP", "IČO". */
 const isLabel = (value: string, category: Category) =>
   LABELS.test(value) || QUESTION.test(value) || category !== 'PERSON' && category !== 'COMPANY' && category !== 'SECRET' && !/\d/.test(value) && value.replace(/[^\p{L}]/gu, '').length <= 3;
+
+/** "8010 Graz\n\n1. Herr Ladstätter": the number of the next paragraph is not a part of the value. */
+const withoutListNumber = (text: string, c: Candidate): Candidate => {
+  const number = /\s*\n\s*\d{1,2}[.)]?$/u.exec(text.slice(c.start, c.end));
+  return number && /^[.)]?\s/.test(text.slice(c.end, c.end + 2)) && /[.)]\s?$/.test(text.slice(c.end - 1, c.end + 1)) ? { ...c, end: c.start + number.index } : c;
+};
+/** The number of a paragraph, or of a law: "Ley 7/1998". */
+const isReference = (text: string, { start, end }: Candidate) =>
+  (/^\d{1,2}[.)]?$/.test(text.slice(start, end)) && /(?:^|\n)[^\S\n]*$/u.test(text.slice(0, start)) && /^[.)]\s/.test(text.slice(/[.)]/.test(text[end - 1]!) ? end - 1 : end, end + 2))) ||
+  (/^\d{1,4}\/\d{2,4}$/.test(text.slice(start, end)) && /(?:Ley(?: Orgánica)?|Decreto(?:-ley| Legislativo)?|Orden|\((?:EU|UE|ES|EÚ|EG|CE)\))(?: (?:Nr\.|n\.?º|núm\.))? $/u.test(text.slice(Math.max(0, start - 40), start)));
 
 /** The model joins a name and the street below it. Each line stands for itself, and "Lipová 482/7" is no person. */
 function splitAtBreaks(text: string, span: ModelSpan): ModelSpan[] {
@@ -144,8 +160,8 @@ function splitPeople(text: string, span: ModelSpan): ModelSpan[] {
   return [span];
 }
 
-const SEAT = /(?:sídl\p{L}*|registered office|míst\p{L}* podnikání|miest\p{L}* podnikania|place of business)[^\n]{0,20}$/iu;
-const AFTER_COMPANY = /(?:r\. ?o\.|a\. ?s\.|Ltd\.?|Limited|LLC|Inc\.?|GmbH)[ ,]*\n$/u;
+const SEAT = /(?:sídl\p{L}*|registered office|míst\p{L}* podnikání|miest\p{L}* podnikania|place of business|Sitz|Geschäftsanschrift|domicilio social|sede)[^\n]{0,20}$/iu;
+const AFTER_COMPANY = /(?:r\. ?o\.|a\. ?s\.|Ltd\.?|Limited|LLC|Inc\.?|GmbH|KG|AG|S\. ?L\.(?:U\.)?|S\. ?A\.(?:S\.)?),?[ ,]*\n?$/u;
 
 /** Tells the seat of a company from the home of a person. */
 function refine(text: string, c: Candidate): Candidate {
@@ -157,7 +173,18 @@ function refine(text: string, c: Candidate): Candidate {
 /** "Okafor's previous employer": a single word the model calls a company is a person if a full name contains it. */
 function peopleNotCompanies(text: string, found: Candidate[]): Candidate[] {
   const names = new Set(found.filter((c) => c.category === 'PERSON').map((c) => text.slice(c.start, c.end).split(/\s+/)).filter((words) => words.length > 1).flat());
-  return found.map((c) => (c.category === 'COMPANY' && names.has(text.slice(c.start, c.end).replace(/'s?$/u, '')) ? { ...c, category: 'PERSON' } : c));
+  // "JOAQUÍN PEÑALVER SOTO" below a contract, whose first lines have the name in small letters.
+  const lower = new Set([...names].map((word) => word.toLowerCase()));
+  const signature = (value: string) => value === value.toUpperCase() && /\p{L}{2}/u.test(value) && value.toLowerCase().split(/\s+/).every((word) => lower.has(word));
+  const people = found.map((c) => (c.category === 'COMPANY' && (names.has(text.slice(c.start, c.end).replace(/'s?$/u, '')) || signature(text.slice(c.start, c.end))) ? { ...c, category: 'PERSON' as const } : c));
+  // The same name can arrive in two pieces.
+  return people.reduce<Candidate[]>((joined, c) => {
+    const last = joined.at(-1);
+    const [left, right] = last ? [text.slice(last.start, last.end), text.slice(c.start, c.end)] : ['', ''];
+    if (last?.category === 'PERSON' && c.category === 'PERSON' && c.start === last.end + 1 && text[last.end] === ' ' && signature(left) && signature(right)) last.end = c.end;
+    else joined.push({ ...c });
+    return joined;
+  }, []);
 }
 
 /**
@@ -196,8 +223,10 @@ function names(text: string, language: TextLanguage): Candidate[] {
   const words = [...text.matchAll(WORD)].filter((m) => !LABELS.test(m[0])).map((m) => ({ word: m[0], start: m.index, end: m.index + m[0].length }));
   words.forEach(({ word, start, end }, i) => {
     const next = words[i + 1];
-    const follows = next && /^\s$/u.test(text.slice(end, next.start));
-    const titled = genderHint(text.slice(Math.max(0, start - 30), start)) !== null;
+    const follows = next && /^\s$/u.test(text.slice(end, next.start)) && !((language === 'de' || language === 'es') && isCommonCapital(next.word, language));
+    // "Frau Vermieterin", "Señor Juez": the word behind the title is not always a name.
+    const office = (language === 'de' || language === 'es') && isCommonCapital(word, language);
+    const titled = !office && genderHint(text.slice(Math.max(0, start - 30), start)) !== null;
     if (firstNameLike(word, language)) {
       if (follows && (firstNameLike(next.word, language) || surnameLike(next.word, language))) found.push({ start, end: next.end, category: 'PERSON', ...SHAPE });
       else if (titled || !startsSentence(text, start)) found.push({ start, end: follows ? next.end : end, category: 'PERSON', ...GUESS, trust: 1 });
@@ -266,7 +295,7 @@ function canonical(category: Category, value: string): string {
   }
 }
 const companyName = (value: string) =>
-  value.replace(/,?\s*(?:spol\. ?s ?r\. ?o\.|s\. ?r\. ?o\.|[akzo]\. ?[sz]\.|v\. ?o\. ?s\.|o\. ?p\. ?s\.|z\. ?ú\.|n\. ?o\.|Ltd\.?|Limited|LLC|Inc\.?|Corp\.?|PLC|LLP|GmbH|AG|SE)$/iu, '').trim();
+  value.replace(/,?\s*(?:spol\. ?s ?r\. ?o\.|s\. ?r\. ?o\.|[akzo]\. ?[sz]\.|v\. ?o\. ?s\.|o\. ?p\. ?s\.|z\. ?ú\.|n\. ?o\.|Ltd\.?|Limited|LLC|Inc\.?|Corp\.?|PLC|LLP|(?:g?GmbH|UG|AG) ?& ?Co\. ?(?:KGaA|KG|OHG)|g?GmbH|UG(?: \(haftungsbeschränkt\))?|KGaA|KG|OHG|OG|GbR|e\. ?[VKU]\.|AG|SE|S\. ?A\. ?(?:B\. ?)?(?:de C\. ?V\.|[UCSA]\.)?|S\. ?de R\. ?L\.(?: de C\. ?V\.)?|S\. ?L\.(?: ?[UPL]\.)?|S\. ?R\. ?L\.|E\. ?I\. ?R\. ?L\.|SLU?|SAS|SAC|SRL|SA|Ltda\.?)$/iu, '').trim();
 
 function groupOthers(text: string, found: Candidate[], taken: Place[]) {
   const entities: Entity[] = [];

@@ -28,6 +28,10 @@
       "bytes": 3795684,
       "sha256": "934bcaf97ef3348413263331131c9fa7f55f30db333c711929c124fb635f7e1b"
     },
+    "ocr/lang/deu.traineddata": {
+      "bytes": 1525436,
+      "sha256": "19d219bbb6672c869d20a9636c6816a81eb9a71796cb93ebe0cb1530e2cdb22d"
+    },
     "ocr/lang/eng.traineddata": {
       "bytes": 4113088,
       "sha256": "7d4322bd2a7749724879683fc3912cb542f19906c83bcc1a52132556427170b2"
@@ -35,6 +39,10 @@
     "ocr/lang/slk.traineddata": {
       "bytes": 4427661,
       "sha256": "fbcc400a9c74c6a13d922fcb1211b655d1b165387b675ed75cd2dbd756b974a5"
+    },
+    "ocr/lang/spa.traineddata": {
+      "bytes": 2294433,
+      "sha256": "6f2e04d02774a18f01bed44b1111f2cd7f3ba7ac9dc4373cd3f898a40ea6b464"
     },
     "pdf/fonts/FoxitDingbats.pfb": {
       "bytes": 29513,

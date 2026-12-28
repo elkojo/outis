@@ -1,0 +1,12 @@
+DIENSTVERTRAG
+
+Arbeitgeberin: ⟦COMPANY:alp|Alpenglas Handels GmbH & Co. KG⟧, ⟦COMPANY_ADDRESS:s|Mariahilfer Straße 214, 1150 Wien⟧, Firmenbuchnummer ⟦COMPANY_ID:fn|FN 990412k⟧, UID ⟦TAX_ID:uid|ATU99123456⟧
+Arbeitnehmer: Mag. ⟦PERSON:lad|Korbinian Ladstätter⟧, SV-Nr. ⟦INSURANCE_ID:sv|4128 230591⟧, wohnhaft in ⟦ADDRESS:a|Hauptplatz 9/4, 8010 Graz⟧
+
+1. Herr Mag. ⟦PERSON:lad|Ladstätter⟧ beginnt am 7. Jänner 2026 als Buchhalter. Seine Personalnummer lautet ⟦CUSTOMER_ID:pn|10482⟧.
+2. Das Gehalt von 3.450 Euro wird auf ⟦ACCOUNT:ib|AT86 1904 3000 9988 7766⟧ überwiesen.
+3. Vorgesetzte ist Frau Dr. ⟦PERSON:zoe|Zoë Feichtinger⟧. Urlaub genehmigt ⟦PERSON:zoe|Feichtinger⟧ schriftlich.
+4. Dienstreisen mit dem Firmenwagen, Kennzeichen ⟦VEHICLE:kz|W-48215 K⟧, sind erlaubt.
+5. Erreichbar ist ⟦PERSON:lad|Korbinian Ladstätter⟧ unter ⟦PHONE:t|0664 5550142⟧. Die Verschwiegenheitspflicht gilt auch nach dem Ende des Dienstverhältnisses.
+
+⟦ADDRESS:town|Wien⟧, am 2. Jänner 2026

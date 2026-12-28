@@ -56,7 +56,7 @@ test('the app can be installed: manifest, icons, and a button only when the brow
   expect(network.strays()).toEqual([]);
 });
 
-for (const [language, name] of [['en', 'Margaret Whitfield'], ['cs', 'Radmila Vohnoutová'], ['sk', 'Peter Kováč']] as const) {
+for (const [language, name] of [['en', 'Margaret Whitfield'], ['cs', 'Radmila Vohnoutová'], ['sk', 'Peter Kováč'], ['de', 'Annegret Holzapfel'], ['es', 'Joaquín Peñalver Soto']] as const) {
   test(`the sample in ${language} opens for review and can be left without a warning`, async ({ page, network }) => {
     await page.goto('');
     await page.locator('#language').selectOption(language);

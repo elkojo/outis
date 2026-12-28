@@ -1,0 +1,11 @@
+Contrato de compraventa de vehículo
+
+Vendedor: don ⟦PERSON:zub|Íñigo Zubizarreta Lasa⟧, NIF ⟦NATIONAL_ID:d1|99123456B⟧, ⟦ADDRESS:a1|Paseo de Colón 18, 20002 San Sebastián⟧
+Compradora: doña ⟦PERSON:car|Rocío del Carmen Cárdenas Vela⟧, NIF ⟦NATIONAL_ID:d2|98765401C⟧, ⟦ADDRESS:a2|Plaza Mayor 7, 37002 Salamanca⟧, teléfono ⟦PHONE:t|655 501 942⟧
+
+El vehículo con matrícula ⟦VEHICLE:m|7730 HZR⟧ y número de bastidor ⟦VEHICLE:vin|VSSZZZ6JZ9R998417⟧ se vende por 7.900 euros.
+El precio se abona en la cuenta de ⟦PERSON:zub|Zubizarreta⟧, IBAN ⟦ACCOUNT:ib|ES94 2095 0000 0099 1234 5678⟧.
+La señora ⟦PERSON:car|Cárdenas⟧ declara conocer el estado del coche. ⟦PERSON:zub|Íñigo Zubizarreta⟧ conserva una copia.
+Testigo: ⟦PERSON:oli|Xoán Oliveira⟧. Correo de la compradora: ⟦EMAIL:e|rocio.cardenas@example.com⟧
+
+⟦ADDRESS:town|Salamanca⟧, 14 de febrero de 2026
