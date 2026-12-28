@@ -14,28 +14,30 @@ Everything happens in your browser. There is no server, no account, no counter, 
 2. Give only the anonymized document to the AI. Never the key.
 3. Add the AI's answer and your key. The real names go back in, also into a Word file with its formatting.
 
-The interface is in English, Czech and Slovak. There are rules for Czech and Slovak names in all their forms, national numbers, addresses, accounts and land parcels.
+The interface is in English, Czech, Slovak, German and Spanish. There are rules for Czech and Slovak names in all their forms, German names with an "s" at the end, Spanish names with two surnames, and for addresses, accounts and national numbers: Czechia, Slovakia, Germany, Austria, Switzerland, Spain, Mexico, Colombia, Argentina, Chile. Other languages are searched by the model alone.
+
+You can also [check a PDF that somebody has already blacked out](https://outis.fit/check/). Outis shows the text that is still below the black boxes.
 
 ## What to expect
 
 No tool finds everything, so read the document once yourself before you share it. While the key exists, the document is legally pseudonymized, not anonymous (GDPR Art. 4(5)).
 
-Measured on six invented texts that were never used for tuning:
+Measured on ten invented texts in five languages that were never used for tuning:
 
 | What | Result |
 |---|---|
-| People | 37 of 37 mentions |
-| Addresses | 5 of 5 |
-| Accounts, phones, e-mails | 15 of 15 |
-| National, company, insurance and document numbers | 9 of 9 |
-| Everything together | 85 of 86 |
-| Scans: wrong characters | 0.2 to 1.1 % |
+| People | 59 of 59 mentions |
+| Addresses | 14 of 14 |
+| Accounts, phones, e-mails | 24 of 24 |
+| National, company, insurance and document numbers | 17 of 17 |
+| Everything together | 145 of 146 |
+| Scans: wrong characters | 0.1 to 1.1 % |
 
-The texts are few and were written for these tests, so real documents will do worse. Known weak spots: ordinary words are sometimes hidden by mistake (for example "kupující", the buyer, in a contract), the review lists some harmless places, and handwriting, stamps and faint print are often not read.
+The texts are few and were written for these tests, so real documents will do worse. Known weak spots: ordinary words are sometimes hidden by mistake, the review lists some harmless places, and handwriting, stamps and faint print are often not read.
 
 ## Check that nothing is sent
 
-- Save the tool for offline use on the help page, disconnect from the internet, and work with a document.
+- Save the tool for offline use on the start page, disconnect from the internet, and work with a document.
 - Or watch the Network tab of your browser: only files of this site are loaded, nothing is uploaded.
 - The page forbids the browser to contact any other address (Content-Security-Policy), and the tests fail on every stray request.
 
@@ -48,6 +50,14 @@ Outis nahradí jména a čísla v dokumentu značkami, například `[PERSON_4829
 ## Slovensky
 
 Outis nahradí mená a čísla v dokumente značkami, napríklad `[PERSON_4829]`. Dokument potom môžete dať akejkoľvek AI a skutočné hodnoty vrátite svojím kľúčom. Všetko prebieha vo vašom prehliadači, dokument ho nikdy neopustí. Žiadny nástroj nenájde všetko, preto si dokument pred odoslaním raz prečítajte. Kľúč nikdy nikomu neposielajte.
+
+## Deutsch
+
+Outis ersetzt Namen und Zahlen in einem Dokument durch Platzhalter wie `[PERSON_4829]`. Das Dokument können Sie dann jeder KI geben und die echten Werte mit Ihrem Schlüssel wieder einsetzen. Alles geschieht in Ihrem Browser, das Dokument verlässt ihn nie. Kein Werkzeug findet alles, lesen Sie das Dokument deshalb vor dem Senden einmal durch. Schicken Sie den Schlüssel nie jemandem.
+
+## Español
+
+Outis cambia los nombres y números de un documento por etiquetas como `[PERSON_4829]`. Después puede dar el documento a cualquier IA y volver a poner los valores reales con su clave. Todo ocurre en su navegador y el documento nunca sale de él. Ninguna herramienta lo encuentra todo, así que lea el documento una vez antes de enviarlo. No envíe nunca la clave a nadie.
 
 ## Run it yourself
 
