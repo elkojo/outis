@@ -113,18 +113,18 @@
       "other": "Weiterer Text in der Datei"
     },
     "attribute": "Auf der Seite nicht sichtbar: eine Bildbeschreibung, ein Link oder ein Feld",
-    "deletions": "Änderungsverfolgung: Gelöschte Stellen ({count}) fehlen im Ergebnis, eingefügte bleiben.",
+    "deletions": "Nachverfolgte Änderungen: Gelöschte Stellen ({count}) fehlen im Ergebnis, eingefügte bleiben.",
     "tagLike": "Das Dokument enthält bereits Platzhalter wie {tags}. Beim Wiederherstellen kann es zu Verwechslungen kommen.",
     "hiddenCount": "Verborgene Stellen: {count}",
-    "step1": "Unsichere Stellen entscheiden",
-    "step1Done": "Keine unsichere Stelle mehr offen.",
+    "step1": "Fragliche Stellen klären",
+    "step1Done": "Keine fragliche Stelle mehr offen.",
     "uncertainLeft": "{index} von {count}",
     "previous": "Zurück",
     "next": "Weiter",
     "hide": "Verbergen",
     "leave": "Sichtbar lassen",
     "keepHidden": "Verborgen lassen",
-    "sameAs": "Gleich wie",
+    "sameAs": "Identisch mit",
     "sameAsPick": "Auswählen",
     "someoneElse": "Das ist jemand oder etwas anderes",
     "close": "Schließen",
@@ -133,10 +133,10 @@
     "step2None": "Keine verdächtigen Stellen gefunden. Das Werkzeug kann trotzdem etwas übersehen, lesen Sie das Dokument deshalb einmal durch.",
     "reasons": {
       "copy": "Anderswo verborgen, hier aber sichtbar",
-      "similar": "Fast gleich wie ein verborgener Wert, vielleicht falsch gelesen",
+      "similar": "Fast identisch mit einem verborgenen Wert, vielleicht falsch gelesen",
       "partial": "Teil einer verborgenen Nummer",
       "keyword": "Hier steht meist eine Angabe",
-      "name": "Sieht wie ein Name aus",
+      "name": "Sieht aus wie ein Name",
       "capital": "Ungewöhnliches großgeschriebenes Wort",
       "code": "Buchstaben mit Ziffern gemischt",
       "number": "Lange Zahl",
@@ -226,13 +226,13 @@
     "pagesHint": "Klicken Sie ein Wort an, um es zu verbergen oder zu zeigen. Eine Unterschrift, einen Stempel oder ein Gesicht schwärzen Sie: Ziehen Sie mit der Maus darüber oder nutzen Sie die Schaltfläche über der Seite. Was darunter liegt, wird aus der Datei entfernt.",
     "blackOut": "Bereich schwärzen",
     "leavePageOut": "Seite weglassen",
-    "pageBack": "Seite wieder aufnehmen",
-    "pageOut": "Diese Seite wird im Ergebnis fehlen.",
+    "pageBack": "Seite wieder einfügen",
+    "pageOut": "Diese Seite ist im Ergebnis nicht enthalten.",
     "remove": "Entfernen",
     "area": "Geschwärzter Bereich. Pfeiltasten verschieben ihn, Umschalt mit Pfeiltasten ändert die Größe, Entf löscht ihn.",
-    "gone": "Wird im Ergebnis fehlen",
+    "gone": "Im Ergebnis nicht enthalten",
     "includePages": "Seiten behalten, die das Werkzeug nicht lesen kann. Sie können Namen enthalten, die es nicht sieht.",
-    "dropped": "Im Ergebnis werden fehlen: {parts}.",
+    "dropped": "Im Ergebnis nicht enthalten: {parts}.",
     "droppedKinds": {
       "annotations": "Notizen und Links",
       "form-fields": "Formularfelder",
@@ -291,7 +291,7 @@
     "startOverKey": "Sie haben den Schlüssel nicht gespeichert. Ohne ihn kann niemand die echten Namen in das heruntergeladene Dokument zurückbringen.",
     "startOverWithoutKey": "Ohne den Schlüssel neu beginnen",
     "tagLikeMany": "Dieses Dokument enthält bereits Platzhalter wie {tags}. Ist es eine Antwort der KI?",
-    "openUncertain": "Unsichere Stellen: {count}. Sie bleiben verborgen.",
+    "openUncertain": "Fragliche Stellen: {count}. Sie bleiben verborgen.",
     "openSuggestions": "Hinweise, die Sie noch nicht angesehen haben: {count}. Sie bleiben sichtbar.",
     "openPictures": "Entscheiden Sie zuerst über die Bilder, noch offen: {count}.",
     "pictures": {
@@ -315,7 +315,7 @@
     "hideGroup": "Alle verbergen",
     "stayGroup": "Alle können bleiben",
     "oneByOne": "Einzeln",
-    "label": "Wort für die Dateinamen (freiwillig)",
+    "label": "Wort für die Dateinamen (optional)",
     "labelHint": "Dokument und Schlüssel bekommen beide den Code {code}, damit Sie sehen, dass sie zusammengehören. Beispiel: {name}",
     "labelHidden": "Dieses Wort ist in Ihrem Dokument verborgen, deshalb wird es nicht in den Dateinamen verwendet.",
     "checkHint": "Im Dokument standen hier mehrere Formen, zum Beispiel der volle Name und nur der Vorname. Klicken Sie eine Stelle an, um zu wählen.",
@@ -358,7 +358,7 @@
           "Handschrift, Stempel, blasser Druck und Bilder in Dokumenten",
           "Beschreibungen, die auf eine einzige Person hinweisen, etwa „der einzige Zahnarzt im Dorf“",
           "Seltene Namen und Namen, die zugleich gewöhnliche Wörter sind",
-          "Andere Sprachen als Deutsch, Englisch, Spanisch, Tschechisch und Slowakisch: Dort findet es weniger"
+          "Andere Sprachen als Deutsch, Englisch, Spanisch, Tschechisch und Slowakisch: Darin findet Outis weniger"
         ],
         "after": [
           "Bilder in einer Word-Datei werden Ihnen einzeln gezeigt, und Sie entscheiden, welche entfernt werden. In einem PDF oder Scan können Sie Unterschriften, Stempel und Gesichter auf der Seite schwärzen."
@@ -493,7 +493,7 @@
         "id": "tests",
         "title": "Jede Version wird vor der Veröffentlichung getestet",
         "text": [
-          "Die Tests sind öffentlich, ihre Ergebnisse auch. Eine Version, die nicht besteht, wird nicht veröffentlicht. Geprüft wird unter anderem, dass:"
+          "Die Tests sind öffentlich, ihre Ergebnisse auch. Eine Version, die einen Test nicht besteht, wird nicht veröffentlicht. Geprüft wird unter anderem, dass:"
         ],
         "list": [
           "die Seite nur ihre eigenen Dateien anfordert, vom Öffnen eines Dokuments bis zum Speichern des Ergebnisses",

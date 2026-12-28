@@ -63,7 +63,7 @@
     "language": "Idioma",
     "headline": [
       "Envíe el documento.",
-      "Quédese los nombres."
+      "Quédese con los nombres."
     ],
     "lead": "Outis cambia nombres y números por etiquetas numeradas, como los abrigos en un guardarropa. Cualquier IA o sitio web puede trabajar con el documento etiquetado, y después usted vuelve a poner los nombres reales.",
     "demo": [
@@ -147,7 +147,7 @@
     "more": "Mostrar {count} más",
     "blindTitle": "Ninguna herramienta puede ver esto. Compruébelo usted:",
     "blind": {
-      "pages": "Firmas, sellos, caras y escritura a mano. Táchelos en la página:",
+      "pages": "Firmas, sellos, caras y escritura a mano. Cúbralos con un recuadro negro en la página:",
       "descriptions": "Descripciones que señalan a una sola persona, como «el único dentista del pueblo»",
       "combinations": "Combinaciones como pueblo, edad y profesión",
       "ending": "Anexos y últimas páginas",
@@ -169,7 +169,7 @@
     "hideWord": "Ocultar otra palabra en todas partes",
     "hideWordHint": "También puede seleccionar texto en el documento.",
     "hideWordNone": "«{word}» no está en el documento o ya está oculto.",
-    "hideWordDone": "Lugares ocultados ahora: {count}",
+    "hideWordDone": "Nuevos lugares ocultos: {count}",
     "hideSelection": "Ocultar «{text}» como",
     "step3": "Descargue",
     "confirm": "He revisado el documento",
@@ -179,13 +179,13 @@
     "includeUnreadable": "Conservar las partes incrustadas en el archivo de Word. Pueden contener nombres que la herramienta no ve.",
     "writing": "Escribiendo y comprobando el archivo",
     "leaks": "No se ofrece el archivo porque todavía contiene valores ocultos:",
-    "leaksOnPicture": "Búsquelos en la imagen de la página. Haga clic en la palabra o tache el lugar.",
+    "leaksOnPicture": "Búsquelos en la imagen de la página. Haga clic en la palabra o censure el lugar.",
     "saved": "Comprobado y guardado. No se encontró ningún valor oculto en el archivo.",
-    "keyTitle": "Ahora guarde su clave",
+    "keyTitle": "Ahora guarde el archivo de la clave",
     "keyAdvice": "Sin la clave nadie puede volver a poner los nombres, ni siquiera nosotros. Guárdela solo en su propio dispositivo y nunca la suba a una IA.",
     "downloadKey": "Guardar la clave",
     "keySaved": "Clave guardada",
-    "keyOutdated": "Cambió algo después de guardar. Descargue otra vez el documento y la clave.",
+    "keyOutdated": "Ha hecho cambios después de guardar. Descargue otra vez el documento y la clave.",
     "promptTitle": "Pegue esto en la IA junto con el documento",
     "prompt": "Las etiquetas entre corchetes, como [PERSON_4829], representan valores reales. Cópialas exactamente, con el número y los corchetes. No las traduzcas, no las modifiques, no las omitas y no inventes otras.",
     "copy": "Copiar",
@@ -201,7 +201,7 @@
     },
     "wrongKey": "Ninguna etiqueta coincide. Probablemente la clave es de otro documento.",
     "altered": "Etiquetas cambiadas por la IA, restauradas por su número",
-    "check": "Formas que conviene revisar",
+    "check": "Formas de palabras que conviene revisar",
     "unknown": "Etiquetas que no están en la clave, sin cambios",
     "missing": "En la clave, pero no en la respuesta",
     "limits": "No se pueden detectar personas intercambiadas ni nombres inventados por la IA.",
@@ -223,15 +223,15 @@
     "viewPages": "Páginas",
     "page": "Página {number}",
     "downloadPdf": "Documento PDF",
-    "pagesHint": "Haga clic en una palabra para ocultarla o mostrarla. Para tachar una firma, un sello o una cara, arrastre el ratón por encima o use el botón que hay sobre la página. Lo que queda debajo se elimina del archivo.",
-    "blackOut": "Tachar una zona",
+    "pagesHint": "Haga clic en una palabra para ocultarla o mostrarla. Para censurar una firma, un sello o una cara con un recuadro negro, arrastre el ratón por encima o use el botón que hay sobre la página. Lo que queda debajo se elimina del archivo.",
+    "blackOut": "Censurar una zona",
     "leavePageOut": "Omitir esta página",
     "pageBack": "Volver a incluir la página",
     "pageOut": "Esta página no aparecerá en el resultado.",
     "remove": "Quitar",
-    "area": "Zona tachada. Las flechas la mueven, Mayús con las flechas cambia el tamaño, Supr la quita.",
+    "area": "Zona censurada. Las flechas la mueven, Mayús con las flechas cambia el tamaño, Supr la quita.",
     "gone": "No aparecerá en el resultado",
-    "includePages": "Conservar las páginas que la herramienta no puede leer. Pueden contener nombres que no ve.",
+    "includePages": "Conservar las páginas que la herramienta no puede leer. Podrían contener nombres que la herramienta no ve.",
     "dropped": "No aparecerán en el resultado: {parts}.",
     "droppedKinds": {
       "annotations": "notas y enlaces",
@@ -244,7 +244,7 @@
     "scanLanguage": "Idioma de estas páginas",
     "scanRead": "Leer las páginas",
     "scanSkip": "Continuar sin leerlas",
-    "scanLoad": "La lectura también ocurre en este navegador. Necesita unos 12 MB de este sitio, que se cargan una sola vez.",
+    "scanLoad": "La lectura también ocurre en este navegador. Para ello se descargan de este sitio unos 12 MB, una sola vez.",
     "scanStart": "Preparando la lectura de las páginas",
     "scanReading": "Leyendo las páginas: {done} de {total}",
     "scanned": "Leído de una imagen: página {pages}. Las líneas grises finas muestran lo que se leyó. La escritura a mano, los sellos y la impresión tenue se pierden a menudo, y la herramienta no puede encontrar nombres en lo que no ha leído. Compare cada página con su imagen.",
@@ -253,13 +253,13 @@
       "hard-to-read": "La página {page} fue difícil de leer. Puede haber palabras equivocadas o que falten, así que revísela línea por línea.",
       "picture-unread": "La página {page} muestra texto dentro de una imagen que no se leyó. No se buscaron nombres en ella."
     },
-    "restoreLead": "Añada la respuesta de la IA y su clave. Puede arrastrar los dos archivos a cualquier parte de esta página. No se envía nada, todo ocurre en su navegador.",
+    "restoreLead": "Añada su clave y la respuesta de la IA. Puede arrastrar los dos archivos a cualquier parte de esta página. No se envía nada, todo ocurre en su navegador.",
     "restoreLeadHere": "Añada la respuesta de la IA. Su clave sigue abierta en esta página, así que los lugares que la IA no cambió recuperan exactamente la forma que tenían.",
     "answerPaste": "Pegue la respuesta aquí o arrastre un archivo (.docx, .md, .txt, .pdf)",
     "answerFile": "Respuesta: {name}",
     "keyFile": "Clave: {name}",
     "keyHere": "Se usa la clave de esta página.",
-    "chooseKey": "Elegir la clave",
+    "chooseKey": "Elegir el archivo de la clave",
     "keyHint": "El archivo cuyo nombre empieza por OUTIS-KEY-DO-NOT-SHARE",
     "removeFile": "Quitar",
     "keyAsAnswer": "Esta es su clave, no la respuesta. Si le dio este texto a una IA, la IA ha visto los valores reales.",
@@ -268,8 +268,8 @@
     "answerPdf": "En el propio PDF no se pueden volver a poner los nombres, así que recibirá el texto como Markdown.",
     "noTags": "En esta respuesta no hay etiquetas. No hay nada que restaurar.",
     "restoredCount": "Valores restaurados: {count}",
-    "restoredHint": "Haga clic en un valor para elegir otra forma.",
-    "chooseForm": "Forma",
+    "restoredHint": "Haga clic en un valor para elegir otra forma de la palabra.",
+    "chooseForm": "Forma de la palabra",
     "ownForm": "O escríbala usted",
     "useForm": "Usar",
     "downloadResult": "Descargar el resultado",
@@ -279,16 +279,16 @@
     "missingHint": "No es un error si la IA solo escribió sobre una parte del documento.",
     "nothingToCheck": "Todas las etiquetas volvieron sin cambios.",
     "gotAnswer": "Cuando la IA responda",
-    "gotAnswerHint": "Deje esta página abierta hasta entonces. Recuerda las formas exactas, mientras que el archivo de la clave solo conoce la forma básica.",
+    "gotAnswerHint": "Deje esta página abierta hasta entonces. Recuerda la forma exacta de cada palabra, mientras que el archivo de la clave solo conoce la forma básica.",
     "toHelp": "Cómo funciona, qué puede pasar por alto y cómo usarlo sin conexión",
     "steps": [
       "Oculte los nombres. Guardará dos archivos: el documento con etiquetas y una clave que conoce los nombres reales.",
       "Entregue a la IA solo el documento. La clave se queda con usted.",
-      "Traiga la respuesta y su clave. Los nombres reales vuelven a su lugar."
+      "Traiga su clave y la respuesta de la IA. Los nombres reales vuelven a su lugar."
     ],
     "noConnection": "No se pudo cargar una parte de la herramienta. Compruebe la conexión y vuelva a cargar la página. Si vuelve a ver esto, inténtelo más tarde.",
     "keyAsDocument": "Esta es su clave secreta, no un documento. Nunca se la dé a una IA. ¿Quiere volver a poner los nombres reales?",
-    "startOverKey": "No ha guardado la clave. Sin ella nadie puede devolver los nombres reales al documento que descargó.",
+    "startOverKey": "No ha guardado el archivo de la clave. Sin él nadie puede volver a poner los nombres reales en el documento descargado.",
     "startOverWithoutKey": "Empezar de nuevo sin la clave",
     "tagLikeMany": "Este documento ya contiene etiquetas como {tags}. ¿Es una respuesta de la IA?",
     "openUncertain": "Lugares dudosos: {count}. Permanecen ocultos.",
@@ -342,7 +342,7 @@
         "list": [
           "Añada un documento y revise qué se oculta. Después guarde el documento y la clave.",
           "Entregue a la IA solo el documento anonimizado. Nunca la clave.",
-          "Añada la respuesta de la IA y su clave. Los nombres reales vuelven a su lugar."
+          "Añada su clave y la respuesta de la IA. Los nombres reales vuelven a su lugar."
         ],
         "after": [
           "También sirven escaneos y fotos. Outis lee el texto de la imagen (OCR) en español, inglés, alemán, checo o eslovaco, directamente en su navegador. Varias fotos forman un solo documento, en el orden de sus nombres. Puede guardar el texto como Markdown o las páginas como PDF con los valores ocultos tapados. Las fotos salen mejor desde arriba, con buena luz y bien enfocadas."
@@ -361,7 +361,7 @@
           "Idiomas distintos del español, inglés, alemán, checo y eslovaco: en ellos encuentra menos"
         ],
         "after": [
-          "Las imágenes de un archivo de Word se le muestran una por una, y usted decide cuáles se quitan. En un PDF o un escaneo puede tachar firmas, sellos y caras en la página."
+          "Las imágenes de un archivo de Word se le muestran una por una, y usted decide cuáles se quitan. En un PDF o un escaneo puede cubrir firmas, sellos y caras con recuadros negros."
         ]
       },
       {
@@ -377,14 +377,14 @@
           "El documento y su clave llevan el mismo código en el nombre del archivo, para que sepa qué clave corresponde a cada documento."
         ],
         "after": [
-          "Mientras la clave exista, el documento está legalmente seudonimizado, no es anónimo (RGPD, art. 4.5). Las normas sobre datos personales se le siguen aplicando."
+          "Mientras la clave exista, el documento está legalmente seudonimizado, no es anónimo (RGPD, art. 4.5). Las normas sobre datos personales siguen aplicándose al documento."
         ]
       },
       {
         "id": "offline",
         "title": "Trabajar sin conexión",
         "text": [
-          "Puede guardar toda la herramienta en este navegador. Así funciona sin internet y se actualiza cuando hay conexión. Sus documentos nunca se guardan."
+          "Puede guardar toda la herramienta en este navegador. Entonces funciona sin internet y se actualiza cuando hay conexión. Sus documentos nunca se guardan."
         ],
         "list": [],
         "after": [
@@ -399,10 +399,10 @@
         ],
         "list": [
           "Guarde la herramienta para usarla sin conexión, desactive la wifi y los datos móviles, y trabaje con un documento. Todo funciona, porque no hace falta enviar nada.",
-          "Pulse F12 en el navegador, abra la pestaña de red (Network) y trabaje con un documento. Verá que solo se cargan archivos de este sitio y que no se sube nada."
+          "Pulse F12 en el navegador, abra la pestaña de red (Network) y trabaje con un documento. Verá que solo se descargan archivos de este sitio y que no se envía ninguno."
         ],
         "after": [
-          "El propio navegador también ayuda: esta página le prohíbe contactar con cualquier otra dirección."
+          "El propio navegador también ayuda: esta página le impide al navegador conectarse a cualquier otra dirección."
         ]
       },
       {
@@ -420,7 +420,7 @@
   },
   "support": {
     "title": "Apoyar Outis",
-    "lead": "Outis es gratis para todos, sin publicidad ni cuentas. Si le ha ayudado, puede apoyar el trabajo que sigue. Es voluntario y no desbloquea nada: todos reciben la herramienta completa.",
+    "lead": "Outis es gratis para todos, sin publicidad ni cuentas. Si le ha ayudado, puede apoyar su desarrollo. Es voluntario y no desbloquea nada: todos reciben la herramienta completa.",
     "coins": {
       "lightning": {
         "name": "Lightning",
@@ -499,7 +499,7 @@
           "la página solo pide sus propios archivos, desde que se abre un documento hasta que se guarda el resultado",
           "el archivo final no contiene ninguno de los valores ocultos, ni siquiera en sus propiedades, comentarios o notas",
           "el texto original vuelve exactamente igual",
-          "la detección no empeora respecto a la anterior"
+          "la detección no empeora respecto a la versión anterior"
         ]
       },
       {
@@ -534,8 +534,8 @@
     }
   },
   "inspect": {
-    "title": "Comprobar un PDF tachado",
-    "lead": "Muchos recuadros negros solo están encima, y el texto de debajo todavía se puede copiar. Dé a Outis un PDF que alguien ya haya tachado y le mostrará lo que sigue dentro.",
+    "title": "Comprobar un PDF censurado",
+    "lead": "Muchos recuadros negros solo están encima, y el texto de debajo todavía se puede copiar. Dé a Outis un PDF que alguien ya haya censurado y le mostrará lo que el archivo todavía contiene.",
     "drop": "Arrastre el PDF aquí",
     "choose": "Elegir un PDF",
     "promise": "El archivo nunca sale de este navegador.",
@@ -557,9 +557,9 @@
       "attachments": "Archivos adjuntos"
     },
     "unread": "Solo una imagen, así que no hay texto que comprobar: página {pages}. Mire usted estas páginas.",
-    "limits": "Esta comprobación no avisa de lo que aún se puede leer en las páginas, por ejemplo un nombre olvidado. Tampoco sabe si un lugar pixelado o borroso se podría volver a leer, ni si una imagen continúa debajo de una zona clara.",
-    "fix": "Tacharlo bien",
+    "limits": "Esta comprobación no avisa de lo que aún se puede leer en las páginas, por ejemplo un nombre olvidado. Tampoco detecta si un lugar pixelado o borroso se podría volver a leer, ni si una imagen continúa debajo de una zona clara.",
+    "fix": "Censurarlo bien",
     "another": "Comprobar otro archivo",
-    "link": "Comprobar un PDF que ya está tachado"
+    "link": "Comprobar un PDF que ya está censurado"
   }
 }

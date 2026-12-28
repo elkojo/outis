@@ -187,7 +187,7 @@
     "keySaved": "Klíč uložen",
     "keyOutdated": "Po uložení jste něco změnili. Stáhněte dokument i klíč znovu.",
     "promptTitle": "Tohle vložte do AI spolu s dokumentem",
-    "prompt": "Značky v hranatých závorkách, například [PERSON_4829], zastupují skutečné hodnoty. Opisuj je přesně, včetně čísla a závorek. Nepřekládej je, neskloňuj, nevynechávej a nevymýšlej nové.",
+    "prompt": "Značky v hranatých závorkách, například [PERSON_4829], zastupují skutečné hodnoty. Kopíruj je přesně, včetně čísla a závorek. Nepřekládej je, neskloňuj, nevynechávej a nevymýšlej nové.",
     "copy": "Kopírovat",
     "copied": "Zkopírováno",
     "lastTest": "Poslední zkouška: otevřete stažený soubor a vyhledejte v něm příjmení z vašeho dokumentu.",
@@ -199,7 +199,7 @@
       "damaged-row": "Klíč je poškozený na řádku {line}.",
       "duplicate-number": "Klíč obsahuje stejné číslo značky dvakrát, na řádku {line}."
     },
-    "wrongKey": "Žádná značka nesouhlasí. Klíč nejspíš patří k jinému dokumentu.",
+    "wrongKey": "Klíč neodpovídá žádné značce. Nejspíš patří k jinému dokumentu.",
     "altered": "Značky, které AI změnila, obnovené podle čísla",
     "check": "Tvary ke kontrole",
     "unknown": "Značky, které v klíči nejsou, ponechané beze změny",
@@ -250,7 +250,7 @@
     "scanned": "Přečteno z obrázku: strana {pages}. Tenké šedé linky ukazují, co se přečetlo. Rukopis, razítka a slabý tisk nástroj často nepřečte, a v tom, co nepřečetl, jména nenajde. Porovnejte každou stránku s jejím obrázkem.",
     "checkingPictures": "Pro kontrolu čtu hotové stránky ještě jednou: {done} z {total}",
     "doubts": {
-      "hard-to-read": "Stránka {page} se četla špatně. Slova mohou být chybně nebo chybět, projděte ji řádek po řádku.",
+      "hard-to-read": "Stránka {page} se četla špatně. Některá slova mohou být chybná nebo chybět, projděte ji řádek po řádku.",
       "picture-unread": "Na stránce {page} je text uvnitř obrázku, který se nepřečetl. Jména se v něm nehledala."
     },
     "restoreLead": "Přidejte odpověď od AI a svůj klíč. Oba soubory můžete přetáhnout kamkoli na tuto stránku. Nic se neodesílá, vše probíhá ve vašem prohlížeči.",
@@ -292,7 +292,7 @@
     "startOverWithoutKey": "Začít znovu bez klíče",
     "tagLikeMany": "Tento dokument už obsahuje značky, například {tags}. Je to odpověď od AI?",
     "openUncertain": "Nejistá místa: {count}. Zůstanou skrytá.",
-    "openSuggestions": "Návrhy, které jste neprošli: {count}. Zůstanou viditelné.",
+    "openSuggestions": "Návrhy, které jste si ještě neprohlédli: {count}. Zůstanou viditelné.",
     "openPictures": "Nejdřív rozhodněte o obrázcích, zbývá: {count}.",
     "pictures": {
       "title": "Obrázky v souboru",
@@ -542,7 +542,7 @@
     "working": "Kontroluji stránky: {done} z {total}",
     "only": "Tady jde zkontrolovat jen soubor PDF.",
     "found": "V souboru je stále skrytý text",
-    "foundLead": "Takto ho nesdílejte. Kdokoli si přečte:",
+    "foundLead": "Takto ho nesdílejte. Kdokoli si v něm může přečíst toto:",
     "clean": "Žádný skrytý text jsme nenašli",
     "cleanLead": "Každé slovo v souboru je vidět i na stránkách. Není to důkaz, že je soubor bezpečný: ještě jednou si ho sami projděte.",
     "covered": "Pod tmavou plochou",
