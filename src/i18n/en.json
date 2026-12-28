@@ -383,7 +383,7 @@
         "id": "offline",
         "title": "Working without a connection",
         "text": [
-          "You can save the whole tool in this browser. It then works without the internet, and updates itself when you are connected. Your documents are never saved."
+          "You can save the whole tool in this browser. It then works without the internet, and updates itself when you are connected. Your documents are never saved. With a connection you also see whether your copy is the latest version."
         ],
         "list": [],
         "after": [
@@ -459,7 +459,13 @@
     "failed": "Saving did not work: {reason}. Check the connection and the free space, then try again.",
     "unsupported": "This browser cannot save the tool, for example in a private window.",
     "now": "You are offline now.",
-    "install": "Install as an app"
+    "install": "Install as an app",
+    "latest": "Version {number} is the latest one.",
+    "newer": "A newer version is available: {number}. You have {own}.",
+    "unknown": "You have version {number}. Whether it is the latest one can only be checked with a connection.",
+    "update": "Update now",
+    "updating": "Loading the new version: {percent} %",
+    "ready": "The new version is loaded. Close all pages of Outis and open it again."
   },
   "footer": {
     "openSource": "Outis is open source (AGPL-3.0).",

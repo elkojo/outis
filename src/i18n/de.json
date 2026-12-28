@@ -384,7 +384,7 @@
         "id": "offline",
         "title": "Arbeiten ohne Verbindung",
         "text": [
-          "Sie können das ganze Werkzeug in diesem Browser speichern. Es funktioniert dann ohne Internet und aktualisiert sich, wenn Sie verbunden sind. Ihre Dokumente werden nie gespeichert."
+          "Sie können das ganze Werkzeug in diesem Browser speichern. Es funktioniert dann ohne Internet und aktualisiert sich, wenn Sie verbunden sind. Ihre Dokumente werden nie gespeichert. Mit Verbindung sehen Sie auch, ob Ihre Kopie die neueste Version ist."
         ],
         "list": [],
         "after": [
@@ -460,7 +460,13 @@
     "failed": "Das Speichern hat nicht geklappt: {reason}. Prüfen Sie die Verbindung und den freien Speicherplatz und versuchen Sie es noch einmal.",
     "unsupported": "Dieser Browser kann das Werkzeug nicht speichern, zum Beispiel in einem privaten Fenster.",
     "now": "Sie sind jetzt offline.",
-    "install": "Als App installieren"
+    "install": "Als App installieren",
+    "latest": "Version {number} ist die neueste.",
+    "newer": "Es gibt eine neuere Version: {number}. Sie haben {own}.",
+    "unknown": "Sie haben Version {number}. Ob es die neueste ist, lässt sich nur mit Verbindung prüfen.",
+    "update": "Jetzt aktualisieren",
+    "updating": "Neue Version wird geladen: {percent} %",
+    "ready": "Die neue Version ist geladen. Schließen Sie alle Seiten von Outis und öffnen Sie es neu."
   },
   "footer": {
     "openSource": "Outis ist Open Source (AGPL-3.0).",

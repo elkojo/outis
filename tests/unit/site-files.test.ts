@@ -24,7 +24,10 @@ describe('files of the site (needs a finished build)', () => {
 
   test('the offline list has every file, and the size the help page names is right', () => {
     const list = JSON.parse(/const FILES = (\[.*\]);/.exec(readFileSync('dist/sw.js', 'utf8'))![1]!) as [string, string, number][];
-    expect(list.map(([path]) => path).sort()).toEqual(walk('dist').map((f) => f.replace('dist/', '')).filter((f) => f !== 'sw.js').sort());
+    expect(list.map(([path]) => path).sort()).toEqual(walk('dist').map((f) => f.replace('dist/', '')).filter((f) => f !== 'sw.js' && f !== 'version.json').sort());
+    // A saved copy compares itself with this file.
+    const { version, commit } = JSON.parse(readFileSync('dist/version.json', 'utf8'));
+    expect(readFileSync('dist/index.html', 'utf8')).toContain(`name="outis-version" content="${`${version} ${commit}`.trim()}"`);
     for (const [path, hash] of list) expect(sha256(`dist/${path}`), path).toBe(hash);
     const total = list.reduce((sum, [, , bytes]) => sum + bytes, 0) / MB;
     expect(total).toBeGreaterThan(54);

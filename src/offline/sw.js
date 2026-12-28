@@ -53,6 +53,17 @@ self.addEventListener('activate', (event) => {
   })());
 });
 
+// "Update now". A page in use must never get files of two versions, so this works only if no other page is open.
+self.addEventListener('message', (event) => {
+  if (event.data?.type !== 'outis-take-over') return;
+  event.waitUntil((async () => {
+    const open = (await self.clients.matchAll({ type: 'window', includeUncontrolled: true })).filter((client) => client.url.startsWith(scope));
+    const alone = open.length <= 1;
+    event.ports[0].postMessage(alone);
+    if (alone) await self.skipWaiting();
+  })());
+});
+
 self.addEventListener('fetch', (event) => {
   const { method, url } = event.request;
   if (method !== 'GET' || !url.startsWith(scope)) return;

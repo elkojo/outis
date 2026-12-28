@@ -384,7 +384,7 @@
         "id": "offline",
         "title": "Trabajar sin conexión",
         "text": [
-          "Puede guardar toda la herramienta en este navegador. Entonces funciona sin internet y se actualiza cuando hay conexión. Sus documentos nunca se guardan."
+          "Puede guardar toda la herramienta en este navegador. Entonces funciona sin internet y se actualiza cuando hay conexión. Sus documentos nunca se guardan. Con conexión también verá si su copia es la versión más reciente."
         ],
         "list": [],
         "after": [
@@ -460,7 +460,13 @@
     "failed": "No se pudo guardar: {reason}. Compruebe la conexión y el espacio libre, e inténtelo de nuevo.",
     "unsupported": "Este navegador no puede guardar la herramienta, por ejemplo en una ventana privada.",
     "now": "Ahora no tiene conexión.",
-    "install": "Instalar como aplicación"
+    "install": "Instalar como aplicación",
+    "latest": "La versión {number} es la más reciente.",
+    "newer": "Hay una versión más reciente: {number}. Usted tiene la {own}.",
+    "unknown": "Tiene la versión {number}. Solo con conexión se puede comprobar si es la más reciente.",
+    "update": "Actualizar ahora",
+    "updating": "Cargando la versión nueva: {percent} %",
+    "ready": "La versión nueva está cargada. Cierre todas las páginas de Outis y vuelva a abrirlo."
   },
   "footer": {
     "openSource": "Outis es de código abierto (AGPL-3.0).",

@@ -42,7 +42,7 @@ function contentSecurityPolicy(): Plugin {
 }
 
 /** The version and the commit it was built from. In the pages, not in the scripts, so that an update of a saved copy stays small. */
-function versionTag(): Plugin {
+function versionTag(): Plugin[] {
   const { version } = JSON.parse(readFileSync(here('./package.json'), 'utf8')) as { version: string };
   let commit = process.env.GITHUB_SHA ?? '';
   try {
@@ -50,10 +50,14 @@ function versionTag(): Plugin {
   } catch {
     // Built from a downloaded archive. The link then leads to the main branch.
   }
-  return { name: 'outis-version', transformIndexHtml: () => [{ tag: 'meta', attrs: { name: 'outis-version', content: `${version} ${commit}`.trim() }, injectTo: 'head' }] };
+  return [
+    { name: 'outis-version', transformIndexHtml: () => [{ tag: 'meta', attrs: { name: 'outis-version', content: `${version} ${commit}`.trim() }, injectTo: 'head' }] },
+    // A copy saved in the browser asks for this file to learn whether it is the latest one.
+    { name: 'outis-version-file', apply: 'build', generateBundle() { this.emitFile({ type: 'asset', fileName: 'version.json', source: JSON.stringify({ version, commit }) }); } },
+  ];
 }
 
-/** Writes the script for offline use, with the list of all files of this build and their hashes. */
+/** Writes the script for offline use, with the list of all files of this build and their hashes. The version file is left out, because it always has to come from the site. */
 function offline(): Plugin {
   return {
     name: 'outis-offline',
@@ -61,7 +65,7 @@ function offline(): Plugin {
     closeBundle() {
       const dist = here('./dist/');
       const files = readdirSync(dist, { recursive: true, withFileTypes: true })
-        .filter((f) => f.isFile() && f.name !== 'sw.js')
+        .filter((f) => f.isFile() && f.name !== 'sw.js' && f.name !== 'version.json')
         .map((f) => `${f.parentPath}/${f.name}`.replace(/\/+/g, '/'))
         .sort()
         .map((path) => {

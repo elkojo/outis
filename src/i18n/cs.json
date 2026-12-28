@@ -384,7 +384,7 @@
         "id": "offline",
         "title": "Práce bez připojení",
         "text": [
-          "Celý nástroj si můžete uložit do tohoto prohlížeče. Pak funguje i bez internetu a po připojení se sám aktualizuje. Vaše dokumenty se nikdy neukládají."
+          "Celý nástroj si můžete uložit do tohoto prohlížeče. Pak funguje i bez internetu a po připojení se sám aktualizuje. Vaše dokumenty se nikdy neukládají. S připojením také uvidíte, jestli je vaše kopie nejnovější verze."
         ],
         "list": [],
         "after": [
@@ -460,7 +460,13 @@
     "failed": "Uložení se nepovedlo: {reason}. Zkontrolujte připojení a volné místo a zkuste to znovu.",
     "unsupported": "Tento prohlížeč nástroj uložit neumí, například v anonymním okně.",
     "now": "Teď jste offline.",
-    "install": "Nainstalovat jako aplikaci"
+    "install": "Nainstalovat jako aplikaci",
+    "latest": "Verze {number} je nejnovější.",
+    "newer": "Je k dispozici novější verze: {number}. Vy máte {own}.",
+    "unknown": "Máte verzi {number}. Jestli je nejnovější, jde zjistit jen s připojením.",
+    "update": "Aktualizovat",
+    "updating": "Načítám novou verzi: {percent} %",
+    "ready": "Nová verze je načtená. Zavřete všechny stránky Outisu a otevřete ho znovu."
   },
   "footer": {
     "openSource": "Outis má otevřený zdrojový kód (open source, AGPL-3.0).",

@@ -3,7 +3,7 @@ import { fill, h } from './dom';
 
 export const REPOSITORY = 'https://github.com/elkojo/outis';
 
-/** Written into every page by the build, as "1.0.0 <commit>". */
+/** Written into every page by the build, as "1.1.0 <commit>". */
 export function version(): { number: string; commit: string } {
   const [number = '', commit = ''] = document.querySelector<HTMLMetaElement>('meta[name=outis-version]')?.content.split(' ') ?? [];
   return { number, commit };

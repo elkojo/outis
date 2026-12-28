@@ -65,7 +65,7 @@ test('a new version loads only what changed, and takes over once the old pages a
       await registration.update();
       while (!registration.waiting) await new Promise((done) => setTimeout(done, 50));
     });
-    expect(server.requests.slice(from).map((r) => r.url).filter((url) => !url!.endsWith('/sw.js'))).toEqual(['/outis/help/index.html']);
+    expect(server.requests.slice(from).map((r) => r.url).filter((url) => !/\/(?:sw\.js|version\.json)$/.test(url!))).toEqual(['/outis/help/index.html']);
     // A page in use never gets files of two versions.
     await page.reload();
     await expect(page.locator('body')).not.toHaveAttribute('data-version', 'new');
@@ -78,6 +78,63 @@ test('a new version loads only what changed, and takes over once the old pages a
       expect(version).toBe('new');
     }).toPass({ timeout: 10_000 });
   } finally {
+    server.state.root = old;
+    rmSync(next, { recursive: true });
+  }
+});
+
+test('a saved copy says whether it is the latest version, and updates when asked', async ({ page, context, server, network }) => {
+  test.setTimeout(90_000);
+  await page.goto('');
+  await expect(page.locator('#offline-version')).toBeHidden();
+  await page.locator('#offline-save').click();
+  const age = page.locator('#offline-version');
+  await expect(age).toContainText('je nejnovější.', { timeout: 60_000 });
+  const old = server.state.root;
+  const next = mkdtempSync(join(tmpdir(), 'outis-'));
+  try {
+    cpSync(old, next, { recursive: true });
+    const sha = (text: string) => createHash('sha256').update(text).digest('hex');
+    let list = readFileSync(join(old, 'sw.js'), 'utf8');
+    for (const name of ['index.html', 'help/index.html']) {
+      const before = readFileSync(join(old, name), 'utf8');
+      const after = before.replace(/(name="outis-version" content=")[^" ]+/, '$19.9.9');
+      expect(after).not.toBe(before);
+      writeFileSync(join(next, name), after);
+      list = list.replace(sha(before), sha(after));
+    }
+    writeFileSync(join(next, 'sw.js'), list);
+    writeFileSync(join(next, 'version.json'), readFileSync(join(old, 'version.json'), 'utf8').replace(/"version":"[^"]+"/, '"version":"9.9.9"'));
+
+    server.state.down = true;
+    await page.reload();
+    await expect(age).toContainText('jde zjistit jen s připojením');
+    server.state.down = false;
+    server.state.root = next;
+
+    // Another page may hold an open document, and a typed text would be lost. Then the new version waits.
+    const other = await context.newPage();
+    await other.goto('trust/');
+    await page.reload();
+    await expect(age).toContainText('novější verze: 9.9.9');
+    await page.locator('#offline-update').click();
+    await expect(age).toContainText('Zavřete všechny stránky', { timeout: 30_000 });
+    await other.close();
+    await page.reload();
+    await page.locator('#input').fill('Rozepsaný text');
+    await page.locator('#offline-update').click();
+    await expect(age).toContainText('Zavřete všechny stránky', { timeout: 30_000 });
+    await expect(page.locator('#input')).toHaveValue('Rozepsaný text');
+
+    await page.reload();
+    await page.locator('#input').fill('');
+    await page.locator('#offline-update').click();
+    await expect(age).toContainText('Verze 9.9.9', { timeout: 30_000 });
+    await expect(age).toContainText('je nejnovější.');
+    await expect(page.locator('#version')).toContainText('9.9.9');
+    expect(network.strays()).toEqual([]);
+  } finally {
+    server.state.down = false;
     server.state.root = old;
     rmSync(next, { recursive: true });
   }
