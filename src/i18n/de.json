@@ -326,7 +326,13 @@
     "neverHideHint": "Zum Beispiel Ihre eigene Firma. Das gilt nur für dieses Dokument, gespeichert wird nichts.",
     "neverHideAdd": "Sichtbar lassen",
     "neverHideNone": "„{word}“ ist nirgends verborgen.",
-    "neverHideUndo": "Wieder verbergen"
+    "neverHideUndo": "Wieder verbergen",
+    "reads": "Liest Dokumente auf Deutsch, Englisch, Spanisch, Tschechisch und Slowakisch, egal in welcher Sprache diese Seite ist. In anderen Sprachen findet es weniger.",
+    "readsMore": "Was es erkennt",
+    "documentLanguage": "Sprache des Dokuments:",
+    "languageOther": "Andere Sprache",
+    "languageSure": "Mit einer anderen Sprache durchsucht Outis das ganze Dokument neu. Ihre Änderungen im Text und auf den Seiten gehen verloren.",
+    "languageAgain": "Neu durchsuchen"
   },
   "help": {
     "title": "So funktioniert Outis",
@@ -347,6 +353,16 @@
         "after": [
           "Auch Scans und Fotos funktionieren. Outis liest den Text im Bild (OCR) auf Deutsch, Englisch, Spanisch, Tschechisch oder Slowakisch, direkt in Ihrem Browser. Mehrere Fotos werden zu einem Dokument, in der Reihenfolge ihrer Namen. Sie können den Text als Markdown speichern oder die Seiten als PDF, in dem die verborgenen Werte übermalt sind. Fotos gelingen am besten gerade von oben, bei gutem Licht und scharf gestellt."
         ]
+      },
+      {
+        "id": "languages",
+        "title": "Sprachen der Dokumente",
+        "text": [
+          "Outis erkennt die Sprache eines Dokuments selbst. Die Sprache dieser Seite spielt dabei keine Rolle. Hat es sich geirrt, wählen Sie über dem Dokument die richtige Sprache.",
+          "In jeder Sprache sucht es Namen, E-Mail-Adressen, internationale Telefonnummern, IBAN und Zahlungskarten. In fünf Sprachen kennt es auch örtliche Angaben:"
+        ],
+        "list": [],
+        "after": []
       },
       {
         "id": "limits",
@@ -416,7 +432,46 @@
           "Die Website liegt bei GitHub. Wie jeder Anbieter sieht GitHub die IP-Adressen der Besucher, aber nicht Ihre Dokumente."
         ]
       }
-    ]
+    ],
+    "languages": {
+      "columns": [
+        "Sprache",
+        "Kennt zum Beispiel auch",
+        "Scans und Fotos"
+      ],
+      "rows": [
+        [
+          "Deutsch",
+          "Deutschland, Österreich und Schweiz: Steuer- und Sozialversicherungs\u00adnummern, Handelsregister und Firmenbuch, Adressen, Kennzeichen",
+          "Ja"
+        ],
+        [
+          "Englisch",
+          "Britische National-Insurance- und NHS-Nummern, Postleitzahlen und Kennzeichen, US-Sozialversicherungs\u00adnummern",
+          "Ja"
+        ],
+        [
+          "Spanisch",
+          "Spanien: DNI, NIE, NIF, Sozialversicherung. Lateinamerika: zum Beispiel CURP, RFC, RUT, CUIT und NIT",
+          "Ja"
+        ],
+        [
+          "Tschechisch",
+          "Namen in allen Formen, Geburtsnummern, Firmen- und Steuernummern, Datenboxen, Kennzeichen, Grundbuch",
+          "Ja"
+        ],
+        [
+          "Slowakisch",
+          "Namen in allen Formen, Geburtsnummern, Firmen- und Steuernummern, Kennzeichen, Grundbuch",
+          "Ja"
+        ],
+        [
+          "Andere Sprachen",
+          "Nichts weiter. Bitte prüfen Sie genauer",
+          "Nein"
+        ]
+      ]
+    }
   },
   "support": {
     "title": "Outis unterstützen",

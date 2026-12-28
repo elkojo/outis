@@ -326,7 +326,13 @@
     "neverHideHint": "Napríklad vašu vlastnú firmu. Platí iba pre tento dokument, nič sa neukladá.",
     "neverHideAdd": "Nechať viditeľné",
     "neverHideNone": "„{word}“ nie je nikde skryté.",
-    "neverHideUndo": "Znova skryť"
+    "neverHideUndo": "Znova skryť",
+    "reads": "Číta dokumenty v slovenčine, češtine, angličtine, nemčine a španielčine, nech je táto stránka v akomkoľvek jazyku. V iných jazykoch nájde menej.",
+    "readsMore": "Čo rozpozná",
+    "documentLanguage": "Jazyk dokumentu:",
+    "languageOther": "Iný jazyk",
+    "languageSure": "S iným jazykom Outis prehľadá celý dokument znova. Zmeny, ktoré ste urobili v texte a na stranách, sa stratia.",
+    "languageAgain": "Prehľadať znova"
   },
   "help": {
     "title": "Ako Outis funguje",
@@ -347,6 +353,16 @@
         "after": [
           "Môžete pridať aj skeny a fotky. Outis prečíta text z obrázka (OCR) v slovenčine, češtine, angličtine, nemčine alebo španielčine, priamo vo vašom prehliadači. Z viacerých fotiek vznikne jeden dokument, zoradený podľa názvov súborov. Text si uložíte ako Markdown, alebo strany ako PDF, v ktorom sú skryté hodnoty premaľované. Najlepšie sa čítajú ostré fotky odfotené kolmo zhora pri dobrom svetle."
         ]
+      },
+      {
+        "id": "languages",
+        "title": "Jazyky dokumentov",
+        "text": [
+          "Outis rozpozná jazyk dokumentu sám. Nezáleží na tom, v akom jazyku je táto stránka. Keď sa pomýli, vyberte správny jazyk nad dokumentom.",
+          "V každom jazyku hľadá mená, e-maily, medzinárodné telefónne čísla, IBAN a platobné karty. V piatich jazykoch pozná navyše miestne údaje:"
+        ],
+        "list": [],
+        "after": []
       },
       {
         "id": "limits",
@@ -416,7 +432,46 @@
           "Web beží na serveroch GitHubu. Ako každý poskytovateľ vidí GitHub IP adresy návštevníkov, ale vaše dokumenty nie."
         ]
       }
-    ]
+    ],
+    "languages": {
+      "columns": [
+        "Jazyk",
+        "Navyše pozná napríklad",
+        "Skeny a fotky"
+      ],
+      "rows": [
+        [
+          "Slovenčina",
+          "Mená vo všetkých tvaroch, rodné čísla, IČO a DIČ, evidenčné čísla vozidiel, kataster",
+          "Áno"
+        ],
+        [
+          "Čeština",
+          "Mená vo všetkých tvaroch, rodné čísla, IČO a DIČ, dátové schránky, evidenčné čísla vozidiel, kataster",
+          "Áno"
+        ],
+        [
+          "Angličtina",
+          "Britské čísla National Insurance a NHS, poštové smerovacie čísla a značky áut, americké čísla Social Security",
+          "Áno"
+        ],
+        [
+          "Nemčina",
+          "Nemecko, Rakúsko a Švajčiarsko: daňové čísla a čísla sociálneho poistenia, obchodné registre, adresy, značky áut",
+          "Áno"
+        ],
+        [
+          "Španielčina",
+          "Španielsko: DNI, NIE, NIF, sociálne poistenie. Latinská Amerika: napríklad CURP, RFC, RUT, CUIT a NIT",
+          "Áno"
+        ],
+        [
+          "Iné jazyky",
+          "Nič navyše. Kontrolujte prosím dôkladnejšie",
+          "Nie"
+        ]
+      ]
+    }
   },
   "support": {
     "title": "Podporte Outis",

@@ -7,8 +7,8 @@ import type { Place } from '../core/review';
 import type { Session } from '../core/restore';
 import type { KeyEntry } from '../core/types';
 import { LeakError, type Block, type PartName, type Picture, type SourceDocument } from '../formats/source';
-import type { Texts } from '../i18n';
-import { button, download, failure, fill, h, pageList, textBlob } from './dom';
+import { LANGUAGES, type Texts } from '../i18n';
+import { button, download, failure, fill, h, LANGUAGE_NAMES, pageList, textBlob } from './dom';
 import { pageView } from './page-view';
 
 const FIRST_SUGGESTIONS = 10;
@@ -48,14 +48,25 @@ export class OpenDocument {
 
   constructor(
     readonly source: SourceDocument,
-    readonly analysis: Analysis,
+    public analysis: Analysis,
   ) {
     // What was not read can only be seen in the picture.
     if (source.scanned?.length) this.view = 'pages';
   }
+
+  /** Searches the text again with the rules of another language. Decisions about the text start anew, those about pictures stay. */
+  async setLanguage(language: Analysis['language']) {
+    this.analysis = await this.analysis.again(language);
+    this.uncertainAt = 0;
+    this.current = null;
+    this.confirmed = this.allSuggestions = false;
+    this.openReasons.clear();
+    this.problem = null;
+    if (this.documentSaved) this.outdated = true;
+  }
 }
 
-export function reviewScreen(state: OpenDocument, { ui, key }: Texts, close: () => void, onAnswer: (saved: NonNullable<OpenDocument['saved']>) => void): HTMLElement {
+export function reviewScreen(state: OpenDocument, { ui, key }: Texts, close: () => void, onAnswer: (saved: NonNullable<OpenDocument['saved']>) => void, onLanguage: () => void): HTMLElement {
   const { source, analysis } = state;
   const { review } = analysis;
   state.listeners.abort();
@@ -730,7 +741,7 @@ export function reviewScreen(state: OpenDocument, { ui, key }: Texts, close: () 
   }
   function redraw() {
     const focused = document.activeElement?.id;
-    suggestions = suggest(review, { scanned: Boolean(source.scanned?.length) });
+    suggestions = suggest(review, { scanned: Boolean(source.scanned?.length), language: analysis.language });
     paper.hidden = state.view === 'pages';
     if (pagesView) pagesView.element.hidden = !paper.hidden;
     drawDocument();
@@ -758,6 +769,23 @@ export function reviewScreen(state: OpenDocument, { ui, key }: Texts, close: () 
     }, { className: 'quiet' }));
   }
 
+  const language: HTMLSelectElement = h('select', { id: 'document-language', onchange: () => {
+    const wanted = language.value as Analysis['language'];
+    const search = () => void state.setLanguage(wanted).then(() => {
+      // The user may have left the document meanwhile.
+      if (!signal.aborted) onLanguage();
+    });
+    if (!review.canUndo) return search();
+    sure.replaceChildren(
+      h('p', {}, ui.languageSure),
+      h('div', { className: 'actions' },
+        button('language-yes', ui.languageAgain, search, { className: 'primary' }),
+        button('language-no', ui.cancel, () => sure.close())));
+    sure.showModal();
+  } }, ...[...LANGUAGES, 'other' as const].map((l) => h('option', { value: l, selected: l === analysis.language }, l === 'other' ? ui.languageOther : LANGUAGE_NAMES[l])));
+  // Also when it is closed with Escape: the menu shows what was really used.
+  sure.addEventListener('close', () => (language.value = analysis.language));
+
   const tags = [...new Set(analysis.tagLike.map((t) => review.text.slice(t.start, t.end)))];
   const notes = [
     source.scanned?.length && h('p', { className: 'problem', id: 'scanned' }, fill(ui.scanned, { pages: pageList(source.scanned) })),
@@ -771,6 +799,7 @@ export function reviewScreen(state: OpenDocument, { ui, key }: Texts, close: () 
   return h('div', { className: 'review', id: 'output' },
     h('div', { className: 'toolbar' }, views, count, h('a', { className: 'to-panel', href: '#panel' }, ui.toChecks), undo, button('start-over', ui.startOver, askStartOver)),
     ...notes,
+    h('p', { className: 'soft' }, h('label', { className: 'document-language' }, ui.documentLanguage, ' ', language)),
     visibleNote,
     h('div', { className: 'document' }, paper, pagesView?.element),
     h('aside', { className: 'panel', id: 'panel' }, uncertainStep, pictureStep, suggestionStep, wordStep, neverStep, overview, labelStep, downloadStep),

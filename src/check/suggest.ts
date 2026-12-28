@@ -2,7 +2,7 @@ import type { Category } from '../core/categories';
 import { normalise } from '../core/normalise';
 import type { Review } from '../core/review';
 import type { KeyEntry } from '../core/types';
-import { guessLanguage } from '../detect/language';
+import { guessLanguage, type TextLanguage } from '../detect/language';
 import { firstNameLike, surnameLike } from '../detect/names/people';
 import { isCommonCapital, KEYWORDS, SENSITIVE } from './words';
 
@@ -29,9 +29,9 @@ const TITLE = /(?<!\p{L})(?:Lic|Ing|Dra?|Mag|Sra?|Srta|Prof|Dipl)\. $/u;
 const ARTICLE = /(?<!\p{L})(?:der|die|das|den|dem|des|(?:ein|kein|mein|dein|sein|ihr|unser|euer|dies|jed|jen|welch|all)(?:e[mnrs]?)?|zum|zur|im|am|ins|ans|beim|vom|aufs?|und|oder|ohne|per|pro) $/iu;
 
 /** Rules, not the model: they look at everything that stays visible and ask whether it should. */
-export function suggest(review: Review, { scanned = false } = {}): Suggestion[] {
+export function suggest(review: Review, { scanned = false, language: chosen }: { scanned?: boolean; language?: TextLanguage } = {}): Suggestion[] {
   const { text, toOriginal } = normalise(review.remaining);
-  const language = guessLanguage(text);
+  const language = chosen ?? guessLanguage(text);
 
   // Offsets of the places refer to the original, so the visible copy is built there and normalised once more by position.
   const state = new Uint8Array(text.length);

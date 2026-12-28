@@ -24,6 +24,8 @@ export interface Detection {
 
 export interface DetectOptions {
   model: DetectWithModel;
+  /** Chosen by the user. Without it, the text decides. */
+  language?: TextLanguage;
   /** Words the user wants hidden everywhere. */
   custom?: string[];
   /** A line break is always the end of a paragraph or cell, as in Word. Without it, a name may go on in the next line. */
@@ -34,9 +36,9 @@ const RULES: Rule[] = [...common, partners, holdings];
 /** The Czech and Slovak rules also run on English and unknown texts, because documents from both countries come in every language. */
 const rulesFor = (language: TextLanguage): Rule[] => [...RULES, companies(language), ...(language === 'de' ? german : language === 'es' ? spanish : czsk)];
 
-export async function detect(original: string, { model, custom = [], hardBreaks = false }: DetectOptions): Promise<Detection> {
+export async function detect(original: string, { model, language: chosen, custom = [], hardBreaks = false }: DetectOptions): Promise<Detection> {
   const { text, toOriginal } = normalise(original);
-  const language = guessLanguage(text);
+  const language = chosen ?? guessLanguage(text);
 
   const candidates = [
     ...custom.flatMap((word) => search(text, word).map((r) => ({ ...r, category: 'CUSTOM' as const, trust: 9, uncertain: false }))),
@@ -373,10 +375,10 @@ export interface Found {
 }
 
 /** For a word the user hides by hand: its base form and all places, offsets in the original text. */
-export function findEverywhere(original: string, value: string, category: Category): Found {
+export function findEverywhere(original: string, value: string, category: Category, chosen?: TextLanguage): Found {
   const { text, toOriginal } = normalise(original);
   const wanted = normalise(value).text.replace(/\s+/g, ' ').trim();
-  const language = guessLanguage(text);
+  const language = chosen ?? guessLanguage(text);
   let base = wanted;
   let forms = [wanted, wanted.toUpperCase()];
   if (category === 'PERSON' && /^\p{Lu}/u.test(wanted)) {

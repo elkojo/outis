@@ -85,6 +85,7 @@ a[href$='support/'] { font-weight: 700; }
 .steps { list-style: decimal; margin: 1.25rem 0 0; padding-left: 1.4rem; max-width: 34rem; display: grid; gap: 0.4rem; }
 .steps li::marker { font-weight: 800; color: var(--wine); }
 .start .status { min-height: 1.6em; margin-top: 0.75rem; }
+.start #reads { margin-top: 0.75rem; }
 .start .promise { margin-top: 0.5rem; font-weight: 600; }
 .start .other-way { margin-top: 1.5rem; }
 
@@ -98,6 +99,7 @@ a[href$='support/'] { font-weight: 700; }
 .views button:last-child { border-radius: 0 0.3rem 0.3rem 0; }
 .views button[aria-pressed='true'] { background: var(--ink); border-color: var(--ink); color: #fff; }
 .to-panel { display: none; }
+.document-language { display: inline-flex; flex-wrap: wrap; gap: 0.25rem 0.5rem; align-items: center; margin-bottom: 0.5rem; }
 
 .document { grid-column: 1; min-width: 0; }
 .paper { position: relative; background: var(--paper); border: 1px solid var(--line); padding: clamp(1.25rem, 4vw, 3.5rem); line-height: 1.75; overflow-wrap: anywhere; }
@@ -206,6 +208,9 @@ dialog .actions { margin-top: 1rem; }
 .help nav ul { display: grid; gap: 0.3rem; }
 .help .points { display: grid; gap: 0.5rem; padding-left: 1.2rem; list-style: disc; }
 .help #steps .points { list-style: decimal; }
+.help .table { overflow-x: auto; }
+.help table { width: 100%; border-collapse: collapse; }
+.help :is(th, td) { padding: 0.6rem 1rem 0.6rem 0; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
 .help .actions { gap: 0.75rem 2rem; }
 
 /* Support: cloakroom tickets, the code is the part to tear off */
@@ -250,6 +255,10 @@ dialog .actions { margin-top: 1rem; }
 }
 @media (max-width: 40rem) {
   .top, #app { padding-inline: 1rem; }
+  .help table { table-layout: fixed; font-size: 0.92rem; hyphens: auto; overflow-wrap: break-word; }
+  .help :is(th, td) { padding-right: 0.6rem; }
+  .help :is(th, td):first-child { width: 29%; }
+  .help :is(th, td):last-child { width: 20%; padding-right: 0; }
   .toolbar { gap: 0.4rem 0.5rem; font-size: 0.9rem; }
   .toolbar button { padding-inline: 0.5rem; }
   .toolbar .count { display: none; }

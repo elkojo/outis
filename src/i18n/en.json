@@ -325,7 +325,13 @@
     "neverHideHint": "For example your own company. It stays visible in this document only, and nothing is saved.",
     "neverHideAdd": "Leave visible",
     "neverHideNone": "“{word}” is not hidden anywhere.",
-    "neverHideUndo": "Hide again"
+    "neverHideUndo": "Hide again",
+    "reads": "Reads documents in English, Czech, Slovak, German and Spanish, whatever language this page is in. In other languages it finds less.",
+    "readsMore": "What it recognises",
+    "documentLanguage": "Language of the document:",
+    "languageOther": "Another language",
+    "languageSure": "With another language, Outis searches the whole document again. The changes you made in the text and on the pages will be lost.",
+    "languageAgain": "Search again"
   },
   "help": {
     "title": "How Outis works",
@@ -346,6 +352,16 @@
         "after": [
           "Scans and photos work too. Outis reads the text in the picture (OCR) in English, Czech, Slovak, German or Spanish, right in your browser. Several photos become one document, in the order of their names. You can save the text as Markdown, or the pages as a PDF with the hidden values painted over. Photos work best when taken straight from above, in good light and in focus."
         ]
+      },
+      {
+        "id": "languages",
+        "title": "Languages of documents",
+        "text": [
+          "Outis recognises the language of a document by itself. It does not depend on the language of this page. If it guessed wrong, choose the right one above the document.",
+          "In every language it looks for names, e-mail addresses, international phone numbers, IBANs and payment cards. For five languages it also knows local formats:"
+        ],
+        "list": [],
+        "after": []
       },
       {
         "id": "limits",
@@ -415,7 +431,46 @@
           "The site is hosted by GitHub. Like any host, GitHub sees the IP address of visitors, but not your documents."
         ]
       }
-    ]
+    ],
+    "languages": {
+      "columns": [
+        "Language",
+        "Also knows, for example",
+        "Scans and photos"
+      ],
+      "rows": [
+        [
+          "English",
+          "British National Insurance and NHS numbers, postcodes and number plates, US Social Security numbers",
+          "Yes"
+        ],
+        [
+          "Czech",
+          "Names in all their forms, birth numbers, company and tax numbers, data boxes, number plates, land register",
+          "Yes"
+        ],
+        [
+          "Slovak",
+          "Names in all their forms, birth numbers, company and tax numbers, number plates, land register",
+          "Yes"
+        ],
+        [
+          "German",
+          "Germany, Austria and Switzerland: tax and social insurance numbers, company registers, addresses, number plates",
+          "Yes"
+        ],
+        [
+          "Spanish",
+          "Spain: DNI, NIE, NIF, social security. Latin America: for example CURP, RFC, RUT, CUIT and NIT",
+          "Yes"
+        ],
+        [
+          "Other languages",
+          "Nothing more. Please check more carefully",
+          "No"
+        ]
+      ]
+    }
   },
   "support": {
     "title": "Support Outis",

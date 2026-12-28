@@ -56,6 +56,9 @@ function showReview(root: HTMLElement, texts: Texts, language: Language) {
     restoring = new RestoreState(saved);
     showRestore(root, texts, language);
     scrollTo(0, 0);
+  }, () => {
+    showReview(root, texts, language);
+    document.querySelector<HTMLElement>('#document-language')!.focus();
   }));
 }
 
@@ -166,6 +169,7 @@ function showStart(root: HTMLElement, texts: Texts, language: Language) {
         demo(ui.demo)),
       h('div', {},
         h('div', { className: 'hand-in' }, input, h('div', { className: 'actions' }, run, choose, trySample, cancel, picker)),
+        h('p', { className: 'soft', id: 'reads' }, `${ui.reads} `, h('a', { href: 'help/#languages' }, ui.readsMore)),
         question,
         status,
         h('p', { className: 'promise' }, ui.promise),
