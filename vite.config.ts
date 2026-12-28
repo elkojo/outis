@@ -1,3 +1,4 @@
+import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -22,6 +23,7 @@ function contentSecurityPolicy(): Plugin {
     `style-src ${site}`,
     `img-src ${site} blob:`,
     `font-src ${site}`,
+    `manifest-src ${site}`,
     `form-action 'none'`,
     `base-uri 'none'`,
   ].join('; ');
@@ -37,6 +39,18 @@ function contentSecurityPolicy(): Plugin {
       },
     },
   };
+}
+
+/** The version and the commit it was built from. In the pages, not in the scripts, so that an update of a saved copy stays small. */
+function versionTag(): Plugin {
+  const { version } = JSON.parse(readFileSync(here('./package.json'), 'utf8')) as { version: string };
+  let commit = process.env.GITHUB_SHA ?? '';
+  try {
+    commit ||= execFileSync('git', ['rev-parse', 'HEAD'], { cwd: here('.'), encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
+  } catch {
+    // Built from a downloaded archive. The link then leads to the main branch.
+  }
+  return { name: 'outis-version', transformIndexHtml: () => [{ tag: 'meta', attrs: { name: 'outis-version', content: `${version} ${commit}`.trim() }, injectTo: 'head' }] };
 }
 
 /** Writes the script for offline use, with the list of all files of this build and their hashes. */
@@ -62,7 +76,7 @@ function offline(): Plugin {
 export default defineConfig({
   base: site.pathname,
   define: { __SITE_URL__: JSON.stringify(site.href) },
-  plugins: [contentSecurityPolicy(), offline()],
+  plugins: [contentSecurityPolicy(), versionTag(), offline()],
   resolve: {
     alias: [
       // The detection package can also run on ONNX Runtime (14 MB). We use its built-in engine, so keep the other one out.
@@ -74,7 +88,7 @@ export default defineConfig({
     target: 'es2023',
     assetsInlineLimit: 0,
     rolldownOptions: {
-      input: { index: here('./index.html'), restore: here('./restore/index.html'), help: here('./help/index.html'), support: here('./support/index.html') },
+      input: { index: here('./index.html'), restore: here('./restore/index.html'), help: here('./help/index.html'), support: here('./support/index.html'), trust: here('./trust/index.html') },
       output: {
         // The PDF reader comes as .mjs. Servers that do not know this ending send it as plain data, and no browser runs that.
         assetFileNames: ({ names }) => `assets/[name]-[hash]${names[0]?.endsWith('.mjs') ? '.js' : '[extname]'}`,

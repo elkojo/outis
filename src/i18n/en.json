@@ -319,21 +319,13 @@
     "labelHidden": "This word is hidden in your document, so it will not be used in the file names.",
     "checkHint": "The document used more than one form here, for example a full name and only the first name. Click a place to choose.",
     "toSupport": "Support Outis",
-    "helped": "Did Outis help you?"
+    "helped": "Did Outis help you?",
+    "trySample": "Try a sample"
   },
   "help": {
     "title": "How Outis works",
     "toStart": "Hide names in a document",
     "toRestore": "Put the real names back",
-    "offline": {
-      "off": "Not saved in this browser.",
-      "save": "Save for offline use (about 50 MB)",
-      "saving": "Saving: {percent} %",
-      "saved": "Saved. Outis now opens without a connection in this browser.",
-      "remove": "Remove it from this browser",
-      "failed": "Saving did not work: {reason}. Check the connection and the free space, then try again.",
-      "unsupported": "This browser cannot save the tool, for example in a private window."
-    },
     "sections": [
       {
         "id": "steps",
@@ -389,7 +381,9 @@
           "You can save the whole tool in this browser. It then works without the internet, and updates itself when you are connected. Your documents are never saved."
         ],
         "list": [],
-        "after": []
+        "after": [
+          "You can also install Outis like an app. In Chrome and Edge, use the button above or the browser menu. On an iPhone or iPad, open the page in Safari, tap Share and \"Add to Home Screen\". Then open Outis from there and save it for offline use once more, because the app keeps its own copy."
+        ]
       },
       {
         "id": "verify",
@@ -416,8 +410,7 @@
           "The site is hosted by GitHub. Like any host, GitHub sees the IP address of visitors, but not your documents."
         ]
       }
-    ],
-    "source": "Source code (AGPL-3.0) and licenses"
+    ]
   },
   "support": {
     "title": "Support Outis",
@@ -444,5 +437,94 @@
       "Payments cannot be taken back. After pasting, compare the first and last characters of the address."
     ],
     "toStart": "Hide names in a document"
+  },
+  "offline": {
+    "title": "Works without the internet",
+    "lead": "Do not take our word for it. While you are disconnected, nothing can be sent.",
+    "steps": [
+      "Save Outis in this browser.",
+      "Disconnect: turn off Wi-Fi and mobile data.",
+      "Work with your document as usual. You can even close the page and open it again."
+    ],
+    "off": "Not saved in this browser.",
+    "save": "Save for offline use (about 55 MB)",
+    "saving": "Saving: {percent} %",
+    "saved": "Saved. Outis now opens without a connection in this browser.",
+    "remove": "Remove it from this browser",
+    "failed": "Saving did not work: {reason}. Check the connection and the free space, then try again.",
+    "unsupported": "This browser cannot save the tool, for example in a private window.",
+    "now": "You are offline now.",
+    "install": "Install as an app"
+  },
+  "footer": {
+    "openSource": "Outis is open source (AGPL-3.0).",
+    "source": "Anyone can check the code",
+    "trust": "Why trust Outis",
+    "version": "Version {number} ({commit})"
+  },
+  "trust": {
+    "title": "Why trust Outis",
+    "lead": "A tool that sees your documents has to earn trust. Here is what you can check yourself, and what we cannot promise.",
+    "sections": [
+      {
+        "id": "code",
+        "title": "The code is open",
+        "text": [
+          "Everything that runs in your browser is public under the AGPL-3.0 license. Anyone may read it, use it, change it and run their own copy.",
+          "At the bottom of every page you see the version. It leads to the code that version was built from."
+        ],
+        "list": []
+      },
+      {
+        "id": "sent",
+        "title": "Nothing is sent",
+        "text": [
+          "There is no server that could receive your document, no account, no counter and no error reporting. Two ways to check it are described in the help."
+        ],
+        "list": []
+      },
+      {
+        "id": "tests",
+        "title": "Every version is tested before it goes out",
+        "text": [
+          "The tests are public, and so are their results. A version that fails is not published. Among other things, they check that:"
+        ],
+        "list": [
+          "the page asks for nothing but its own files, from opening a document to saving the result",
+          "the finished file contains none of the hidden values, not even in its properties, comments or notes",
+          "the original text comes back exactly",
+          "detection does not get worse than before"
+        ]
+      },
+      {
+        "id": "limits",
+        "title": "What we cannot promise",
+        "text": [
+          "No tool finds everything. In our invented test texts Outis found nearly all values, but real documents will do worse. Please read the document before you share it."
+        ],
+        "list": [
+          "Browser extensions can read every page you open, this one too. For sensitive documents use a private window without extensions.",
+          "The site is hosted by GitHub, which sees the IP addresses of visitors, but not their documents.",
+          "Nobody independent has audited the code yet."
+        ]
+      },
+      {
+        "id": "report",
+        "title": "Found a problem?",
+        "text": [
+          "Please report it on GitHub. Never put real documents or real names there, make up an example instead."
+        ],
+        "list": []
+      }
+    ],
+    "links": {
+      "code": "Code of this version",
+      "licenses": "Libraries and licenses",
+      "verify": "How to check it",
+      "runs": "Test results",
+      "tests": "The tests",
+      "limits": "What it can miss",
+      "issues": "Report a problem"
+    }
   }
 }

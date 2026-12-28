@@ -320,21 +320,13 @@
     "labelHidden": "Toto slovo je v dokumente skryté, preto sa v názvoch súborov nepoužije.",
     "checkHint": "V dokumente tu bolo viac tvarov, napríklad celé meno a len krstné meno. Kliknutím na miesto vyberiete správny.",
     "toSupport": "Podporiť Outis",
-    "helped": "Pomohol vám Outis?"
+    "helped": "Pomohol vám Outis?",
+    "trySample": "Vyskúšať na ukážke"
   },
   "help": {
     "title": "Ako Outis funguje",
     "toStart": "Skryť mená v dokumente",
     "toRestore": "Vrátiť skutočné mená",
-    "offline": {
-      "off": "V tomto prehliadači nie je uložené.",
-      "save": "Uložiť na prácu offline (asi 50 MB)",
-      "saving": "Ukladám: {percent} %",
-      "saved": "Uložené. Outis sa teraz v tomto prehliadači otvorí aj bez pripojenia.",
-      "remove": "Odstrániť z tohto prehliadača",
-      "failed": "Uloženie sa nepodarilo: {reason}. Skontrolujte pripojenie a voľné miesto a skúste to znova.",
-      "unsupported": "Tento prehliadač nástroj uložiť nevie, napríklad v anonymnom okne."
-    },
     "sections": [
       {
         "id": "steps",
@@ -390,7 +382,9 @@
           "Celý nástroj si môžete uložiť do tohto prehliadača. Potom funguje aj bez internetu a po pripojení sa sám aktualizuje. Vaše dokumenty sa nikdy neukladajú."
         ],
         "list": [],
-        "after": []
+        "after": [
+          "Outis si môžete aj nainštalovať ako aplikáciu. V Chrome a Edgi použite tlačidlo vyššie alebo ponuku prehliadača. Na iPhone alebo iPade otvorte stránku v Safari, klepnite na Zdieľať a „Pridať na plochu“. Potom otvorte Outis z plochy a uložte ho na použitie offline ešte raz, pretože aplikácia má vlastnú kópiu."
+        ]
       },
       {
         "id": "verify",
@@ -417,8 +411,7 @@
           "Web beží na serveroch GitHubu. Ako každý poskytovateľ vidí GitHub IP adresy návštevníkov, ale vaše dokumenty nie."
         ]
       }
-    ],
-    "source": "Zdrojový kód (AGPL-3.0) a licencie"
+    ]
   },
   "support": {
     "title": "Podporte Outis",
@@ -445,5 +438,94 @@
       "Platba sa nedá vziať späť. Po vložení adresy porovnajte jej prvé a posledné znaky."
     ],
     "toStart": "Skryť mená v dokumente"
+  },
+  "offline": {
+    "title": "Funguje aj bez internetu",
+    "lead": "Nemusíte nám veriť. Kým ste odpojení, nič sa odoslať nedá.",
+    "steps": [
+      "Uložte si Outis do tohto prehliadača.",
+      "Odpojte sa: vypnite Wi-Fi aj mobilné dáta.",
+      "Pracujte s dokumentom ako zvyčajne. Stránku môžete aj zavrieť a znova otvoriť."
+    ],
+    "off": "V tomto prehliadači nie je uložené.",
+    "save": "Uložiť na prácu offline (asi 55 MB)",
+    "saving": "Ukladám: {percent} %",
+    "saved": "Uložené. Outis sa teraz v tomto prehliadači otvorí aj bez pripojenia.",
+    "remove": "Odstrániť z tohto prehliadača",
+    "failed": "Uloženie sa nepodarilo: {reason}. Skontrolujte pripojenie a voľné miesto a skúste to znova.",
+    "unsupported": "Tento prehliadač nástroj uložiť nevie, napríklad v anonymnom okne.",
+    "now": "Teraz ste offline.",
+    "install": "Nainštalovať ako aplikáciu"
+  },
+  "footer": {
+    "openSource": "Outis má otvorený zdrojový kód (open source, AGPL-3.0).",
+    "source": "Kód si môže pozrieť každý",
+    "trust": "Prečo Outisu veriť",
+    "version": "Verzia {number} ({commit})"
+  },
+  "trust": {
+    "title": "Prečo Outisu veriť",
+    "lead": "Nástroj, ktorý vidí vaše dokumenty, si musí dôveru zaslúžiť. Tu je, čo si môžete sami overiť a čo sľúbiť nemôžeme.",
+    "sections": [
+      {
+        "id": "code",
+        "title": "Kód je otvorený",
+        "text": [
+          "Všetko, čo beží vo vašom prehliadači, je verejné pod licenciou AGPL-3.0. Ktokoľvek to môže čítať, používať, meniť a prevádzkovať vlastnú kópiu.",
+          "Dole na každej stránke vidíte verziu. Odkaz vedie na kód, z ktorého bola zostavená."
+        ],
+        "list": []
+      },
+      {
+        "id": "sent",
+        "title": "Nič sa neodosiela",
+        "text": [
+          "Neexistuje server, ktorý by mohol váš dokument prijať. Nie je tu účet, počítadlo ani hlásenie chýb. Dva spôsoby, ako si to overiť, nájdete v pomocníkovi."
+        ],
+        "list": []
+      },
+      {
+        "id": "tests",
+        "title": "Každá verzia prejde pred vydaním testami",
+        "text": [
+          "Testy sú verejné a ich výsledky tiež. Verzia, ktorá neprejde, sa nezverejní. Testy okrem iného kontrolujú, že:"
+        ],
+        "list": [
+          "stránka od otvorenia dokumentu po uloženie výsledku nežiada o nič iné než o vlastné súbory",
+          "hotový súbor neobsahuje žiadnu skrytú hodnotu, ani vo vlastnostiach, komentároch alebo poznámkach",
+          "pôvodný text sa vráti presne",
+          "hľadanie nie je horšie než predtým"
+        ]
+      },
+      {
+        "id": "limits",
+        "title": "Čo sľúbiť nemôžeme",
+        "text": [
+          "Žiadny nástroj nenájde všetko. V našich vymyslených textoch našiel Outis takmer všetky hodnoty, skutočné dokumenty však dopadnú horšie. Dokument si pred odoslaním prečítajte."
+        ],
+        "list": [
+          "Rozšírenia prehliadača môžu čítať každú otvorenú stránku, aj túto. Na citlivé dokumenty použite anonymné okno bez rozšírení.",
+          "Stránku hostí GitHub. Vidí IP adresy návštevníkov, ale nie ich dokumenty.",
+          "Nezávislým auditom kód zatiaľ neprešiel."
+        ]
+      },
+      {
+        "id": "report",
+        "title": "Našli ste chybu?",
+        "text": [
+          "Nahláste ju, prosím, na GitHube. Nikdy tam nevkladajte skutočné dokumenty ani mená, príklad si vymyslite."
+        ],
+        "list": []
+      }
+    ],
+    "links": {
+      "code": "Kód tejto verzie",
+      "licenses": "Knižnice a licencie",
+      "verify": "Ako si to overiť",
+      "runs": "Výsledky testov",
+      "tests": "Testy",
+      "limits": "Čo môže prehliadnuť",
+      "issues": "Nahlásiť chybu"
+    }
   }
 }

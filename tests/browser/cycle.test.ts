@@ -47,10 +47,10 @@ test('a long text shows progress, uses more workers, loads the model once, and c
   await page.locator('#input').fill(fixture.text.repeat(16));
   await page.locator('#run').click();
   // The first part of the text can take a while on a busy computer.
-  await expect(page.getByRole('status')).toHaveText(/^Hledám.* [1-9]\d* %$/, { timeout: 20_000 });
+  await expect(page.locator('.start .status')).toHaveText(/^Hledám.* [1-9]\d* %$/, { timeout: 20_000 });
   expect(page.workers().length).toBeGreaterThan(1);
   await page.locator('#cancel').click();
-  await expect(page.getByRole('status')).toHaveText('Zrušeno. Váš text tu zůstal.', { timeout: 500 });
+  await expect(page.locator('.start .status')).toHaveText('Zrušeno. Váš text tu zůstal.', { timeout: 500 });
   await expect(page.locator('#document')).toHaveCount(0);
   await expect(page.locator('#run')).toBeEnabled();
   expect(network.arrived('model_q4e.onnx')).toBe(1);

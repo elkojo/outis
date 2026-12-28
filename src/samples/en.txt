@@ -1,0 +1,13 @@
+INVENTED EXAMPLE: RENTAL AGREEMENT
+
+This agreement is made on 3 March 2026 between Margaret Whitfield, born 12 May 1984, of 7 Orchard Road, York YO10 3DD (the landlord), and Daniel Okafor, born 21 June 1990, of 14 Mill Lane, Leeds LS1 4AB (the tenant).
+
+1. Ms Whitfield lets the flat at 22 Harbour Street, Whitby YO21 1DN to Mr Okafor from 1 April 2026.
+2. The rent is £850 per month, payable to IBAN GB29 NWBK 6016 1331 9268 19.
+3. Notices to the tenant go to daniel.okafor@example.com or by phone to 020 7946 0958.
+4. The flat is managed by Greenlea Homes Ltd, company number 09914427.
+5. The tenant is the only dentist in the village, so Whitfield agrees to a small practice sign on the door.
+
+Signed in York on 3 March 2026
+Margaret Whitfield
+Daniel Okafor

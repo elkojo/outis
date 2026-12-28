@@ -9,7 +9,7 @@ const hashes = new Map(FILES.map(([path, hash]) => [scope + path, hash]));
 /** The hash is part of the name, so files of the old and the new version can lie side by side. */
 const keyOf = (url) => `${url}?${hashes.get(url)}`;
 
-const TYPES = { html: 'text/html; charset=utf-8', js: 'text/javascript; charset=utf-8', css: 'text/css; charset=utf-8', json: 'application/json', wasm: 'application/wasm', svg: 'image/svg+xml', woff2: 'font/woff2' };
+const TYPES = { html: 'text/html; charset=utf-8', js: 'text/javascript; charset=utf-8', css: 'text/css; charset=utf-8', json: 'application/json', wasm: 'application/wasm', svg: 'image/svg+xml', woff2: 'font/woff2', png: 'image/png', webmanifest: 'application/manifest+json' };
 
 async function save([path, hash, bytes], cache) {
   const url = scope + path;

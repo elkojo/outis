@@ -41,7 +41,7 @@ describe('files of the site (needs a finished build)', () => {
   });
 
   test('every page has the security policy, and nothing loads from elsewhere', () => {
-    for (const page of ['index.html', 'restore/index.html', 'help/index.html', 'support/index.html']) {
+    for (const page of ['index.html', 'restore/index.html', 'help/index.html', 'support/index.html', 'trust/index.html']) {
       const html = readFileSync(`dist/${page}`, 'utf8');
       expect(html).toContain(`http-equiv="Content-Security-Policy" content="default-src 'none'`);
       expect(html.indexOf('Content-Security-Policy')).toBeLessThan(html.indexOf('<script'));

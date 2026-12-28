@@ -1,6 +1,6 @@
 {
   "name": "outis",
-  "version": "0.0.1",
+  "version": "1.0.0",
   "private": true,
   "description": "Browser-only document anonymizer with a restore key",
   "license": "AGPL-3.0-only",

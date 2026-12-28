@@ -1,0 +1,14 @@
+VYMYSLENÝ PRÍKLAD: ZMLUVA O NÁJME BYTU
+
+Prenajímateľ: Peter Kováč, rodné číslo 831202/9176, bytom Hlavná 27, 040 01 Košice
+Nájomkyňa: Zuzana Horváthová, rodné číslo 916123/9802, bytom Školská 5/12, 080 01 Prešov
+
+1. Pán Kováč prenecháva pani Horváthovej byt na adrese Mlynská 14, 040 01 Košice od 1. apríla 2026.
+2. Nájomné je 650 € mesačne a platí sa na účet Petra Kováča, IBAN SK98 0900 0000 0038 0308 9655.
+3. Oznámenia sa posielajú na zuzana.horvathova@example.sk alebo na telefón 0905 000 318.
+4. Byt spravuje Modrá Sýkorka Reality s.r.o., IČO: 99145278.
+5. Nájomkyňa je jediná zubárka v obci, preto Kováč súhlasí s malou tabuľou ambulancie na dverách.
+
+V Košiciach dňa 3. marca 2026
+Peter Kováč
+Zuzana Horváthová

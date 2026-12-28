@@ -1,4 +1,5 @@
 import { LANGUAGES, TEXTS, type Language, type Texts } from '../i18n';
+import { footer } from './footer';
 import '@fontsource-variable/anybody/standard.css';
 import '@fontsource-variable/atkinson-hyperlegible-next/wght.css';
 import './style.css';
@@ -66,7 +67,9 @@ function remember(language: Language) {
 export function start(draw: (app: HTMLElement, texts: Texts, language: Language) => void) {
   const app = document.querySelector<HTMLElement>('#app')!;
   const header = h('header', { className: 'top' });
+  const bottom = h('footer', { className: 'bottom' });
   app.before(header);
+  app.after(bottom);
   const show = (language: Language) => {
     document.documentElement.lang = language;
     const select = h('select', { id: 'language', ariaLabel: TEXTS[language].ui.language, onchange: () => {
@@ -75,6 +78,7 @@ export function start(draw: (app: HTMLElement, texts: Texts, language: Language)
       document.querySelector<HTMLElement>('#language')!.focus();
     } }, ...LANGUAGES.map((l) => h('option', { value: l, selected: l === language }, LANGUAGE_NAMES[l])));
     header.replaceChildren(h('a', { className: 'wordmark', href: import.meta.env.BASE_URL }, 'Outis'), select);
+    bottom.replaceChildren(...footer(TEXTS[language]));
     app.replaceChildren();
     draw(app, TEXTS[language], language);
   };

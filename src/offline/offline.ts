@@ -30,6 +30,8 @@ export async function saveForOffline(onProgress: (share: number) => void): Promi
       worker.addEventListener('statechange', look);
       look();
     });
+    // Otherwise the browser may clear the copy when space runs low. Firefox asks the user, so nobody waits for the answer.
+    void navigator.storage?.persist?.().catch(() => false);
   } finally {
     navigator.serviceWorker.removeEventListener('message', listen);
   }

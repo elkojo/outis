@@ -90,7 +90,7 @@ test('3: starting over without the key offers to save it', async ({ page }) => {
 test('4: the key is recognised, and so is a document with tags', async ({ page }) => {
   await page.goto('');
   await page.locator('#file').setInputFiles(file('renamed.md', '---\noutis-key: 1\n---\n|a|b|c|d|\n|---|---|---|---|\n| [PERSON_4829] | Person | Oliver Finch | |\n'));
-  await expect(page.getByRole('status')).toContainText('This is your secret key', { timeout: 20_000 });
+  await expect(page.locator('.start .status')).toContainText('This is your secret key', { timeout: 20_000 });
   await expect(page.locator('#document')).toHaveCount(0);
   await page.locator('#key-to-restore').click();
   await expect(page.locator('#answer')).toBeVisible();
@@ -161,7 +161,7 @@ test('a lost connection is explained without technical words', async ({ page, br
   await page.route(/assets\/docx[^/]*\.js$/, (route) => route.abort());
   await page.goto('');
   await page.locator('#file').setInputFiles(file('a.docx', await buildDocx()));
-  await expect(page.getByRole('status')).toContainText('Check your connection and reload the page');
+  await expect(page.locator('.start .status')).toContainText('Check your connection and reload the page');
 });
 
 test('the checks have room on a laptop, the download stays in reach', async ({ page }) => {

@@ -5,6 +5,8 @@ import { openFiles } from '../formats/open';
 import { OpenError, type Reading, type SourceDocument } from '../formats/source';
 import { openText } from '../formats/text';
 import { LANGUAGES, type Language, type Texts } from '../i18n';
+import { loadSample } from '../samples';
+import { offlinePanel } from './offline-panel';
 import { button, failure, fill, h, LANGUAGE_NAMES, pageList, start } from './dom';
 import { RestoreState, restoreScreen } from './restore-screen';
 import { OpenDocument, reviewScreen } from './review-screen';
@@ -23,6 +25,8 @@ let text = '';
 let opened: OpenDocument | null = null;
 /** The answer to the opened document, while the user is on that screen. */
 let restoring: RestoreState | null = null;
+/** The invented contract is open. Nobody loses anything when it goes. */
+let sample = false;
 let demoTurned = false;
 /** The files dropped or chosen, handled by the page that is on screen. */
 let onFiles: (files: File[]) => void = () => {};
@@ -39,7 +43,7 @@ for (const type of ['dragover', 'dragleave', 'drop'] as const) {
 }
 // Without the key nobody can put the names back, so do not let the page go silently.
 addEventListener('beforeunload', (event) => {
-  if (opened && (!opened.keySaved || opened.outdated)) event.preventDefault();
+  if (opened && !sample && (!opened.keySaved || opened.outdated)) event.preventDefault();
 });
 
 start((root, texts, language) => (restoring ? showRestore(root, texts, language) : opened ? showReview(root, texts, language) : showStart(root, texts, language)));
@@ -77,6 +81,7 @@ function showStart(root: HTMLElement, texts: Texts, language: Language) {
     picker.value = '';
   } });
   const choose = button('choose', ui.chooseFile, () => picker.click());
+  const trySample = button('sample', ui.trySample, () => void work(async () => openText(await loadSample(language)), true), { className: 'quiet' });
 
   /** Asks for the language of pages that are only pictures. The reader knows the letters of one language at a time. */
   const ask = (pages: number[], optional: boolean) =>
@@ -98,13 +103,13 @@ function showStart(root: HTMLElement, texts: Texts, language: Language) {
       select.focus();
     });
 
-  async function work(open: (reading: Reading) => Promise<SourceDocument>) {
+  async function work(open: (reading: Reading) => Promise<SourceDocument>, invented = false) {
     const abort = new AbortController();
     // The workers finish the piece they are on, which can take seconds. The user does not wait for that.
     const aborted = new Promise<never>((_, reject) => abort.signal.addEventListener('abort', () => reject(abort.signal.reason)));
     aborted.catch(() => {});
     cancel.onclick = () => abort.abort();
-    for (const control of [run, choose, input]) control.disabled = true;
+    for (const control of [run, choose, trySample, input]) control.disabled = true;
     cancel.hidden = false;
     status.className = 'status';
     try {
@@ -132,6 +137,7 @@ function showStart(root: HTMLElement, texts: Texts, language: Language) {
       onProgress(0);
       const analysis = await Promise.race([analyse(source.text, { hardBreaks: source.hardBreaks, model: (t) => detect(t, { signal: abort.signal, onProgress }) }), aborted]);
       opened = new OpenDocument(source, analysis);
+      sample = invented;
       showReview(root, texts, language);
       scrollTo(0, 0);
       return;
@@ -146,7 +152,7 @@ function showStart(root: HTMLElement, texts: Texts, language: Language) {
     }
     onLoading = () => {};
     cancel.hidden = question.hidden = true;
-    choose.disabled = input.disabled = false;
+    choose.disabled = trySample.disabled = input.disabled = false;
     run.disabled = !text.trim();
   }
   onFiles = (files) => void (choose.disabled || work((reading) => openFiles(files, reading)));
@@ -159,13 +165,14 @@ function showStart(root: HTMLElement, texts: Texts, language: Language) {
         h('ol', { className: 'steps' }, ...ui.steps.map((s) => h('li', {}, s))),
         demo(ui.demo)),
       h('div', {},
-        h('div', { className: 'hand-in' }, input, h('div', { className: 'actions' }, run, choose, cancel, picker)),
+        h('div', { className: 'hand-in' }, input, h('div', { className: 'actions' }, run, choose, trySample, cancel, picker)),
         question,
         status,
         h('p', { className: 'promise' }, ui.promise),
         h('p', { className: 'other-way' }, `${ui.haveAnswer} `, h('a', { href: 'restore/' }, ui.toRestore)),
         h('p', {}, h('a', { href: 'help/', id: 'to-help' }, ui.toHelp)),
-        h('p', {}, h('a', { href: 'support/', id: 'to-support' }, ui.toSupport)))),
+        h('p', {}, h('a', { href: 'support/', id: 'to-support' }, ui.toSupport))),
+      offlinePanel(texts)),
   );
 }
 

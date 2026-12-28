@@ -209,7 +209,7 @@ test('leaving without the key is stopped, with the key it is not', async ({ page
 test('a file that cannot be opened says what to do, and the page still works', async ({ page }) => {
   await page.goto('');
   await page.locator('#file').setInputFiles({ name: 'stara.doc', mimeType: 'application/msword', buffer: Buffer.from('x') });
-  await expect(page.getByRole('status')).toContainText('uložte ho jako .docx');
+  await expect(page.locator('.start .status')).toContainText('uložte ho jako .docx');
   await page.locator('#input').fill('Jiřina Dvořáková');
   await page.locator('#run').click();
   await expect(page.locator('#document')).toBeVisible();
